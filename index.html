@@ -71,7 +71,7 @@ function monitorView(table){
  const lateTag=late?'<p><b class="down">● 資料逾時</b> <span class="mut">最後更新 '+(m.written_at??'—')+'</span></p>':'<p class="mut">更新 '+m.written_at+'</p>';
  const hs=[1,5,15,60];
  const v=x=>x==null?'—':fmt(x,1);
- const cell=s=>!s?'—':(s.n?v(s.mean)+' / '+v(s.median)+' 點<br>'+v(s.mean_bps)+' / '+v(s.median_bps)+' bps':'—')+'<br><span class="mut">n '+(s.n??0)+'、stale '+(s.stale??0)+'</span>';
+ const cell=s=>!s?'—':(s.n?v(s.mean)+' / '+v(s.median)+' 點<br>'+v(s.mean_bps)+' / '+v(s.median_bps)+' bps':'—')+'<br><span class="mut">n '+(s.n??0)+(s.corrected?'（更正 '+s.corrected+'）':'')+'、stale '+(s.stale??0)+'</span>';
  const rows=(m.markout??[]).map(g=>[g.group,fmt(g.fills),fmt(g.polluted??0),fmt(g.pending??0),...hs.map(h=>cell(g['h'+h]))]);
  const c=m.cusum||{};
  const color=late?'down':c.light==='紅'?'down':c.light==='黃'?'':'up';
@@ -79,7 +79,8 @@ function monitorView(table){
    table(['策略','成交筆數','污染','待核','+1 分','+5 分','+15 分','+60 分'],rows)+
    '<p class="mut">成交後中間價走向：多單漲、空單跌為正；平均 / 中位，點數與 bps（＝點數 ÷ 成交價 × 10000）並列。'+
    '污染、待核以成交筆數計（每筆成交一個分類，四個時點相同），不進統計；n＝該時點乾淨且報價 10 秒內的筆數；'+
-   'stale＝該時點乾淨成交中報價取不到或過期的筆數（各時點分開，記 null 不補值）。只做紀錄，不設門檻。</p></section>'+
+   'stale＝該時點乾淨成交中報價取不到或過期的筆數（各時點分開，記 null 不補值）。'+
+   '更正＝服務重啟前的時點改讀 tick 檔重算的筆數（原 stale 紀錄保留，統計用更正值）。只做紀錄，不設門檻。</p></section>'+
    '<section><h2>第 14 帳 CUSUM 災難警報</h2>'+lateTag+
    table(['S 值','燈號','乾淨平倉','黃燈 / 紅燈','參數'],[[c.S==null?'—':fmt(c.S,2),'<b class="'+color+'"'+(color===''?' style="color:#e0b84a"':'')+'>● '+(late?'逾時':(c.light??'待核'))+'</b>',
      fmt(c.n??0),'>'+c.yellow+' / >'+c.red,'μ0 '+c.mu0+'、μ1 '+c.mu1+'、sd '+c.sd+'、k '+c.k]])+
@@ -159,16 +160,21 @@ function snapshotTradesValid(next){
    stamp.test(t.day)&&stamp.test(t.exit)&&(t.entry===null||stamp.test(t.entry))&&[1,-1].includes(t.side)&&
    Number.isInteger(t.strategy)&&Number.isFinite(t.pnl)&&[t.entryPrice,t.exitPrice].every(p=>p===null||Number.isFinite(p))));
 }
+const qualities=['乾淨','尾棒延遲污染','待核'];
 function adoptPlainSnapshot(next){
  if(!snapshotTradesValid(next)||Date.parse(next.at)<=Date.parse(simulation.at))return false;
  const key=t=>JSON.stringify([t.strategy,t.side,t.entry,t.exit,t.pnl]);
  const accounts=next.accounts.map(a=>{
   const previous=simulation.accounts.find(p=>p.account===a.account);
   const marks=new Map((previous?.trades??[]).map(t=>[key(t),t.quality]));
-  return {...a,trades:a.trades.map(t=>({...t,quality:marks.get(key(t))??'待核'}))};
+  return {...a,trades:a.trades.map(t=>({...t,quality:qualities.includes(t.quality)?t.quality:marks.get(key(t))??'待核'}))};
  });
  const monitor=next.monitor&&typeof next.monitor==='object'&&Array.isArray(next.monitor.markout)?next.monitor:simulation.monitor??null;
- simulation={...simulation,at:next.at,accounts,monitor};
+ // 稽核欄位（行情時間、尾棒、滑價）隨快照一起更新；快照沒帶或格式不對就沿用舊值
+ const feed=next.feed&&(next.feed.at===null||Number.isFinite(Date.parse(next.feed.at)))?next.feed:simulation.feed;
+ const lastTail=Array.isArray(next.lastTail)?next.lastTail:simulation.lastTail;
+ const slippage=Array.isArray(next.slippage)?next.slippage:simulation.slippage;
+ simulation={...simulation,at:next.at,accounts,monitor,feed,lastTail,slippage};
  return true;
 }
 async function refreshSimulation(){
