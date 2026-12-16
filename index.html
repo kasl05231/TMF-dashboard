@@ -15,7 +15,7 @@ let D=research,live=null,tab=0,period=0,threshold=2,filter=0,page=0,signals=fals
 const $=x=>document.getElementById(x), ids=Array.from({length:12},(_,i)=>i+1), names=['','趨勢回檔','帶量突破','多空分界線','時間窗55根','GMMA','空頭反彈轉弱','漲急轉弱','早盤缺口續走 V2','空頭＋前盤收弱＋第二波下殺','缺口續走＋VWAP 回踩','空頭假突破＋第二波下殺','爆量滯漲＋缺口回補'],groups=['','核心','觀察','核心','降權','淘汰','淘汰','淘汰','核心','淘汰','觀察','淘汰','淘汰'],color={'核心':'#66b1ff','觀察':'#f4b66e','降權':'#b79aff','淘汰':'#8893a3'},gray=i=>groups[i]=='淘汰'?'gray':'',num=i=>String(i).padStart(2,'0'),name=i=>num(i)+' '+names[i],dot=c=>'<i class="dot" style="--c:'+c+'"></i>',title=i=>dot(color[groups[i]])+'<span class="num">'+num(i)+'</span>'+names[i],fmt=(x,n=0)=>x.toLocaleString('en-US',{maximumFractionDigits:n}),sg=x=>x>0?'up':x<0?'down':'',cash=(x,n=0)=>(x>0?'+':'')+fmt(x,n),money=(x,n=0)=>'<b class="'+sg(x)+'">'+cash(x,n)+'</b>',pct=(v,n=1)=>(100*v).toFixed(n)+'%',sum=a=>a.reduce((a,b)=>a+b,0),avg=a=>sum(a)/a.length,last=a=>a[a.length-1],time=t=>Date.parse(t.includes('T')?t:t.replace(' ','T')+'+08:00'),duration=(a,b)=>{let v=(time(b)-time(a))/60000;return v>=1440?(v/1440).toFixed(1)+' 天':v>=60?fmt(v/60,1)+' 小時':v+' 分'},side=s=>'<span class="tag '+(s=='多'?'up':'down')+'">'+(s=='多'?'▲ 多':'▼ 空')+'</span>',seg=(items,on,fn)=>'<div class="seg">'+items.map(([v,k])=>'<button class="'+(v==on?'sel':'')+'" onclick="'+fn+'('+v+')">'+k+'</button>').join('')+'</div>',grid=a=>'<div class="grid">'+a.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>',head=(t,sub)=>'<h1>'+t+'</h1><small>'+sub+'</small>';
 const paths=['M3 11L12 3L21 11V21H15V14H9V21H3Z','M3 19V13M9 19V5M15 19V10M21 19V3','M3 6H21V20H3ZM3 6L17 3V6M21 11H15V15H21','M5 3H19V21H5ZM9 8H15M9 12H15M9 16H12'];
 function go(i){tab=i;page=0;render();scrollTo(0,0)}
-function stamp(){let t=Math.floor((Date.now()-time(D.at))/1000);$('stamp').textContent=D===research?'資料 '+D.at.slice(0,16).replace('T',' '):t<0?'時鐘異常':(t>90?'資料延遲 · ':'資料 ')+fmt(t)+' 秒前'}
+function stamp(){if(showSimulation){$('stamp').textContent='模擬快照 '+simulation.at.slice(0,16).replace('T',' ');return;}let t=Math.floor((Date.now()-time(D.at))/1000);$('stamp').textContent=D===research?'資料 '+D.at.slice(0,16).replace('T',' '):t<0?'時鐘異常':(t>90?'資料延遲 · ':'資料 ')+fmt(t)+' 秒前'}
 function setPeriod(i){period=i;render()}
 function today(){
 let d=last(D.days),open=D.positions,chg=sum(d.slice(1,13)),floating=sum(open.map(p=>p[6]));
@@ -48,12 +48,28 @@ function setKind(k){signals=!!k;page=0;render()}
 function records(){let a=(signals?D.signals:D.trades).filter(x=>!filter||x[0]==filter),max=Math.max(1,Math.ceil(a.length/30));page=Math.min(max-1,page)
 return head('交易紀錄',fmt(a.length)+' 筆　·　'+(signals?(D===research?'歷史訊號，時間為訊號 K 棒標籤':'只增訊號日誌'):'回測成交依出場時間排序 · 點開查看明細'))+'<div class="row wrap" style="margin-top:15px">'+''+'<select style="max-width:56%" aria-label="篩選策略" onchange="filter=+this.value;page=0;render()"><option value="0">全部策略</option>'+ids.map(i=>'<option value="'+i+'" '+(filter===i?'selected':'')+'>'+name(i)+'</option>').join('')+'</select></div><section class="records">'+(a.slice(page*30,page*30+30).map(([i,s,t,e,b,q,p,why,legs])=>signals?'<div class="line '+gray(i)+'"><div class="row"><b>'+title(i)+'</b>'+side(s)+'</div><small>'+t+'　交易日 '+e+'</small></div>':'<details class="line '+gray(i)+'"><summary><b>'+title(i)+'</b> '+side(s)+'<span style="float:right">'+money(p,2)+'</span><small>進 '+t.slice(0,16)+'　@ '+fmt(e,3)+'</small><small>出 '+b.slice(0,16)+'　@ '+fmt(q,3)+'</small><small>'+duration(t,b)+' · '+why+'</small></summary>'+legs.map(([t,k,v,l])=>'<small>'+t+' '+k+' '+Math.abs(l)+' 口 @ '+fmt(v,3)+'</small>').join('')+'</details>').join('')||'尚無紀錄')+'</section><div class="row"><button '+(!page?'disabled':'')+' onclick="page--;render();scrollTo(0,0)">‹ 上頁</button>'+(page+1)+' / '+max+'<button '+(page+1>=max?'disabled':'')+' onclick="page++;render();scrollTo(0,0)">下頁 ›</button></div>'}
 function selectDataset(i){showSimulation=Boolean(i);tab=0;page=0;filter=0;render();window.scrollTo(0,0)}
-const simSections=[
- ['模擬績效','已實現損益、最大回撤與成交筆數'],
- ['策略測試','各帳與策略的測試統計'],
- ['模擬部位','方向、口數、進場價及浮動損益'],
- ['模擬成交明細','進出場時間、價格、損益與滑價']
-];
-function render(){stamp();$('dataset').innerHTML=seg([[0,'歷史回測'],[1,'模擬交易測試']],Number(showSimulation),'selectDataset');if(showSimulation)$('stamp').textContent='模擬資料待接入';$('tabs').innerHTML=['今天','策略','部位','紀錄'].map((v,k)=>'<button class="'+(tab==k?'sel':'')+'" onclick="go('+k+')"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'+v+'</button>').join('');if(showSimulation){let [title,description]=simSections[tab];$('app').innerHTML=head(title,description)+'<section><h2>模擬資料待接入</h2><p class="mut">接上公開資料後，這裡會顯示獨立的模擬紀錄。</p></section>';return;}$('app').innerHTML=[today,strategy,positions,records][tab]()+'<footer>TMF 每點 10 元　·　本金 100 萬　·　每口來回 8 點<br>'+(D===research||tab==1&&study===research?'歷史回放，非即時部位。TXF 行情代理，60 分 K 比例還原。15 時後歸次交易日，日損益含浮動，入帳以整筆結束計，2023 年底按期末估值結轉。第 13 帳採 final458 留倉版，日限為日初權益 1%；第 14 帳為原驗證版，日限 1 萬。':'前向模擬 · 不含真實委託')+'</footer>';if(!tab)graph()}
+const simulation={"at":"2026-12-16T08:48:44+08:00","accounts":[{"account":13,"trades":[]},{"account":14,"trades":[{"day":"2026-12-16","exit":"2026-12-16 00:05","entry":"2026-12-15 23:00","side":-1,"strategy":1,"entryPrice":36010.0,"exitPrice":36010.0,"pnl":-80.0}]}]};
+let simAccount=0;
+function chooseSimAccount(id){simAccount=id;render()}
+function simulationView(){
+ const source=simulation.accounts.filter(a=>!simAccount||a.account===simAccount);
+ const trades=source.flatMap(a=>a.trades.map(t=>({...t,account:a.account}))).sort((a,b)=>b.exit.localeCompare(a.exit));
+ const date=simulation.at.slice(0,10);
+ const filterBar=seg([[0,'全部帳本'],...simulation.accounts.map(a=>[a.account,'第 '+a.account+' 帳'])],simAccount,'chooseSimAccount');
+ const table=(headers,rows)=>rows.length?'<div class="scroll"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'<p class="mut">這個帳本的快照目前沒有已平倉交易。</p>';
+ const moneyOf=items=>money(sum(items.map(t=>t.pnl)),2);
+ const summary=(groups,label)=>table([label,'平倉筆數','已實現損益（元）'],groups.map(([key,items])=>[key,fmt(items.length),moneyOf(items)]));
+ const keys=(items,key)=>[...new Set(items.map(key))];
+ const days=keys(trades,t=>t.day).map(day=>[day,trades.filter(t=>t.day===day)]);
+ const strategies=keys(trades,t=>t.account+'-'+t.strategy).map(key=>{const items=trades.filter(t=>t.account+'-'+t.strategy===key);return ['第 '+items[0].account+' 帳 · '+(names[items[0].strategy]||'策略 '+items[0].strategy),items]});
+ const titles=['模擬績效','策略測試','模擬部位','模擬成交明細'];
+ let body;
+ if(tab===0) body='<section>'+grid([['平倉筆數',fmt(trades.length)],['累計已實現',moneyOf(trades)],['快照當日',moneyOf(trades.filter(t=>t.day===date))]])+'</section><section><h2>每日已實現損益</h2>'+summary(days,'交易日')+'</section>';
+ else if(tab===1) body='<section>'+summary(strategies,'帳戶與策略')+'</section>';
+ else if(tab===2) body='<section><p class="mut">本次公開快照只收錄已平倉交易。</p></section>';
+ else body='<section>'+table(['帳本與策略','方向','進場時間','進價','出場時間','出價','損益（元）'],trades.map(t=>['第 '+t.account+' 帳 · '+(names[t.strategy]||'策略 '+t.strategy),side(t.side===1?'多':'空'),t.entry??'—',t.entryPrice==null?'—':fmt(t.entryPrice,2),t.exit,t.exitPrice==null?'—':fmt(t.exitPrice,2),money(t.pnl,2)]))+'</section>';
+ return head(titles[tab],'快照 '+simulation.at.slice(0,16).replace('T',' ')+'（台灣） · 已平倉模擬紀錄')+'<div style="margin-top:14px">'+filterBar+'</div>'+body+'<footer>已入帳損益以模擬帳本為準。僅供查看。</footer>';
+}
+function render(){stamp();$('dataset').innerHTML=seg([[0,'歷史回測'],[1,'模擬交易測試']],Number(showSimulation),'selectDataset');$('tabs').innerHTML=['今天','策略','部位','紀錄'].map((v,k)=>'<button class="'+(tab==k?'sel':'')+'" onclick="go('+k+')"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'+v+'</button>').join('');if(showSimulation){$('app').innerHTML=simulationView();return;}$('app').innerHTML=[today,strategy,positions,records][tab]()+'<footer>TMF 每點 10 元　·　本金 100 萬　·　每口來回 8 點<br>'+(D===research||tab==1&&study===research?'歷史回放，非即時部位。TXF 行情代理，60 分 K 比例還原。15 時後歸次交易日，日損益含浮動，入帳以整筆結束計，2023 年底按期末估值結轉。第 13 帳採 final458 留倉版，日限為日初權益 1%；第 14 帳為原驗證版，日限 1 萬。':'前向模擬 · 不含真實委託')+'</footer>';if(!tab)graph()}
 render();window.onresize=graph;setInterval(stamp,1000);
 </script></html>
