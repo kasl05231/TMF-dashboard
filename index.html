@@ -64,6 +64,27 @@ let simulation={"at":"2026-12-16T08:59:40+08:00","accounts":[{"account":13,"trad
 let simAccount=0;
 const strategy15=['基差','外資','偏斜','長假','HHI','M1B'];
 const slipGroups={ordinary:'一般日',roll:'結算日（roll_day=1）',unknown:'待核'};
+function monitorView(table){
+ const m=simulation.monitor;
+ if(!m)return '<section><h2>第 14 帳 markout</h2><p class="mut">markout／CUSUM 待接入。</p></section>';
+ const late=!m.written_at||Date.now()-time(m.written_at)>600000;
+ const lateTag=late?'<p><b class="down">● 資料逾時</b> <span class="mut">最後更新 '+(m.written_at??'—')+'</span></p>':'<p class="mut">更新 '+m.written_at+'</p>';
+ const hs=[1,5,15,60];
+ const v=x=>x==null?'—':fmt(x,1);
+ const cell=s=>!s?'—':(s.n?v(s.mean)+' / '+v(s.median)+' 點<br>'+v(s.mean_bps)+' / '+v(s.median_bps)+' bps':'—')+'<br><span class="mut">n '+(s.n??0)+'、stale '+(s.stale??0)+'</span>';
+ const rows=(m.markout??[]).map(g=>[g.group,fmt(g.fills),fmt(g.polluted??0),fmt(g.pending??0),...hs.map(h=>cell(g['h'+h]))]);
+ const c=m.cusum||{};
+ const color=late?'down':c.light==='紅'?'down':c.light==='黃'?'':'up';
+ return '<section><h2>第 14 帳 markout（執行品質紀錄）</h2>'+lateTag+
+   table(['策略','成交筆數','污染','待核','+1 分','+5 分','+15 分','+60 分'],rows)+
+   '<p class="mut">成交後中間價走向：多單漲、空單跌為正；平均 / 中位，點數與 bps（＝點數 ÷ 成交價 × 10000）並列。'+
+   '污染、待核以成交筆數計（每筆成交一個分類，四個時點相同），不進統計；n＝該時點乾淨且報價 10 秒內的筆數；'+
+   'stale＝該時點乾淨成交中報價取不到或過期的筆數（各時點分開，記 null 不補值）。只做紀錄，不設門檻。</p></section>'+
+   '<section><h2>第 14 帳 CUSUM 災難警報</h2>'+lateTag+
+   table(['S 值','燈號','乾淨平倉','黃燈 / 紅燈','參數'],[[c.S==null?'—':fmt(c.S,2),'<b class="'+color+'"'+(color===''?' style="color:#e0b84a"':'')+'>● '+(late?'逾時':(c.light??'待核'))+'</b>',
+     fmt(c.n??0),'>'+c.yellow+' / >'+c.red,'μ0 '+c.mu0+'、μ1 '+c.mu1+'、sd '+c.sd+'、k '+c.k]])+
+   '<p class="mut">黃燈只在此顯示；進入紅燈才發 Telegram。只通知，不自動停機，停不停由人決定。污染、待核平倉不計入。</p></section>';
+}
 function audits(table){
  const rows=simulation.accounts.flatMap(a=>a.trades.map(t=>({...t,account:a.account})));
  const count=(set,q)=>set.filter(t=>t.quality===q).length;
@@ -101,6 +122,7 @@ function audits(table){
  '<section><h2>尾棒延遲</h2>'+table(['帳本','最近處理延遲','尾棒時間','污染平倉','待核平倉'],tail)+
  table(['尾棒時間','第 13 帳（秒）','第 14 帳（秒）'],history.map(x=>[x.bar,x.account13,x.account14]))+
  '<p class="mut">正式績效僅計乾淨平倉，已排除污染與待核樣本。第 13 帳目標為收棒後 60 秒內。</p></section>'+
+ monitorView(table)+
  '<section><h2>第 15 帳前向策略</h2>'+table(['策略','狀態','今日判定時間','補登狀態'],
    strategy15.map(name=>[name,'未接線','未接線','未接線']))+'</section>'+
  '<section><h2>第 14 帳真錢門檻進度</h2>'+table(['項目','目前值','門檻'],gate)+
@@ -145,7 +167,8 @@ function adoptPlainSnapshot(next){
   const marks=new Map((previous?.trades??[]).map(t=>[key(t),t.quality]));
   return {...a,trades:a.trades.map(t=>({...t,quality:marks.get(key(t))??'待核'}))};
  });
- simulation={...simulation,at:next.at,accounts};
+ const monitor=next.monitor&&typeof next.monitor==='object'&&Array.isArray(next.monitor.markout)?next.monitor:simulation.monitor??null;
+ simulation={...simulation,at:next.at,accounts,monitor};
  return true;
 }
 async function refreshSimulation(){
