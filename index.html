@@ -48,7 +48,7 @@ function setKind(k){signals=!!k;page=0;render()}
 function records(){let a=(signals?D.signals:D.trades).filter(x=>!filter||x[0]==filter),max=Math.max(1,Math.ceil(a.length/30));page=Math.min(max-1,page)
 return head('交易紀錄',fmt(a.length)+' 筆　·　'+(signals?(D===research?'歷史訊號，時間為訊號 K 棒標籤':'只增訊號日誌'):'回測成交依出場時間排序 · 點開查看明細'))+'<div class="row wrap" style="margin-top:15px">'+''+'<select style="max-width:56%" aria-label="篩選策略" onchange="filter=+this.value;page=0;render()"><option value="0">全部策略</option>'+ids.map(i=>'<option value="'+i+'" '+(filter===i?'selected':'')+'>'+name(i)+'</option>').join('')+'</select></div><section class="records">'+(a.slice(page*30,page*30+30).map(([i,s,t,e,b,q,p,why,legs])=>signals?'<div class="line '+gray(i)+'"><div class="row"><b>'+title(i)+'</b>'+side(s)+'</div><small>'+t+'　交易日 '+e+'</small></div>':'<details class="line '+gray(i)+'"><summary><b>'+title(i)+'</b> '+side(s)+'<span style="float:right">'+money(p,2)+'</span><small>進 '+t.slice(0,16)+'　@ '+fmt(e,3)+'</small><small>出 '+b.slice(0,16)+'　@ '+fmt(q,3)+'</small><small>'+duration(t,b)+' · '+why+'</small></summary>'+legs.map(([t,k,v,l])=>'<small>'+t+' '+k+' '+Math.abs(l)+' 口 @ '+fmt(v,3)+'</small>').join('')+'</details>').join('')||'尚無紀錄')+'</section><div class="row"><button '+(!page?'disabled':'')+' onclick="page--;render();scrollTo(0,0)">‹ 上頁</button>'+(page+1)+' / '+max+'<button '+(page+1>=max?'disabled':'')+' onclick="page++;render();scrollTo(0,0)">下頁 ›</button></div>'}
 function selectDataset(i){showSimulation=Boolean(i);tab=0;page=0;filter=0;render();window.scrollTo(0,0)}
-const simulation={"at":"2026-12-16T08:48:44+08:00","accounts":[{"account":13,"trades":[]},{"account":14,"trades":[{"day":"2026-12-16","exit":"2026-12-16 00:05","entry":"2026-12-15 23:00","side":-1,"strategy":1,"entryPrice":36010.0,"exitPrice":36010.0,"pnl":-80.0}]}]};
+let simulation={"at":"2026-12-16T08:48:44+08:00","accounts":[{"account":13,"trades":[]},{"account":14,"trades":[{"day":"2026-12-16","exit":"2026-12-16 00:05","entry":"2026-12-15 23:00","side":-1,"strategy":1,"entryPrice":36010.0,"exitPrice":36010.0,"pnl":-80.0}]}]};
 let simAccount=0;
 function chooseSimAccount(id){simAccount=id;render()}
 function simulationView(){
@@ -72,4 +72,19 @@ function simulationView(){
 }
 function render(){stamp();$('dataset').innerHTML=seg([[0,'歷史回測'],[1,'模擬交易測試']],Number(showSimulation),'selectDataset');$('tabs').innerHTML=['今天','策略','部位','紀錄'].map((v,k)=>'<button class="'+(tab==k?'sel':'')+'" onclick="go('+k+')"><svg viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'+v+'</button>').join('');if(showSimulation){$('app').innerHTML=simulationView();return;}$('app').innerHTML=[today,strategy,positions,records][tab]()+'<footer>TMF 每點 10 元　·　本金 100 萬　·　每口來回 8 點<br>'+(D===research||tab==1&&study===research?'歷史回放，非即時部位。TXF 行情代理，60 分 K 比例還原。15 時後歸次交易日，日損益含浮動，入帳以整筆結束計，2023 年底按期末估值結轉。第 13 帳採 final458 留倉版，日限為日初權益 1%；第 14 帳為原驗證版，日限 1 萬。':'前向模擬 · 不含真實委託')+'</footer>';if(!tab)graph()}
 render();window.onresize=graph;setInterval(stamp,1000);
+async function refreshSimulation(){
+ try{
+  const response=await fetch('./simulation.json',{cache:'no-store'});
+  if(!response.ok)return;
+  const next=await response.json();
+  if(!Number.isFinite(Date.parse(next.at))||Date.parse(next.at)<=Date.parse(simulation.at)||!Array.isArray(next.accounts))return;
+  const stamp=/^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?$/;
+  if(!next.accounts.every(a=>[13,14].includes(a.account)&&Array.isArray(a.trades)&&a.trades.every(t=>
+    stamp.test(t.day)&&stamp.test(t.exit)&&(t.entry===null||stamp.test(t.entry))&&[1,-1].includes(t.side)&&
+    Number.isInteger(t.strategy)&&Number.isFinite(t.pnl)&&[t.entryPrice,t.exitPrice].every(p=>p===null||Number.isFinite(p)))))return;
+  simulation=next;
+  if(showSimulation)render();
+ }catch{}
+}
+if(location.protocol.startsWith('http')){refreshSimulation();setInterval(refreshSimulation,60000);}
 </script></html>
