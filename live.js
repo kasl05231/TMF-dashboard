@@ -13,7 +13,7 @@ const agoMin = iso => iso ? Math.floor((Date.now() - Date.parse(iso)) / 60000) :
 const box = (title, body, note) => '<section><h2>' + title + '</h2>' + body + (note ? '<p class="mut">' + note + '</p>' : '') + '</section>';
 const fold = (title, body, note) => '<details class="fold"' + (openFolds.has(title) ? ' open' : '') + ' ontoggle="openFolds[this.open?\'add\':\'delete\'](\'' + title +
   '\')"><summary>' + title + '</summary>' + body + (note ? '<p class="mut">' + note + '</p>' : '') + '</details>';
-const folds = items => '<h3>除錯（點開看）</h3>' + items.join('');
+const folds = items => '<h3>想看細節再點開</h3>' + items.join('');
 const tbl = (heads, rows, empty) => rows.length
   ? '<div class="scroll"><table><thead><tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>' +
     rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'
@@ -37,21 +37,21 @@ function liveStamp(alerts) {
 
 function liveAlerts(alerts) {
   const list = alerts.slice(), age = agoMin(snap.at);
-  if (age > 15) list.unshift({level: 'red', text: '這頁的資料 ' + num2(age) + ' 分鐘沒更新，下面是舊的狀態'});
-  if (!list.length) return '<section class="okbox"><h2>● 目前沒有異常</h2></section>';
+  if (age > 15) list.unshift({level: 'red', text: '這頁 ' + num2(age) + ' 分鐘沒更新，下面是舊資料'});
+  if (!list.length) return '<section class="okbox"><h2>● 一切正常</h2></section>';
   return '<section class="' + (list.some(a => a.level === 'red') ? 'redbox' : 'yellowbox') + '"><h2>要看的事</h2><ul class="alerts">' +
     list.map(a => '<li class="' + a.level + '">' + esc(a.text) + '</li>').join('') + '</ul></section>';
 }
 
 function liveEvents(list) {
   const color = {ERROR: 'down', CRITICAL: 'down', WARNING: 'warn', INFO: 'mut'};
-  return fold('錯誤紀錄（昨天到現在）', tbl(['時間', '內容'],
-    list.map(e => [short(e.ts) + esc(e.ts.slice(16)), '<span class="wraptext ' + (color[e.level] || '') + '">' + esc(e.text) + '</span>']), '沒有錯誤。'),
-    '紅＝錯誤，黃＝注意，灰＝一般紀錄。');
+  return fold('發生過什麼事（昨天到現在）', tbl(['時間', '內容'],
+    list.map(e => [short(e.ts) + esc(e.ts.slice(16)), '<span class="wraptext ' + (color[e.level] || '') + '">' + esc(e.text) + '</span>']), '沒有紀錄。'),
+    '紅色是錯誤，黃色要注意，灰色只是紀錄。');
 }
 
-const liveJobs = list => fold('排程', tbl(['名稱', '狀態', '最後執行'], list.map(j => [esc(j.name),
-  j.ok ? '<span class="up">' + (j.running ? '執行中' : '正常') + '</span>' : '<b class="down">失敗</b>', j.last ? short(j.last) : '重開機後還沒跑']), '讀不到排程。'));
+const liveJobs = list => fold('固定工作有沒有跑', tbl(['名稱', '狀態', '上次執行'], list.map(j => [esc(j.name),
+  j.ok ? '<span class="up">' + (j.running ? '執行中' : '正常') + '</span>' : '<b class="down">失敗</b>', j.last ? short(j.last) : '重開機後還沒跑']), '讀不到。'));
 
 const liveWaiting = () => box(liveError ? '讀不到資料' : '載入中…', '<p class="mut">' + (liveError ? '每分鐘會自動再試一次。' : '') + '</p>');
 
@@ -60,29 +60,29 @@ function liveView() {
   if (!snap) return liveWaiting();
   const s = snap.system, p = snap.paper, m = snap.market;
   return liveAlerts(snap.alerts) + (snap.notes || []).map(n => '<p class="mut">' + esc(n) + '</p>').join('') +
-    box('損益', facts([['今天', twd(p.today_twd) + ' 元'], ['累計', twd(p.net_twd) + ' 元']])) +
+    box('賺賠（模擬）', facts([['今天', twd(p.today_twd) + ' 元'], ['從 12/21 累計', twd(p.net_twd) + ' 元']])) +
     box('手上部位', list(p.open.map(o => item(esc(o.strategy) + ' ' + esc(o.side), '約 ' + twd(o.twd) + ' 元',
-      short(o.entry) + ' 進場 ' + num2(o.entry_price) + '，現在 ' + num2(o.last))), '目前空手。')) +
+      short(o.entry) + ' 進場 ' + num2(o.entry_price) + '，現價 ' + num2(o.last))), '目前空手。')) +
     box('最近成交', list(p.trades.slice(0, 5).map(t => item(esc(t.strategy) + ' ' + esc(t.side), twd(t.twd) + ' 元',
-      short(t.entry) + ' → ' + short(t.exit) + (t.reason ? '，' + esc(t.reason) : ''))), '還沒有平倉。')) +
+      short(t.entry) + ' → ' + short(t.exit) + (t.reason ? '，' + esc(t.reason) : ''))), '還沒有做完的交易。')) +
     folds([
-      fold('全部成交明細', tbl(['出場', '策略', '損益（元）', '點數', '方向', '進場', '進價', '出價', '原因'],
-        p.trades.map(t => [short(t.exit), esc(t.strategy), twd(t.twd), num2(t.points), esc(t.side), short(t.entry), num2(t.entry_price), num2(t.exit_price), esc(t.reason)]), '還沒有平倉。'),
-        '從 2026-12-21 起算，已扣成本。'),
-      fold('每個訊號怎麼處理', tbl(['時間', '策略', '結果', '動作', '價格'],
-        p.decisions.map(d => [short(d.time), esc(d.strategy), esc(d.result), esc(d.effect + d.side), num2(d.price)]), '還沒有訊號。')),
+      fold('全部成交', tbl(['出場時間', '策略', '賺賠（元）', '點數', '方向', '進場時間', '進場價', '出場價', '出場原因'],
+        p.trades.map(t => [short(t.exit), esc(t.strategy), twd(t.twd), num2(t.points), esc(t.side), short(t.entry), num2(t.entry_price), num2(t.exit_price), esc(t.reason)]), '還沒有做完的交易。'),
+        '從 2026/12/21 起算，已扣成本。'),
+      fold('策略喊了什麼、有沒有做', tbl(['時間', '策略', '結果', '動作', '價格'],
+        p.decisions.map(d => [short(d.time), esc(d.strategy), esc(d.result), esc(d.effect === '進場' ? '做' + d.side : d.side + '單出場'), num2(d.price)]), '還沒有訊號。')),
       liveEvents(snap.events), liveJobs(snap.jobs),
-      fold('行情', facts([['最後一根 K 棒', short(m.last_bar)], ['這一盤', num2(m.bars) + ' 根'], ['少的 K 棒', esc(m.missing.join('、') || '無')],
-        ['慢的 K 棒', esc(m.slow.map(x => x[0] + ' 慢 ' + x[1] + ' 秒').join('、') || '無')]]) +
-        tbl(['收棒', '開', '高', '低', '收', '量'], m.recent.map(r => [esc(r[0]), ...r.slice(1).map(v => num2(v))]), '沒有 K 棒。')),
-      snap.gates ? fold('真錢門檻', facts([['已平倉', num2(snap.gates.trades_closed) + ' / 100 筆'], ['已跑', num2(snap.gates.months_elapsed, 1) + ' / 6 個月'],
-        ['獲利因子（要 1.25）', snap.gates.profit_factor === 'INF' ? '沒有虧損' : num2(snap.gates.profit_factor, 2)], ['去掉最好 5 筆（要 > 0）', num2(snap.gates.net_points_ex_top5) + ' 點'],
-        ['滑價中位（要 12 內）', num2(snap.gates.slip_median, 1) + ' 點'], ['滑價九成（要 21 內）', num2(snap.gates.slip_p90, 1) + ' 點'], ['滑價樣本', num2(snap.gates.slip_samples) + ' 筆'],
-        ['④佔總獲利（要 50% 內）', snap.gates.strat4_profit_share_pct == null ? '—' : num2(snap.gates.strat4_profit_share_pct) + '%']]), short(snap.gates.at) + ' 計算，每天 14:10 更新。') : '',
-      fold('程式狀態', facts([['盤別', {day: '日盤', night: '夜盤'}[s.session] || '休市'], ['最後回報', short(s.beat)],
-        ['風控', p.halted ? '已停止' : p.locked ? '今日鎖住' : '正常'], ['未完成委託', num2(s.pending_orders)],
-        ['處理延遲', num2(s.max_delay_s, 1) + ' 秒'], ['太晚的成交', num2(s.late)], ['過期的成交', num2(s.stale)], ['處理不及', num2(s.overflow)],
-        ['歷史 K 棒', num2(s.history_bars) + ' 根，缺 ' + num2(s.history_missing)], ['交易日曆剩', num2(s.calendar_days_left) + ' 天'], ['策略版本', esc(s.version)]])),
+      fold('行情有沒有收齊', facts([['最後一根 K 棒', short(m.last_bar)], ['這一盤收到', num2(m.bars) + ' 根'], ['少了', esc(m.missing.join('、') || '沒有')],
+        ['晚收到', esc(m.slow.map(x => x[0] + ' 晚 ' + x[1] + ' 秒').join('、') || '沒有')]]) +
+        tbl(['時間', '開', '高', '低', '收', '量'], m.recent.map(r => [esc(r[0]), ...r.slice(1).map(v => num2(v))]), '沒有 K 棒。')),
+      snap.gates ? fold('能不能用真錢', facts([['做完（要 100 筆）', num2(snap.gates.trades_closed) + ' 筆'], ['已跑（要 6 個月）', num2(snap.gates.months_elapsed, 1) + ' 個月'],
+        ['總賺÷總賠（要 1.25）', snap.gates.profit_factor === 'INF' ? '沒有虧損' : num2(snap.gates.profit_factor, 2)], ['扣掉最賺 5 筆（要賺）', num2(snap.gates.net_points_ex_top5) + ' 點'],
+        ['滑價一般（要 12 內）', num2(snap.gates.slip_median, 1) + ' 點'], ['滑價較差（要 21 內）', num2(snap.gates.slip_p90, 1) + ' 點'], ['滑價算了', num2(snap.gates.slip_samples) + ' 筆'],
+        ['④占總獲利（要 50% 內）', snap.gates.strat4_profit_share_pct == null ? '—' : num2(snap.gates.strat4_profit_share_pct) + '%']]), short(snap.gates.at) + ' 算的，每天 14:10 更新。全部達標後還要人工確認。') : '',
+      fold('程式細節', facts([['現在是', {day: '日盤', night: '夜盤'}[s.session] || '休市'], ['程式最後回報', short(s.beat)],
+        ['虧損上限', p.halted ? '總虧損到了，已停止' : p.locked ? '今天到了，停到收盤' : '沒碰到'], ['還沒完成的委託', num2(s.pending_orders)],
+        ['最慢處理', num2(s.max_delay_s, 1) + ' 秒'], ['太晚到的報價', num2(s.late)], ['過期的報價', num2(s.stale)], ['來不及處理', num2(s.overflow)],
+        ['歷史 K 棒', num2(s.history_bars) + ' 根，少 ' + num2(s.history_missing)], ['交易日曆還有', num2(s.calendar_days_left) + ' 天'], ['策略版本', esc(s.version)]])),
     ]);
 }
 
