@@ -36,6 +36,8 @@ climax-volume gap fill.
 
 This repository is a static site (`index.html`) plus a published
 simulation snapshot (`simulation.json`), served via GitHub Pages.
+The live pages (`index.html`, `00981A.html`) read `status.json` from the `data` branch, which the
+paper-trading host replaces every five minutes.
 The trading simulation itself runs elsewhere; this repo is the public,
 auditable record. Open `index.html` in a browser, or visit the live
 dashboard linked above.

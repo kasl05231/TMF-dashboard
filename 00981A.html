@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>00981A 套利</title>
+<link rel="stylesheet" href="style.css">
+<header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M3 8H20L15 3"/><path stroke="#55d9b0" d="M21 16H4L9 21"/></svg>00981A 套利</div><div id="stamp" aria-live="polite"></div></div></header>
+<nav><div id="tabs"></div></nav><main><div id="app"></div></main>
+<script src="live.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const pair = (a, b) => num2(a, 2) + ' / ' + num2(b, 2);
+const day = d => esc(String(d).slice(5).replace('-', '/'));
+const minutes = o => Object.entries(o).map(([k, v]) => esc(k) + ' ' + v + ' 分鐘').join('、') || '無';
+
+function view(a) {
+  const l = a.last, b = a.best, q = a.quotes;
+  return liveAlerts(a.alerts) +
+    box('損益', facts([[day(a.date) + (a.finished ? '' : '（盤中）'), twd(a.today_twd) + ' 元'], ['累計', twd(a.net_twd) + ' 元']])) +
+    box('手上部位', list(a.open.map(o => item(short(o.entry) + ' 進場', '預估 ' + twd(o.expected) + ' 元', '進場 ' + num2(o.in_bp, 1) + ' bp')), '目前空手。')) +
+    box('最近成交', list(a.trades.slice(0, 10).map(t => item(short(t.entry) + ' → ' + short(t.exit).split(' ')[1], twd(t.twd) + ' 元',
+      '進場 ' + num2(t.in_bp, 1) + ' bp，出場 ' + num2(t.out_bp, 1) + ' bp')), '還沒有成交。')) +
+    box('進出場條件', l ? facts([['進場要到', num2(l.need_bp, 1) + ' bp 以上'], ['出場縮到', num2(a.rule.exit_gap / l.spot_bid * 1e4, 1) + ' bp 以內'],
+      ['目前進場價差（' + esc(l.time) + '）', num2(l.bp, 1) + ' bp'], ['目前出場價差（' + esc(l.time) + '）', num2(l.exit_bp, 1) + ' bp']]) : '<p class="mut">還沒有報價。</p>',
+      '進場要扣掉成本和滑價後還能淨賺 ' + num2(a.rule.min_net_twd) + ' 元，bp 會隨股價變動。') +
+    folds([
+      fold('沒成交的原因', '<p>條件不合：' + minutes(a.blocked) + '</p><p>報價沒採用：' + minutes(q.skipped) + '</p><p>沒有紀錄：' + (esc(q.gaps.join('、')) || '無') + '</p>' +
+        (b ? '<p>當天最好：' + esc(b.time) + '，' + num2(b.bp, 1) + ' bp，淨利 ' + twd(b.net) + ' 元</p>' : ''),
+        day(a.date) + ' 共 ' + q.total + ' 分鐘，可用 ' + q.valid + ' 分鐘。其他時間是價差不夠。'),
+      fold('最近 15 分鐘報價', tbl(['時間', '進場 bp', '要到 bp', '出場 bp', '淨利（元）', '現貨買 / 賣', '期貨買 / 賣', '備註'],
+        a.recent.map(r => [esc(r.time), num2(r.bp, 1), num2(r.need_bp, 1), num2(r.exit_bp, 1), twd(r.net), pair(r.spot_bid, r.spot_ask), pair(r.fut_bid, r.fut_ask), esc(r.note || '')]), '沒有報價。'),
+        '進場價差＝期貨買價比現貨賣價高多少；出場價差＝期貨賣價比現貨買價高多少。'),
+      fold('全部成交明細', tbl(['進場', '淨利（元）', '進場現貨 / 期貨', '出場現貨 / 期貨', '方向'],
+        a.trades.map(t => [short(t.entry), twd(t.twd), pair(t.spot_in, t.fut_in), pair(t.spot_out, t.fut_out), esc(t.side)]), '還沒有成交。'), '價格已含每邊 1 檔滑價。'),
+      fold('每天結果', tbl(['日期', '成交', '淨利（元）', '可用 / 全部分鐘'], a.days.map(d => [day(d[0]), d[1] + ' 筆', twd(d[2]), d[3] + ' / ' + d[4]]), '')),
+      liveEvents(a.events), liveJobs(a.jobs),
+    ]);
+}
+
+function liveRender() {
+  const a = snap && snap.arb;
+  $('stamp').innerHTML = liveStamp(a ? a.alerts : []);
+  $('tabs').innerHTML = liveNav(1);
+  $('app').innerHTML = (!snap ? liveWaiting() : a.date ? view(a) : liveAlerts(a.alerts) + box('還沒有資料', '<p class="mut">第一筆報價進來後會顯示。</p>')) +
+    '<footer>紙上交易，沒有真實下單。</footer>';
+}
+liveRender();
+refreshLive();
+setInterval(refreshLive, 60000);
+</script></html>
