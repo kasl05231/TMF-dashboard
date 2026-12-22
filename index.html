@@ -11,7 +11,7 @@ function go(i){tab=i;page=0;render();scrollTo(0,0)}
 function stamp(){
  const el=$('stamp');
  if(view===2){el.innerHTML=liveStamp(snap?snap.alerts:[]);return;}
- el.innerHTML='<span class="mut">'+(view===1?'已停用，停在 '+simulation.at.slice(0,16).replace('T',' '):'回測到 '+research.at.slice(0,10))+'</span>';
+ el.innerHTML='<span class="mut">'+(view===1?'已停用，停在 '+simulation.at.slice(0,16).replace('T',' '):'回測到 2026-12-21')+'</span>';
 }
 function setPeriod(i){period=i;render()}
 function today(){
@@ -51,19 +51,35 @@ const history12=[['①','趨勢回檔','核心（禁加碼）',100,844,1.28,67,6
  ['⑦','漲急轉弱','淘汰',59,813,1.30,21,920,1.19],['⑧','早盤缺口續走V2','核心',107,1158,1.41,67,2913,1.73],
  ['⑨','空頭第二波','淘汰',117,760,1.36,58,247,1.07],['⑩','缺口+VWAP回踩','觀察',455,-1516,0.84,193,5371,1.56],
  ['⑪','空頭假突破+第二波','淘汰',52,501,1.40,23,101,1.07],['⑫','爆量滯漲+缺口回補','淘汰',51,-168,0.89,34,333,1.15]];
+// 四支策略的成績和弱點：tmf-bot docs/STRESS_TEST_20261222.md（資料到 2026-12-21，微台 1 口，來回 8 點）
+const core4=[['③','多空分界線','最穩',260560,213,1223,'1.71','1.65','0 年',
+  ['轉折設定很敏感：1.2% 改成 1.1%，後段就只剩小賺','約八成獲利來自上漲超過 2% 的月份']],
+ ['⑧','早盤缺口續走V2','怕成本',36880,139,265,'1.57','1.91','2 年',
+  ['來回成本從 8 點變 24 點，前段就變賠','晚 15 分鐘進場，獲利少三分之二','只做多，賺得也少']],
+ ['①','趨勢回檔','不可靠',41870,126,332,'1.34','1.64','5 年',
+  ['拿掉最賺的 5 筆就變賠','來回成本 24 點，前段就變賠','做多沒賺到錢，都是做空賺的']],
+ ['④','時間窗55根','最挑參數',194360,527,369,'1.25','1.27','4 年',
+  ['等 55 根改成 45 根，就幾乎不賺','做空合計賠 34,340 元；但試過只做多，整體沒有明顯變好','停損縮一半，後段幾乎不賺']]];
 function historyView(){
  const pts=v=>'<b class="'+sg(v)+'">'+(v>0?'+':v<0?'−':'')+fmt(Math.abs(v))+'</b>';
- return '<section><h2>歷史回測</h2><small>用過去的行情試算，不是真的成交。每口來回扣 8 點成本。'+
-  '前段（2017/06–2023）用來找規則，後段（2024–2026/12/08）用來檢查。</small>'+
-  '<p class="down"><b>數字是點數，不是元。</b>價格經過換月調整，所以不能乘 10 元當成賺賠，也不能把 12 支加起來。</p>'+
+ return '<section><h2>現在在跑的四支</h2><small>用 2017/06 到 2026/12/21 的行情試算，不是真的成交。微台 1 口，來回扣 8 點成本。</small>'+
+  core4.map(r=>'<div class="line"><div class="row"><b>'+r[0]+' '+r[1]+'</b><span class="badge">'+r[2]+'</span></div>'+
+   '<div class="facts">'+[['合計賺賠（元）',money(r[3])],['每筆平均（元）',money(r[5])],['總賺÷總賠<br>前段／後段','<b>'+r[6]+'／'+r[7]+'</b>'],['賠錢的年份<br>（共 10 年）','<b>'+r[8]+'</b>']]
+    .map(([k,v])=>'<div><small>'+k+'</small>'+v+'</div>').join('')+'</div>'+
+   '<ul class="alerts">'+r[9].map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</section>'+
+  '<section><h2>四支一起的弱點</h2><ul class="alerts"><li>盤整會賠：指數整個月漲跌不到 2% 的 36 個月，合計賠 28,380 元</li>'+
+  '<li>獲利太集中：56% 來自 2026 年</li><li>成本很重要：來回 40 點時，前段變賠</li><li>這四支是從 12 支挑出來的，成績會偏好看</li></ul>'+
+  '<small>前段是 2017/06–2023，後段是 2024 之後。總賺÷總賠小於 1 就是賠。</small></section>'+
+  '<section><h2>四支一起跑（共用 100 萬）</h2><div class="scroll"><table><thead><tr><th>期間</th><th>筆數</th><th>賺賠（元）</th><th>總賺÷總賠</th><th>最大回落</th></tr></thead><tbody>'+
+  '<tr><td>前段 2017/06–2023</td><td>605</td><td>'+money(172690)+'</td><td>1.41</td><td>3.0%</td></tr>'+
+  '<tr><td>後段 2024–2026/12/21</td><td>400</td><td>'+money(360980)+'</td><td>1.43</td><td>7.9%</td></tr></tbody></table></div></section>'+
+  '<details class="fold"><summary>原本的 12 支，單獨回測</summary>'+
+  '<p>現在只跑 ③⑧①④，其他是觀察或淘汰。</p><p class="down"><b>數字是點數，不是元。</b>價格經過換月調整，不能乘 10 元當成賺賠，也不能把 12 支加起來。</p>'+
+  '<small>前段（2017/06–2023）用來找規則，後段（2024–2026/12/08）用來檢查。</small>'+
   '<div class="scroll"><table><thead><tr><th>#</th><th>策略</th><th>分類</th><th>前段筆數</th><th>前段點數</th><th>前段總賺÷總賠</th>'+
   '<th>後段筆數</th><th>後段點數</th><th>後段總賺÷總賠</th></tr></thead><tbody>'+
   history12.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+pts(r[4])+'</td><td>'+r[5].toFixed(2)+
-   '</td><td>'+r[6]+'</td><td>'+pts(r[7])+'</td><td>'+r[8].toFixed(2)+'</td></tr>').join('')+'</tbody></table></div></section>'+
-  '<section><h2>四支一起跑（③⑧①④，共用 100 萬，微台）</h2><div class="scroll"><table><thead><tr><th>期間</th><th>筆數</th><th>賺賠（元）</th><th>總賺÷總賠</th><th>最大回落</th></tr></thead><tbody>'+
-  '<tr><td>前段 2017/06–2023</td><td>605</td><td>'+money(172690)+'</td><td>1.411</td><td>3.01%</td></tr>'+
-  '<tr><td>後段 2024–2026/12/08</td><td>391</td><td>'+money(332842)+'</td><td>1.411</td><td>7.85%</td></tr></tbody></table></div>'+
-  '<small>只有這張表可以看成元。</small></section>'+
+   '</td><td>'+r[6]+'</td><td>'+pts(r[7])+'</td><td>'+r[8].toFixed(2)+'</td></tr>').join('')+'</tbody></table></div></details>'+
   '<footer>回測賺錢，不代表以後會賺。</footer>';
 }function selectDataset(i){view=i;showSimulation=i===1;tab=0;page=0;filter=0;render();window.scrollTo(0,0)}
 let simulation={"at":"2026-12-16T08:59:40+08:00","accounts":[{"account":13,"trades":[]},{"account":14,"trades":[{"day":"2026-12-16","exit":"2026-12-16 00:05","entry":"2026-12-15 23:00","side":-1,"strategy":1,"entryPrice":36010.0,"exitPrice":36010.0,"pnl":-80.0,"quality":"乾淨"}]}],"feed":{"at":"2026-12-16T08:55:22+08:00","source":"5 分 K 行情橋接"},"slippage":[{"product":"TMF","group":"ordinary","n":0,"median":null,"p90":null,"kind":"quote"},{"product":"TMF","group":"roll","n":3,"median":-0.0,"p90":8.0,"kind":"quote"},{"product":"TMF","group":"unknown","n":0,"median":null,"p90":null,"kind":"quote"},{"product":"MXF","group":"ordinary","n":0,"median":null,"p90":null,"kind":"quote"},{"product":"MXF","group":"roll","n":3,"median":-0.0,"p90":9.6,"kind":"quote"},{"product":"MXF","group":"unknown","n":0,"median":null,"p90":null,"kind":"quote"}],"lastTail":[{"account":13,"at":"2026-12-16 04:55","reason":"VM 服務日誌：05:01:04 處理完成，收棒後 64 秒"},{"account":14,"at":"2026-12-16 04:55","reason":"VM 服務日誌：05:00:59 處理完成，收棒後 59 秒"}],"priorIncident":"2026-12-15T13:40","executionSlippage":null,"tailHistory":[{"bar":"12/15 04:55","account13":13508,"account14":13517},{"bar":"12/15 13:40","account13":4570,"account14":4557},{"bar":"12/16 04:55","account13":64,"account14":59}]};
