@@ -59,7 +59,7 @@ const liveWaiting = () => box(liveError ? '讀不到資料' : '載入中…', '<
 function liveView() {
   if (!snap) return liveWaiting();
   const s = snap.system, p = snap.paper, m = snap.market;
-  return liveAlerts(snap.alerts) +
+  return liveAlerts(snap.alerts) + (snap.notes || []).map(n => '<p class="mut">' + esc(n) + '</p>').join('') +
     box('損益', facts([['今天', twd(p.today_twd) + ' 元'], ['累計', twd(p.net_twd) + ' 元']])) +
     box('手上部位', list(p.open.map(o => item(esc(o.strategy) + ' ' + esc(o.side), '約 ' + twd(o.twd) + ' 元',
       short(o.entry) + ' 進場 ' + num2(o.entry_price) + '，現在 ' + num2(o.last))), '目前空手。')) +
