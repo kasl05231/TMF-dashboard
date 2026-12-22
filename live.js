@@ -24,7 +24,8 @@ const facts = items => '<div class="facts">' + items.map(([k, v]) => '<div><smal
 const item = (left, right, sub) => '<div class="line"><div class="row"><b>' + left + '</b><span>' + right + '</span></div><small>' + sub + '</small></div>';
 const list = (rows, empty) => rows.join('') || '<p class="mut">' + empty + '</p>';
 
-const LIVE_LINKS = [['./', '微台', 'M3 19V13M9 19V5M15 19V10M21 19V3'], ['00981A.html', '00981A 套利', 'M4 8H19L15 4M20 16H5L9 20']];
+const LIVE_LINKS = [['./', '微台', 'M3 19V13M9 19V5M15 19V10M21 19V3'], ['00981A.html', '00981A 套利', 'M4 8H19L15 4M20 16H5L9 20'],
+  ['architecture.html', '架構圖', 'M9 3H15V8H9ZM3 16H9V21H3ZM15 16H21V21H15ZM12 8V12M6 16V12H18V16']];
 const liveNav = on => LIVE_LINKS.map(([url, name, path], i) => '<a href="' + url + '" class="' + (i === on ? 'sel' : '') + '"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg>' + name + '</a>').join('');
 
 // alerts 由各頁傳自己的

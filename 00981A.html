@@ -7,12 +7,14 @@
 const $ = id => document.getElementById(id);
 const pair = (a, b) => num2(a, 2) + ' / ' + num2(b, 2);
 const day = d => esc(String(d).slice(5).replace('-', '/'));
-const minutes = o => Object.entries(o).map(([k, v]) => esc(k) + ' ' + v + ' 分鐘').join('、') || '無';
+const counts = (o, unit) => Object.entries(o).map(([k, v]) => esc(k) + ' ' + num2(v) + ' ' + unit).join('、') || '無';
 
 function view(a) {
-  const l = a.last, b = a.best, q = a.quotes;
+  const l = a.last, b = a.best, q = a.quotes, v = a.live;
   return liveAlerts(a.alerts) +
-    box('賺賠（模擬）', facts([[day(a.date) + (a.finished ? '' : '（盤中）'), twd(a.today_twd) + ' 元'], ['累計', twd(a.net_twd) + ' 元']])) +
+    box('賺賠（模擬）', facts([[day(a.date) + (a.finished ? '' : '（盤中）'), twd(a.today_twd) + ' 元'], ['累計', twd(a.net_twd) + ' 元'],
+      ...(v ? [['比對報價', num2(v.compared) + ' 次'], ['夠賺的價差', v.chances ? num2(v.chances) + ' 次' : '沒出現']] : [])]),
+      v ? '富邦報價一變就比對，不用其他來源。' : '') +
     box('手上部位', list(a.open.map(o => item(short(o.entry) + ' 進場', '預估賺 ' + twd(o.expected) + ' 元', '進場 ' + num2(o.in_bp, 1) + ' bp')), '目前空手。')) +
     box('最近成交', list(a.trades.slice(0, 10).map(t => item(short(t.entry) + ' → ' + short(t.exit).split(' ')[1], twd(t.twd) + ' 元',
       '進場 ' + num2(t.in_bp, 1) + ' bp，出場 ' + num2(t.out_bp, 1) + ' bp')), '還沒有成交。')) +
@@ -20,15 +22,17 @@ function view(a) {
       ['最新進場價差（' + esc(l.time) + '）', num2(l.bp, 1) + ' bp'], ['最新出場價差（' + esc(l.time) + '）', num2(l.exit_bp, 1) + ' bp']]) : '<p class="mut">還沒有報價。</p>',
       '扣掉成本和滑價還能賺 ' + num2(a.rule.min_net_twd) + ' 元才進場，所以門檻會跟著股價變。') +
     folds([
-      fold('為什麼沒成交', '<p>掛單或價格不合：' + minutes(a.blocked) + '</p><p>報價不合格：' + minutes(q.skipped) + '</p><p>沒收到報價：' + (esc(q.gaps.join('、')) || '無') + '</p>' +
+      ...(v ? [fold('夠賺的價差出現多久', tbl(['時間', '維持（秒）', '可賺（元）'], v.recent.map(c => [esc(c.time), num2(c.seconds, 1), twd(c.net)]), '還沒出現過。'),
+        '假設下單要 0.3 秒才到，到了價差還在才算成交。太快消失、來不及的有 ' + num2(v.too_short) + ' 次' + (v.longest_s == null ? '' : '，最久維持 ' + num2(v.longest_s, 1) + ' 秒') + '。')] : []),
+      fold('為什麼沒成交', '<p>掛單或價格不合：' + (v ? counts(v.blocked, '次') : counts(a.blocked, '分鐘')) + '</p><p>報價不能用：' + (v ? counts(v.skipped, '次') : counts(q.skipped, '分鐘')) + '</p><p>沒收到報價：' + (esc(q.gaps.join('、')) || '無') + '</p>' +
         (b ? '<p>當天最好的機會：' + esc(b.time) + '，' + num2(b.bp, 1) + ' bp，可賺 ' + twd(b.net) + ' 元</p>' : ''),
-        day(a.date) + ' 共 ' + q.total + ' 分鐘，' + q.valid + ' 分鐘報價合格。其他時間沒成交是價差不夠。'),
+        '其他時間沒成交是價差不夠。'),
       fold('最近 15 分鐘報價', tbl(['時間', '進場 bp', '要到 bp', '出場 bp', '可賺（元）', '現貨買 / 賣', '期貨買 / 賣', '備註'],
         a.recent.map(r => [esc(r.time), num2(r.bp, 1), num2(r.need_bp, 1), num2(r.exit_bp, 1), twd(r.net), pair(r.spot_bid, r.spot_ask), pair(r.fut_bid, r.fut_ask), esc(r.note || '')]), '沒有報價。'),
         '進場價差＝期貨買價比現貨賣價高多少；出場價差＝期貨賣價比現貨買價高多少。'),
       fold('全部成交', tbl(['進場', '賺賠（元）', '進場現貨 / 期貨', '出場現貨 / 期貨', '方向'],
         a.trades.map(t => [short(t.entry), twd(t.twd), pair(t.spot_in, t.fut_in), pair(t.spot_out, t.fut_out), esc(t.side)]), '還沒有成交。'), '已扣成本，價格每邊多算 1 檔滑價。'),
-      fold('每天結果', tbl(['日期', '成交', '賺賠（元）', '合格 / 全部分鐘'], a.days.map(d => [day(d[0]), d[1] + ' 筆', twd(d[2]), d[3] + ' / ' + d[4]]), '')),
+      fold('每天結果', tbl(['日期', '成交', '賺賠（元）', '比對'], a.days.map(d => [day(d[0]), d[1] + ' 筆', twd(d[2]), d[5] == null ? d[3] + ' 分鐘' : num2(d[5]) + ' 次']), ''), '12/22 以前每分鐘只比對一次。'),
       liveEvents(a.events), liveJobs(a.jobs),
     ]);
 }
