@@ -110,11 +110,11 @@ function delay(box) {
       el('rect', {x: x(a), y, width: x(b) - x(a), height: 30, fill: ok ? '#e0f3ef' : '#fff4dd', stroke: ok ? '#8cc9bf' : '#c99a3b', 'stroke-width': 1.4}),
       txt(ok ? x(b) + 8 : x(.46) + 8, y + 20, result, {fill: ok ? C.teal : C.amber, size: 13.5, halo: 0}));
   };
-  row(34, .06, .62, true, '價差持續 0.42 秒', W < 480 ? '成交' : '送達時仍達門檻：成交');
+  row(34, .06, .62, true, '價差持續 0.42 秒', W < 480 ? '期貨成交' : '送達時仍在：期貨成交');
   row(122, .06, .3, false, '價差持續 0.18 秒', W < 480 ? '不成交' : '送達前已消失：不成交');
   for (const y of [34, 122]) o.push(seg(x(.06), y - 6, x(.06), y + 38, C.flow, 2), seg(x(.46), y - 6, x(.46), y + 38, C.red, 1.8, '4 3'));
   o.push(txt(x(.06), 186, '出現（0 秒）', {fill: C.flow, halo: 0}), txt(x(.46), 186, '送達（0.3 秒）', {fill: C.red, at: 'middle', halo: 0}), txt(L, 214, '橫軸為時間；0.3 秒是假設值，尚未以真實委託量測', {size: 12.5, halo: 0}));
-  box.innerHTML = svg(W, H, '價差要撐到零點三秒後仍達門檻才算模擬成交', o.join(''));
+  box.innerHTML = svg(W, H, '價差要撐到零點三秒後還在，期貨才算模擬成交，接著才買現貨', o.join(''));
 }
 
 // 03：依節點實際位置畫連線，線只走欄與欄之間的空隙

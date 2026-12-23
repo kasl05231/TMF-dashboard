@@ -23,8 +23,8 @@
 <div class="card arrow done"><span class="tag">A3 / SIMULATION</span><h4>微台模擬成交</h4><p>下一根 5 分 K 開盤價成交</p><p>每次 1 口，來回成本 8 點</p></div>
 <div class="lane-name">B　00981A 套利</div>
 <div class="card arrow first"><span class="tag">B1 / QUOTES</span><h4>期現貨報價比對</h4><p>任一側報價更新即比對</p><p>斷線或報價超過 60 秒即停止</p></div>
-<div class="card arrow"><span class="tag">B2 / SPREAD</span><h4>00981A 套利判斷</h4><p>扣除成本後淨利 ≥ 300 元才進場</p><p>價差縮至 1 檔（0.01 元）平倉</p></div>
-<div class="card arrow done"><span class="tag">B3 / SIMULATION</span><h4>雙邊模擬成交</h4><p>假設委託 0.3 秒後送達</p><p>獨立記帳，最多同時 5 組</p></div>
+<div class="card arrow"><span class="tag">B2 / SPREAD</span><h4>00981A 套利判斷</h4><p>價差 ≥ 50 bp，且扣成本後淨利 ≥ 300 元才進場</p><p>價差縮至 1 檔（0.01 元）平倉</p></div>
+<div class="card arrow done"><span class="tag">B3 / SIMULATION</span><h4>先賣期貨、再買現貨</h4><p>假設每張委託 0.3 秒後送達</p><p>獨立記帳，最多同時 5 組</p></div>
 </div>
 <div class="watch"><div><h4>系統監控</h4><span class="tiny">MONITORING</span></div>
 <div><h4>主程式心跳</h4><p>每 20 秒回報一次</p></div><div><h4>異常復原</h4><p>90 秒未回報則自動重啟</p></div><div><h4>通知與狀態查詢</h4><p>Telegram；後台每 5 分鐘更新</p></div></div>
@@ -146,53 +146,54 @@
 <section class="sheet" id="p5">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARBITRAGE</span>05 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>期現貨套利架構<span>ARBITRAGE ENGINE</span></h2><p>買進 00981A 現貨、賣出同量 ETF 期貨，等價差收斂後兩邊一起平倉。與四支策略分開記帳。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="head"><div><h2>期現貨套利架構<span>ARBITRAGE ENGINE</span></h2><p>買進 00981A 現貨、賣出同量 ETF 期貨，等價差收斂後兩邊都平倉。與四支策略分開記帳。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
 <div class="sec"><h3><i>A</i>處理流程<span>WORKFLOW</span></h3>
 <div class="flow"><div class="card "><span class="tag">01 / QUOTES</span><h4>雙邊報價</h4><p>現貨 00981A 最佳買賣價量</p><p>期貨 VXF 最佳買賣價量</p></div>
 <div class="card  arrow"><span class="tag">02 / SPREAD</span><h4>價差計算</h4><p>期貨買價 − 現貨賣價</p><p>任一側更新就重算</p></div>
-<div class="card  arrow"><span class="tag">03 / COST</span><h4>成本檢查</h4><p>手續費、稅、四腿滑價</p><p>同時檢查買賣價差與掛單量</p></div>
-<div class="card  arrow"><span class="tag">04 / DECISION</span><h4>套利判斷</h4><p>預估淨利 ≥ 300 元</p><p>持倉未滿 5 組</p></div>
+<div class="card  arrow"><span class="tag">03 / COST</span><h4>成本檢查</h4><p>手續費、稅、滑價緩衝</p><p>同時檢查買賣價差與掛單量</p></div>
+<div class="card  arrow"><span class="tag">04 / DECISION</span><h4>套利判斷</h4><p>價差 ≥ 50 bp，且預估淨利 ≥ 300 元</p><p>持倉未滿 5 組</p></div>
 <div class="turn"><i></i></div>
-<div class="card done arrow start"><span class="tag">05 / FILL</span><h4>雙邊模擬成交</h4><p>0.3 秒後用當時報價重新檢查</p><p>兩邊都達標才一起成交</p></div>
+<div class="card done arrow start"><span class="tag">05 / FILL</span><h4>先賣期貨、再買現貨</h4><p>每張委託 0.3 秒後送達，用當時五檔掛單成交</p><p>現貨買不齊：最多追 2 檔，不行就買回期貨</p></div>
 <div class="card  arrow"><span class="tag">06 / HOLD</span><h4>等待收斂</h4><p>每次報價更新重算出場價差</p><p>未平倉留到下一交易日</p></div>
-<div class="card done arrow"><span class="tag">07 / EXIT</span><h4>出場</h4><p>期貨賣價 − 現貨買價 ≤ 0.01 元</p><p>同樣經過 0.3 秒延遲</p></div>
+<div class="card done arrow"><span class="tag">07 / EXIT</span><h4>出場</h4><p>期貨賣價 − 現貨買價 ≤ 0.01 元</p><p>先買回期貨、再賣現貨，各延遲 0.3 秒</p></div>
 <div class="card  arrow"><span class="tag">08 / BOOK</span><h4>獨立記帳</h4><p>不併入四支策略的損益</p><p>13:50 發當日結算</p></div></div></div><div class="duo"><div class="sec"><h3><i>B</i>計算公式<span>FORMULA</span></h3>
 <dl class="formula"><dt>價差（元／受益權單位）</dt><dd>期貨買價 − 現貨賣價</dd>
 <dt>來回成本（元／組）</dt><dd>現貨手續費 × 2 ＋ 現貨證交稅 ＋ 期貨手續費 × 2 ＋ 期貨交易稅 × 2</dd>
 <dt>預估淨利（元／組）</dt><dd>（價差 − 4 × 0.01）× 10,000 − 來回成本</dd>
-<dt>進場條件</dt><dd>預估淨利 ≥ 300 元</dd><dt>出場條件</dt><dd>期貨賣價 − 現貨買價 ≤ 0.01 元</dd></dl>
+<dt>價差（bp）</dt><dd>（期貨買價 − 現貨賣價）÷ 現貨賣價 × 10,000</dd><dt>進場條件</dt><dd>價差 ≥ 50 bp，且預估淨利 ≥ 300 元</dd><dt>出場條件</dt><dd>期貨賣價 − 現貨買價 ≤ 0.01 元</dd></dl>
 <p class="note">預估淨利假設出場時價差歸零。實際在剩 1 檔（0.01 元）時就可出場，每組會再少最多 100 元。</p></div><div class="sec"><h3><i>C</i>計算示意<span>WORKED EXAMPLE</span></h3>
 <table class="sum"><thead><tr><th>項目</th><th>計算</th><th>金額</th></tr></thead><tbody>
-<tr><td>報價</td><td>現貨賣價 25.00 元、期貨買價 25.13 元</td><td>價差 0.13 元</td></tr>
+<tr><td>報價</td><td>現貨賣價 25.00 元、期貨買價 25.13 元</td><td>價差 0.13 元（52 bp）</td></tr>
 <tr><td>價差收入</td><td>0.13 × 10,000</td><td>1,300 元</td></tr>
-<tr><td>滑價</td><td>4 腿 × 0.01 × 10,000</td><td>− 400 元</td></tr>
+<tr><td>滑價緩衝</td><td>4 腿 × 0.01 × 10,000</td><td>− 400 元</td></tr>
 <tr><td>現貨手續費</td><td>250,000 × 0.1425% × 0.28 × 2</td><td>− 199.5 元</td></tr>
 <tr><td>現貨證交稅</td><td>250,000 × 0.1%</td><td>− 250 元</td></tr>
 <tr><td>期貨手續費</td><td>20 × 2</td><td>− 40 元</td></tr>
 <tr><td>期貨交易稅</td><td>251,300 × 0.002% × 2</td><td>− 10.1 元</td></tr>
-<tr class="total"><td>預估淨利</td><td>≥ 300 元，達到進場門檻</td><td>400.4 元</td></tr></tbody></table>
-<p class="note">假設報價，非實際行情。依這組價位，價差至少要 0.12 元才達門檻。若以現貨 25.20、期貨 25.21 出場，模擬淨利為 297.7 元。</p></div></div><div class="sec"><h3><i>D</i>理論機會與模擬成交<span>OPPORTUNITY VS FILL</span></h3>
+<tr class="total"><td>預估淨利</td><td>≥ 300 元，且價差 ≥ 50 bp，達到進場門檻</td><td>400.4 元</td></tr></tbody></table>
+<p class="note">假設報價，非實際行情。依這組價位，價差至少要 0.13 元才達門檻：0.12 元只有 48 bp。滑價緩衝只用在進場前的估算，已實現損益不扣。若以現貨 25.20、期貨 25.21 出場，模擬淨利為 697.6 元。</p></div></div><div class="sec"><h3><i>D</i>理論機會與模擬成交<span>OPPORTUNITY VS FILL</span></h3>
 <div class="duo"><div class="fig"><div class="plot" data-chart="delay"></div></div><table class="stack"><thead><tr><th>比較</th><th>理論套利機會</th><th>模擬可成交機會</th></tr></thead><tbody>
-<tr><th>判斷時間</th><td data-l="理論套利機會"><span>報價出現當下</span></td><td data-l="模擬可成交機會"><span>0.3 秒後</span></td></tr>
-<tr><th>使用報價</th><td data-l="理論套利機會"><span>當下最佳報價</span></td><td data-l="模擬可成交機會"><span>送達時的最佳報價</span></td></tr>
+<tr><th>判斷時間</th><td data-l="理論套利機會"><span>報價出現當下</span></td><td data-l="模擬可成交機會"><span>期貨 0.3 秒後，現貨再 0.3 秒後</span></td></tr>
+<tr><th>使用報價</th><td data-l="理論套利機會"><span>當下最佳報價</span></td><td data-l="模擬可成交機會"><span>送達時的五檔掛單</span></td></tr>
 <tr><th>掛單用量</th><td data-l="理論套利機會"><span>不扣已用過的量</span></td><td data-l="模擬可成交機會"><span>同一張掛單只用一次</span></td></tr>
 <tr><th>持倉上限</th><td data-l="理論套利機會"><span>不考慮</span></td><td data-l="模擬可成交機會"><span>最多 5 組</span></td></tr>
 <tr><th>記錄</th><td data-l="理論套利機會"><span>只記時間、長度、最高淨利</span></td><td data-l="模擬可成交機會"><span>記入套利帳</span></td></tr>
 </tbody></table></div></div><div class="sec"><h3><i>E</i>參數<span>PARAMETERS</span></h3>
 <table class="stack"><thead><tr><th>項目</th><th>設定</th><th>說明</th></tr></thead><tbody>
 <tr><th>商品</th><td data-l="設定"><span>00981A 主動統一台股增長；ETF 期貨 VXF</span></td><td data-l="說明"><span>1 口期貨＝10,000 受益權單位＝現貨 10 張</span></td></tr>
-<tr><th>報價來源</th><td data-l="設定"><span>富邦即時五檔的最佳一檔</span></td><td data-l="說明"><span>沒有備援來源；任一側斷線、報價超過 60 秒或資料不完整即停止比對</span></td></tr>
+<tr><th>報價來源</th><td data-l="設定"><span>富邦即時五檔</span></td><td data-l="說明"><span>沒有備援來源；任一側斷線、報價超過 60 秒或資料不完整即停止比對</span></td></tr>
 <tr><th>買賣方向</th><td data-l="設定"><span>買現貨、賣期貨</span></td><td data-l="說明"><span>反向（借券賣現貨、買期貨）程式已寫，預設關閉</span></td></tr>
 <tr><th>比對時段</th><td data-l="設定"><span>09:00–13:25</span></td><td data-l="說明"><span>13:25 起現貨為收盤集合競價，不以掛單價成交</span></td></tr>
 <tr><th>現貨成本</th><td data-l="設定"><span>手續費 0.1425% × 2.8 折，每次最低 20 元；賣出稅 0.1%</span></td><td data-l="說明"><span>買賣各收一次手續費</span></td></tr>
 <tr><th>期貨成本</th><td data-l="設定"><span>每邊手續費 20 元；交易稅 0.002%</span></td><td data-l="說明"><span>買賣各收一次</span></td></tr>
-<tr><th>滑價</th><td data-l="設定"><span>每腿 1 檔（0.01 元），來回四腿</span></td><td data-l="說明"><span>每組合計 400 元</span></td></tr>
+<tr><th>滑價緩衝</th><td data-l="設定"><span>每腿 1 檔（0.01 元），來回四腿</span></td><td data-l="說明"><span>每組合計 400 元，只用在進場前的估算；2026/12/23 以前（含當天）的成交，損益也扣了這筆</span></td></tr>
+<tr><th>只成交一邊</th><td data-l="設定"><span>現貨最多加價 2 檔去追</span></td><td data-l="說明"><span>還是買不齊或追了會賠，就把期貨買回停損，並記錄次數</span></td></tr>
 <tr><th>報價條件</th><td data-l="設定"><span>現貨買賣價差 ≤ 3 檔；期貨 ≤ 5 檔</span></td><td data-l="說明"><span>現貨掛單 ≥ 10 張，期貨掛單 ≥ 1 口</span></td></tr>
-<tr><th>進出場門檻</th><td data-l="設定"><span>進場淨利 ≥ 300 元；出場價差 ≤ 0.01 元</span></td><td data-l="說明"><span>進場門檻已扣除手續費、稅與滑價</span></td></tr>
+<tr><th>進出場門檻</th><td data-l="設定"><span>進場價差 ≥ 50 bp 且淨利 ≥ 300 元；出場價差 ≤ 0.01 元</span></td><td data-l="說明"><span>淨利已扣除手續費、稅與滑價緩衝；資金利息目前不算</span></td></tr>
 <tr><th>模擬延遲</th><td data-l="設定"><span>0.3 秒</span></td><td data-l="說明"><span><span class="pill amber">待確認</span> 假設值，尚未以真實委託量測</span></td></tr>
 <tr><th>最大組數</th><td data-l="設定"><span>同時 5 組</span></td><td data-l="說明"><span>每組現貨 10 張＋期貨 1 口</span></td></tr>
 <tr><th>掛單使用限制</th><td data-l="設定"><span>同一張掛單只用一次</span></td><td data-l="說明"><span>該價位消失後再出現才重新計算</span></td></tr>
-<tr><th>期貨最後交易日</th><td data-l="設定"><span>13:20 起全部平倉</span></td><td data-l="說明"><span>仍需有足夠掛單量</span></td></tr>
+<tr><th>期貨最後交易日</th><td data-l="設定"><span>12:00 起不再進場，價差 ≤ 0.02 元或不賠就出場</span></td><td data-l="說明"><span>12:30 起現貨分 5 次賣完，期貨等到期結算；結算價為自行估算</span></td></tr>
 </tbody></table></div>
 <div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
 </div></section>
