@@ -58,6 +58,21 @@ const liveJobs = list => fold('排程有沒有跑', tbl(['名稱', '狀態', '�
 const liveWaiting = () => box(liveError ? '讀不到資料' : '載入中…', '<p class="mut">' + (liveError ? '每分鐘會自動再試一次。' : '') + '</p>');
 
 // 平行模擬只讀獨立比較帳。未就緒時不以主帳損益或零值代替。
+function liveAudit(a) {
+  const labels = {ok:'三帳核對一致', mismatch:'發現帳務差異', unverified:'行情或帳本無法核對',
+    error:'驗帳失敗', waiting:'等待首次驗帳', stale:'未收到最新驗帳結果'};
+  const alert = {sent:'已送出 Telegram 通知', failed:'Telegram 通知失敗', pending:'Telegram 通知待確認'};
+  const title = '每日獨立驗帳';
+  if (!a || !Object.hasOwn(labels,a.state)) return box(title,'<p class="mut">等待驗帳資料</p>');
+  const cls = a.state === 'ok' ? '' : a.state === 'waiting' ? 'mut' : 'warn';
+  const head = '<p class="' + cls + '"><b>' + labels[a.state] + '</b>　' + esc(a.checked) + '</p>';
+  const note = alert[a.alert] ? '<p class="warn">' + esc(alert[a.alert]) + '</p>' : '';
+  const totals = Array.isArray(a.accounts) ? tbl(['帳戶','累計進場','累計出場','差異項目'],
+    a.accounts.map(x => [esc(x.id),num2(x.entries),num2(x.exits),num2(x.issues)])) : '';
+  return box(title, head + note + totals, '每天 13:53 從三帳起算點重新驗算進出場、成交價與損益。' +
+    (a.through ? '核對至 ' + esc(a.through) + ' 起始的 5 分 K。' : ''));
+}
+
 function liveParallel(data) {
   const title = '平行模擬比較';
   const notes = {waiting: '等待第一批比較資料', gap: '行情缺棒，比較暫停', stale: '比較資料未更新', error: '比較帳讀取失敗'};
@@ -102,6 +117,7 @@ function liveView() {
     box('最近成交', list(p.trades.slice(0, 5).map(t => item(esc(t.strategy) + ' ' + esc(t.side), twd(t.twd) + ' 元',
       short(t.entry) + ' → ' + short(t.exit) + (t.reason ? '，' + esc(t.reason) : ''))), '還沒有做完的交易。')) +
     liveParallel(snap.parallel) +
+    liveAudit(snap.audit) +
     folds([
       fold('全部成交', tbl(['出場時間', '策略', '賺賠（元）', '點數', '方向', '進場時間', '進場價', '出場價', '出場原因'],
         p.trades.map(t => [short(t.exit), esc(t.strategy), twd(t.twd), num2(t.points), esc(t.side), short(t.entry), num2(t.entry_price), num2(t.exit_price), esc(t.reason)]), '還沒有做完的交易。'),

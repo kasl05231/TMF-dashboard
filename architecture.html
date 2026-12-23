@@ -154,11 +154,14 @@
 <tr><th>08:20</th><td data-l="工作"><span>盤感早報（僅供參考）</span></td></tr>
 <tr><th>09:00–13:31</th><td data-l="工作"><span>每 10 秒檢查套利成交通知</span></td></tr>
 <tr><th>13:50</th><td data-l="工作"><span>00981A 結算</span></td></tr>
+<tr><th>13:53</th><td data-l="工作"><span>每日獨立驗算 A、C、D 三帳，異常時發 Telegram 通知</span></td></tr>
 <tr><th>14:00</th><td data-l="工作"><span>影子帳（另記，不影響正式模擬帳）</span></td></tr>
 <tr><th>14:05</th><td data-l="工作"><span>Telegram 今日結算附平行模擬比較摘要</span></td></tr>
 <tr><th>14:10</th><td data-l="工作"><span>每日體檢：滑價、回測逐根比對</span></td></tr>
 </tbody></table>
-<p class="note">整理檔案每天執行，平行模擬每 5 分鐘執行，表中其餘工作在平日執行。Telegram 完全不通時，只能從後台查看。</p></div></div>
+<p class="note">整理檔案和三帳驗帳每天執行，平行模擬每 5 分鐘執行，表中其餘工作在平日執行。Telegram 完全不通時，只能從後台查看。</p></div></div>
+<p class="note"><b>三帳獨立驗帳</b>　tmf-bot-audit-parallel.timer 每天 13:53 啟動 scripts/audit_parallel.py。唯讀 comparison.db 的暖機棒、起算點、交易與摘要。起算後先與主帳 live_bars_5m.csv 逐棒核對，再由 independent_check 重算六支訊號，另用 PortfolioBook 模擬三帳成交。逐筆比對進出時間、策略、方向、價格、成本後損益、拒單與風控事件，再核對持倉及權益。共用日曆與暖機行情，無法排除來源本身的錯誤。</p>
+<p class="note"><b>驗帳告警</b>　結果寫入 parallel/audit.json，後台顯示驗算時間、末棒及各帳累計進出和差異數。差異或無法驗算時通知 Telegram，正常不另發。通知失敗由系統服務告警。14:00 後仍無本日結果標示過期。只告警，不改帳、不停主程式。</p>
 <p class="note"><b>平行模擬的讀寫範圍</b>　tmf-bot-parallel.timer 啟動 scripts/run_parallel.py，比較帳保存在 data_new_paper/parallel/ 下的 comparison.db，依帳戶分列。重新計算時先比對既有事件，核對通過才追加。後台透過 status.json 讀取比較摘要。此排程與 14:00 影子帳分開，不回寫主帳。</p>
 <div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
