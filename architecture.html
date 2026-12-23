@@ -13,26 +13,32 @@
 <section class="sheet" id="p1">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARCHITECTURE</span>01 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>系統總體架構<span>SYSTEM OVERVIEW</span></h2><p>台指期策略與 00981A 套利分開記帳。Fanny 盤感研究獨立驗證，不參與交易決策。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="head"><div><h2>系統總體架構<span>SYSTEM OVERVIEW</span></h2><p>台指期主帳、平行比較帳與 00981A 套利分開記帳。Fanny 盤感研究不參與交易決策。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
 
 <div class="overview"><div class="col"><h3><i>01</i>行情來源</h3></div><div class="col"><h3><i>02</i>資料處理</h3></div><div class="col"><h3><i>03</i>決策條件</h3></div><div class="col"><h3><i>04</i>模擬執行</h3></div>
 <div class="card source"><span class="tag">DATA FEED</span><h4>富邦即時行情</h4><p class="big">台指期、微台</p><p>逐筆成交</p><hr><h5>00981A</h5><p>現貨與 ETF 期貨<br>最佳買賣報價</p></div>
-<div class="lane-name">A　台指期四支策略</div>
+<div class="lane-name">A　台指期主帳 · 四支核心策略</div>
 <div class="card arrow first"><span class="tag">A1 / BARS</span><h4>K 棒合成與保存</h4><p>逐筆成交 → 5 分 K → 60 分 K</p><p>排除試撮與重複成交</p></div>
 <div class="card arrow"><span class="tag">A2 / SIGNALS</span><h4>四支核心策略</h4><p>K 棒收完才判斷訊號</p><p>進場須通過帳戶與系統檢查</p></div>
-<div class="card arrow done"><span class="tag">A3 / SIMULATION</span><h4>微台模擬成交</h4><p>下一根 5 分 K 開盤價成交</p><p>每次 1 口，來回成本 8 點</p></div>
+<div class="card arrow done"><span class="tag">A3 / SIMULATION</span><h4>微台模擬成交</h4><p>次根 5 分 K 開盤審核一次，拒絕不補進</p><p>每次 1 口，來回成本 8 點</p></div>
 <div class="lane-name">B　00981A 套利</div>
-<div class="card arrow first"><span class="tag">B1 / QUOTES</span><h4>期現貨報價比對</h4><p>任一側報價更新即比對</p><p>斷線或報價超過 60 秒即停止</p></div>
+<div class="card arrow first"><span class="tag">B1 / QUOTES</span><h4>期現貨報價比對</h4><p>任一側報價更新即比對</p><p>任一側斷線即撤報，逾 60 秒停比對。未平單邊見第 5 頁</p></div>
 <div class="card arrow"><span class="tag">B2 / SPREAD</span><h4>00981A 套利判斷</h4><p>價差 ≥ 50 bp，且扣成本後淨利 ≥ 300 元才進場</p><p>價差縮至 1 檔（0.01 元）平倉</p></div>
 <div class="card arrow done"><span class="tag">B3 / SIMULATION</span><h4>先賣期貨、再買現貨</h4><p>假設每張委託 0.3 秒後送達</p><p>獨立記帳，最多同時 5 組</p></div>
 </div>
+<div class="watch">
+<div><h4>平行模擬</h4><span class="tiny">PAPER COMPARISON</span></div>
+<div><h4>A　四支基準</h4><p>③ ⑧ ① ④</p></div>
+<div><h4>C　五支組合</h4><p>A 加入 ② 帶量突破</p></div>
+<div><h4>D　六支組合</h4><p>C 再加入 ⑤ GMMA</p></div></div>
+<p class="note"><b>獨立排程，啟用後才開始記帳。</b>三帳只讀已封棒行情，同時從空倉開始。資金、部位與風控各自計算，主帳不接收任何比較帳訊號。帳戶比較見第 3 頁，②⑤規格見第 7 頁。</p>
 <div class="watch"><div><h4>系統監控</h4><span class="tiny">MONITORING</span></div>
-<div><h4>主程式心跳</h4><p>每 20 秒回報一次</p></div><div><h4>異常復原</h4><p>90 秒未回報則自動重啟</p></div><div><h4>通知與狀態查詢</h4><p>Telegram；後台每 5 分鐘更新</p></div></div>
+<div><h4>主程式心跳</h4><p>每 20 秒回報一次</p></div><div><h4>異常復原</h4><p>超過 90 秒嘗試重啟，恢復後另行核對</p></div><div><h4>通知與狀態查詢</h4><p>Telegram；後台每 5 分鐘更新</p></div></div>
 <div class="research"><div class="strip"><div><h4>Fanny 盤感研究</h4><span class="tiny">OFFLINE RESEARCH</span></div>
-<div><h4>Threads 原文與歷史行情</h4><p>保存原文與發文時間</p></div><div class="arrow"><h4>決策標註與歷史驗證</h4><p>前瞻驗證 0／100 筆</p></div><div class="arrow"><h4>研究紀錄　<span class="pill amber">未接入交易</span></h4><p>沒有任何輸出送進四支策略</p></div></div></div>
+<div><h4>Threads 原文與歷史行情</h4><p>保存原文與發文時間</p></div><div class="arrow"><h4>決策標註與歷史驗證</h4><p>前瞻驗證 0／100 筆</p></div><div class="arrow"><h4>研究紀錄　<span class="pill amber">未接入交易</span></h4><p>資料不送入主帳或比較帳</p></div></div></div>
 <p class="note">「微台模擬成交」的價格取自台指期 5 分 K，損益以微台契約乘數計算（1 點 10 元）。微台實際會差幾點，由每日體檢另外統計。</p>
 
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p2">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>MARKET DATA</span>02 / 07</div></div>
@@ -44,37 +50,39 @@
 <div class="card  arrow"><span class="tag">03 / DEDUP</span><h4>去除重複</h4><p>合約、交易日、時段、交易所序號、封包內順序都相同，只算一次</p></div>
 <div class="card  arrow"><span class="tag">04 / BAR 5M</span><h4>合成 5 分 K</h4><p>兩個合約分開合成</p><p>開＝第一筆，收＝最後一筆</p></div>
 <div class="turn"><i></i></div>
-<div class="card done arrow start"><span class="tag">05 / STORE</span><h4>封棒並存檔</h4><p>下一根有成交，或收棒滿 1 秒即封棒</p><p>先寫入帳本，再交給策略</p></div>
+<div class="card done arrow start"><span class="tag">05 / STORE</span><h4>封棒並存檔</h4><p>下一根有成交，或收棒滿 1 秒後由主迴圈封棒</p><p>先寫入帳本，再交給策略</p></div>
 <div class="card  arrow"><span class="tag">06 / BAR 60M</span><h4>合成 60 分 K</h4><p>只用台指期已封棒的 5 分 K</p><p>一般 12 根合成 1 根</p></div>
-<div class="card  arrow"><span class="tag">07 / SIGNAL</span><h4>策略判斷</h4><p>③ ① ④ 讀 60 分 K</p><p>⑧ 讀 5 分 K</p></div>
-<div class="card done arrow"><span class="tag">08 / FILL</span><h4>模擬成交</h4><p>下一根 5 分 K 的第一筆成交價</p><p>等 0.5 秒，確認沒有更早的成交</p></div></div></div><div class="sec"><h3><i>B</i>K 棒時間軸<span>BAR TIMELINE</span></h3>
+<div class="card  arrow"><span class="tag">07 / SIGNAL</span><h4>主帳策略判斷</h4><p>③ ① ④ 讀 60 分 K</p><p>⑧ 讀 5 分 K</p></div>
+<div class="card done arrow"><span class="tag">08 / FILL</span><h4>模擬成交</h4><p>下一根 5 分 K 的第一筆成交價</p><p>等 0.5 秒確認開盤，進場拒絕即作廢</p></div></div></div><div class="sec"><h3><i>B</i>K 棒時間軸<span>BAR TIMELINE</span></h3>
 <div class="fig"><div class="plot" data-chart="clock60"></div></div>
 <p class="note">60 分 K 起點：日盤 08:45、09:45、10:45、11:45、12:45；夜盤 15:00 起每整點，最後一根 04:00。結算日的近月合約 13:30 收盤，最後一根 60 分 K 只有 45 分鐘。夜盤屬於下一個交易日。</p></div><div class="sec"><h3><i>C</i>資料品質控管<span>DATA QUALITY</span></h3>
 <table class="stack"><thead><tr><th>項目</th><th>觸發條件</th><th>處理方式</th><th>對開新倉的影響</th><th>恢復條件</th></tr></thead><tbody>
 <tr><th>試撮排除</th><td data-l="觸發條件"><span>行情標示為試撮，或時間在 08:30–08:45、14:50–15:00</span></td><td data-l="處理方式"><span>不計入 K 棒</span></td><td data-l="對開新倉的影響"><span>暫停</span></td><td data-l="恢復條件"><span>收到第一筆正式成交，且已開盤</span></td></tr>
 <tr><th>重複成交</th><td data-l="觸發條件"><span>五個識別欄位全部相同</span></td><td data-l="處理方式"><span>捨棄後到的那筆；重啟後仍認得</span></td><td data-l="對開新倉的影響"><span>無</span></td><td data-l="恢復條件"><span>不需恢復</span></td></tr>
 <tr><th>行情中斷</th><td data-l="觸發條件"><span>交易時段內斷線；或日盤超過 60 秒、夜盤超過 180 秒沒有任何訊息</span></td><td data-l="處理方式"><span>主程式重啟並重新連線</span></td><td data-l="對開新倉的影響"><span>鎖定</span></td><td data-l="恢復條件"><span>確認 K 棒無缺後解除</span></td></tr>
-<tr><th>缺漏 K 棒</th><td data-l="觸發條件"><span>下一根 5 分 K 的起點不是交易日曆排定的時間</span></td><td data-l="處理方式"><span>停止計算四支策略，<b>進場與出場都停</b></span></td><td data-l="對開新倉的影響"><span>停止出訊號</span></td><td data-l="恢復條件"><span>補齊 K 棒後重啟</span></td></tr>
+<tr><th>啟動檢查範圍</th><td data-l="觸發條件">時間去重，排除未對齊 5 分鐘的時間戳、空值、正負無限大、無效價量及收盤印價。取最近 20,000 根 5 分 K</td><td data-l="處理方式">檢查相鄰棒。依日曆跳過休市、結算提早收盤與已知颱風停市</td><td data-l="對開新倉的影響">日曆之前的歷史不新增缺口判定。已記錄的缺口仍須有日曆可核對</td><td data-l="恢復條件">歷史尾端須與下一根新棒接續</td></tr>
+<tr><th>缺漏 K 棒</th><td data-l="觸發條件"><span>啟動時已載入的歷史，或新封的 5 分 K，與交易日曆不連續</span></td><td data-l="處理方式"><span>四支策略<b>進出場都停算</b>。繼續記行情，既有部位保留，需人工核對</span></td><td data-l="對開新倉的影響"><span>停止出訊號</span></td><td data-l="恢復條件"><span>缺棒區間寫入帳本。重啟時逐段驗證，每段須一次補齊，即使已移出最近 20,000 根仍須補回</span></td></tr>
 <tr><th>遲到成交</th><td data-l="觸發條件"><span>封棒後才收到屬於該棒的成交</span></td><td data-l="處理方式"><span>捨棄並標記疑似漏行情</span></td><td data-l="對開新倉的影響"><span>鎖定</span></td><td data-l="恢復條件"><span>確認 K 棒無缺後解除</span></td></tr>
 <tr><th>日夜盤切換</th><td data-l="觸發條件"><span>13:45 與 05:00 收盤後</span></td><td data-l="處理方式"><span>封完最後一根 K 棒，重啟並訂閱下一時段</span></td><td data-l="對開新倉的影響"><span>收盤期間無成交</span></td><td data-l="恢復條件"><span>下一時段開盤</span></td></tr>
 <tr><th>合約換月</th><td data-l="觸發條件"><span>結算日 15:00 起改用次月合約</span></td><td data-l="處理方式"><span>5 分價格以價差累加調整，60 分指標以比例調整；成交價仍用原始價格</span></td><td data-l="對開新倉的影響"><span>無</span></td><td data-l="恢復條件"><span>不需恢復</span></td></tr>
 <tr><th>資料恢復</th><td data-l="觸發條件"><span>重啟時有未完成或已封棒但未判斷的 K 棒</span></td><td data-l="處理方式"><span>從帳本接回；超過 5 分鐘或跨時段的半根捨棄</span></td><td data-l="對開新倉的影響"><span>半根期間暫停；若捨棄則鎖定</span></td><td data-l="恢復條件"><span>該根 K 棒收完，或確認無缺</span></td></tr>
 </tbody></table>
-<p class="note">啟動門檻：歷史資料至少 320 根 60 分 K 與 21 個日盤，不足則不出訊號。</p></div><div class="sec"><h3><i>D</i>兩種合約的用途<span>INSTRUMENT ROLES</span></h3>
-<div class="duo"><div class="card "><span class="tag">TXF / 台指期</span><h4>訊號與模擬成交價的唯一來源</h4><ul><li>合成 5 分 K 與 60 分 K，供四支策略判斷</li><li>進場、出場、停損的模擬價格</li><li>超過 5 分鐘沒有成交即視為疑似漏行情</li></ul></div><div class="card "><span class="tag">TMF / 微台</span><h4>損益換算與滑價統計</h4><ul><li>契約乘數：1 點 10 元</li><li>逐筆錄製，統計實際價格與台指期的差距</li><li>5 分 K 只在內部合成，不送策略；報價停頓同樣會暫停開新倉</li></ul></div></div></div>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<p class="note">主帳啟動需要的歷史資料至少 320 根 60 分 K 與 21 個日盤，不足則不出訊號。</p>
+<p class="note"><b>平行模擬的行情分支</b>　首次以最近 20,520 根台指期 5 分 K 暖機，按交易日曆檢查連續性。暖機僅允許略過 2026/09/08 的 2 根與 11/24 的 6 根已知缺棒，記錄時間、不補價。歷史資料若有 05:00、13:45 或到期日 13:30 的收盤成交，併入同月相鄰的前一棒，不另增根數。啟動後只讀已完成的 5 分 K，主帳 sealed_bar 優先於 live_bars_5m.csv。更正版需有評估紀錄且與 CSV 一致，已入帳時段若被更改即暫停。②和⑤只在 60 分 K 確認後判斷，缺棒時暫停推進。</p></div><div class="sec"><h3><i>D</i>兩種合約的用途<span>INSTRUMENT ROLES</span></h3>
+<div class="duo"><div class="card "><span class="tag">TXF / 台指期</span><h4>訊號與模擬成交價的唯一來源</h4><ul><li>合成 5 分 K 與 60 分 K，供主帳及比較帳判斷</li><li>進場、出場、停損的模擬價格</li><li>超過 5 分鐘沒有成交即視為疑似漏行情</li></ul></div><div class="card "><span class="tag">TMF / 微台</span><h4>損益換算與滑價統計</h4><ul><li>契約乘數：1 點 10 元</li><li>逐筆錄製，統計實際價格與台指期的差距</li><li>5 分 K 只在內部合成，不送策略；報價停頓同樣會暫停開新倉</li></ul></div></div></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p3">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>EXECUTION</span>03 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>交易決策與成交機制<span>ORDER LIFECYCLE</span></h2><p>進場要依序通過帳戶與系統兩層檢查；出場不受系統鎖定限制，只核對部位。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="head"><div><h2>交易決策與成交機制<span>ORDER LIFECYCLE</span></h2><p>主帳進場依序通過帳戶與系統檢查。系統進場鎖不擋已產生的出場。缺棒停算期間無新出場訊號。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
 <div class="sec"><h3><i>A</i>進場流程<span>ENTRY</span></h3>
 <div class="lanes" style="--n:6"><div class="lane"><h4>策略訊號<span>STRATEGY</span></h4><div class="node " style="--c:1;--o:1" data-id="e1" data-lane="策略訊號" data-to="e2"><b>進場條件成立</b><small>以已封棒的 K 棒判斷</small></div></div>
-<div class="lane"><h4>帳戶風控<span>ACCOUNT RISK</span></h4><div class="node next" style="--c:2;--o:2" data-id="e2" data-lane="帳戶風控" data-to="e3 !x2"><b>帳戶檢查</b><small>持倉、長假、回撤、日損、口數、停損位置</small></div><div class="node warn side" style="--c:3;--o:3" data-id="x2" data-lane="帳戶風控"><b>不進場</b><small>目前不發通知</small></div></div>
-<div class="lane"><h4>系統風控<span>SYSTEM RISK</span></h4><div class="node next" style="--c:3;--o:4" data-id="e3" data-lane="系統風控" data-to="e4 !x3"><b>系統檢查</b><small>行情、部位核對、停止開關</small></div><div class="node warn side" style="--c:4;--o:5" data-id="x3" data-lane="系統風控"><b>不進場</b><small>記錄原因並發 Telegram</small></div></div>
+<div class="lane"><h4>帳戶風控<span>ACCOUNT RISK</span></h4><div class="node next" style="--c:2;--o:2" data-id="e2" data-lane="帳戶風控" data-to="e3 !x2"><b>帳戶檢查</b><small>持倉、長假、回撤、日損、口數、停損位置</small></div><div class="node warn side" style="--c:3;--o:3" data-id="x2" data-lane="帳戶風控"><b>不進場</b><small>保存拒絕原因及開盤價，後台可查，不發 Telegram</small></div></div>
+<div class="lane"><h4>系統風控<span>SYSTEM RISK</span></h4><div class="node next" style="--c:3;--o:4" data-id="e3" data-lane="系統風控" data-to="e4 !x3"><b>系統檢查</b><small>行情、部位核對、停止開關</small></div><div class="node warn side" style="--c:4;--o:5" data-id="x3" data-lane="系統風控"><b>不進場</b><small>記錄拒絕並通知，不補進</small></div></div>
 <div class="lane"><h4>模擬執行<span>SIMULATION</span></h4><div class="node done next" style="--c:4;--o:6" data-id="e4" data-lane="模擬執行" data-to="e5"><b>開盤價成交</b><small>下一根 5 分 K，固定 1 口</small></div></div>
 <div class="lane"><h4>持倉管理<span>POSITION</span></h4><div class="node next" style="--c:5;--o:7" data-id="e5" data-lane="持倉管理" data-to="e6"><b>寫入帳本</b><small>訊號、判斷、部位一次寫入</small></div><div class="node done next" style="--c:6;--o:8" data-id="e6" data-lane="持倉管理"><b>停損生效</b><small>扣來回成本 8 點</small></div></div></div>
-<p class="note">同一根 K 棒先處理出場，再依 ③ → ⑧ → ① → ④ 的順序逐一檢查進場。沒有成交的訊號不會事後補進。</p></div><div class="sec"><h3><i>B</i>出場流程<span>EXIT</span></h3>
+<p class="note">同一根 K 棒先處理出場，再依 ③ → ⑧ → ① → ④ 的順序逐一檢查進場。開盤確認後首次可判斷時即定案。帳戶與系統拒絕都記入帳本並固定開盤價。遲到成交仍可更新高低與量，同棒解鎖、封棒或重啟都不補進。系統拒絕不遞補已被帳戶拒絕的其他單。</p><p class="note">例：③ 持倉含成本虧損 995 點。若④ 被拒，不扣 8 點，③ 不因這筆拒單平倉。若④ 通過且扣費後虧損達 1,003 點，才觸發日損全平。</p></div><div class="sec"><h3><i>B</i>出場流程<span>EXIT</span></h3>
 <div class="lanes" style="--n:5"><div class="lane"><h4>策略訊號<span>STRATEGY</span></h4><div class="node " style="--c:1;--o:1" data-id="o1" data-lane="出場原因・策略訊號" data-to="o4"><b>策略出場條件</b><small>K 棒收完成立，或 ⑧ 到 11:00</small></div></div>
 <div class="lane"><h4>帳戶風控<span>ACCOUNT RISK</span></h4><div class="node also" style="--c:1;--o:2" data-id="o2" data-lane="出場原因・帳戶風控" data-to="o4"><b>日損或回撤觸發</b><small>所有部位全部平倉</small></div></div>
 <div class="lane"><h4>系統風控<span>SYSTEM RISK</span></h4><div class="node next" style="--c:2;--o:4" data-id="o4" data-lane="系統風控" data-to="o5"><b>核對進場紀錄</b><small>方向、時間、價格一致；系統鎖定不擋出場</small></div></div>
@@ -87,35 +95,44 @@
 <tr><th>單筆停損距離</th><td data-l="數值"><span>≤ 1,000 點（10,000 元）</span></td><td data-l="判斷方式"><span>min（策略原始距離，1,000 點）</span></td><td data-l="作用範圍"><span><span class="pill blue">進場時設定</span></span></td><td data-l="觸發後處置"><span>觸價即平倉</span></td></tr>
 <tr><th>每日損失</th><td data-l="數值"><span>1,000 點（10,000 元）</span></td><td data-l="判斷方式"><span>權益 ≤ 當日起始權益 − 1,000 點，含未實現損益</span></td><td data-l="作用範圍"><span><span class="pill red">進場與持倉</span></span></td><td data-l="觸發後處置"><span>全部平倉，停止進場到下一交易日</span></td></tr>
 <tr><th>帳戶回撤</th><td data-l="數值"><span>15%</span></td><td data-l="判斷方式"><span>權益 ≤ 歷史最高權益 × 85%</span></td><td data-l="作用範圍"><span><span class="pill red">進場與持倉</span></span></td><td data-l="觸發後處置"><span>全部平倉，停止進場直到人工重置</span></td></tr>
-<tr><th>長假</th><td data-l="數值"><span>休市 ≥ 3 個日曆天</span></td><td data-l="判斷方式"><span>假期前最後交易日 13:30 起</span></td><td data-l="作用範圍"><span><span class="pill red">進場與持倉</span></span></td><td data-l="觸發後處置"><span>全部平倉，重新開盤日 08:45 才恢復</span></td></tr>
+<tr><th>長假</th><td data-l="數值"><span>休市 ≥ 3 個日曆天</span></td><td data-l="判斷方式"><span>假期前最後交易日 13:30 起，遇結算日提前至 13:25</span></td><td data-l="作用範圍"><span><span class="pill red">進場與持倉</span></span></td><td data-l="觸發後處置"><span>首根符合時間的可用 5 分 K 開盤全平，假後日盤 08:45 恢復。缺棒停算時須核對持倉</span></td></tr>
 <tr><th>行情完整性</th><td data-l="數值"><span>日盤 30 秒、夜盤 120 秒沒有新成交；處理延遲 5 秒；疑似漏行情</span></td><td data-l="判斷方式"><span>每次進場前重新檢查</span></td><td data-l="作用範圍"><span><span class="pill blue">只限制進場</span></span></td><td data-l="觸發後處置"><span>暫停；報價恢復自動解除，疑似漏行情須確認</span></td></tr>
 <tr><th>持倉一致性</th><td data-l="數值"><span>策略部位＝帳本部位</span></td><td data-l="判斷方式"><span>啟動時與每根 5 分 K 收完後</span></td><td data-l="作用範圍"><span><span class="pill blue">只限制進場</span></span></td><td data-l="觸發後處置"><span>鎖定進場，人工核對</span></td></tr>
-<tr><th>成交成本</th><td data-l="數值"><span>來回 8 點（80 元）／口</span></td><td data-l="判斷方式"><span>進場時一次扣除</span></td><td data-l="作用範圍"><span>損益計算</span></td><td data-l="觸發後處置"><span>淨損益＝價差 − 8 點</span></td></tr>
+<tr><th>成交成本</th><td data-l="數值"><span>來回 8 點（80 元）／口</span></td><td data-l="判斷方式"><span>帳戶與系統均核准後一次扣除。拒單不影響權益或既有部位</span></td><td data-l="作用範圍"><span>損益計算</span></td><td data-l="觸發後處置"><span>淨點數＝方向 × 換月調整後的出入價差 − 8 點</span></td></tr>
 <tr><th>成交時點</th><td data-l="數值"><span>訊號後下一根 5 分 K 開盤價</span></td><td data-l="判斷方式"><span>第一筆成交後等 0.5 秒確認</span></td><td data-l="作用範圍"><span>進場與條件出場</span></td><td data-l="觸發後處置"><span>價格取自台指期，不是微台報價</span></td></tr>
 </tbody></table>
 <p class="note">模擬帳戶起始權益 1,000,000 元，換算 100,000 點。以上都是模擬帳戶的規則，沒有連接真實下單。</p></div>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<div class="sec"><h3><i>D</i>平行模擬如何比較<span>PARALLEL ACCOUNTS</span></h3>
+<table class="stack"><thead><tr><th>比較帳</th><th>同棒進場優先順序</th><th>比較方式</th></tr></thead><tbody>
+<tr><th>A　四支基準</th><td data-l="同棒進場優先順序"><span>③ → ⑧ → ① → ④</span></td><td data-l="比較方式"><span>與另兩帳同時起算，不承接主帳部位、既有損益或即時系統擋單。</span></td></tr>
+<tr><th>C　加②</th><td data-l="同棒進場優先順序"><span>③ → ⑧ → ① → ④ → ②</span></td><td data-l="比較方式"><span>C 減 A，衡量增加帶量突破後的整帳差額。</span></td></tr>
+<tr><th>D　再加⑤</th><td data-l="同棒進場優先順序"><span>③ → ⑧ → ① → ④ → ② → ⑤</span></td><td data-l="比較方式"><span>D 減 C，衡量五支組合再增加 GMMA 的影響。D 減 A 同時包含②和⑤。</span></td></tr>
+</tbody></table>
+<p class="note"><b>帳戶規則</b>　每帳起始 100 萬元，每支 1 口微台，不加碼。各帳總口數最多 3 口，淨口數絕對值最多 2 口。每口來回扣 8 點，初始停損距離最多 1,000 點。日損 1 萬元、回撤 15% 與長假清倉按各帳分別處理。</p>
+<p class="note"><b>成交與解讀</b>　首次啟用時跳過已開盤的棒，以啟用後第一根完整 5 分 K 為共同起點。暖機訊號不補做。依已封棒行情回算，條件進出場用下一根 5 分 K 開盤價，觸價按上方棒內路徑。先出後進，拒絕不補進。既有策略可能因口數或日損限制少做交易，整帳差額包含這些影響。</p>
+<p class="note"><b>比較基準</b>　今日與累計淨利只計已平倉交易。帳戶權益含持倉浮動損益，進場時已扣整筆來回成本。與 A 的差額以相同時點的權益相減。口數擋單只統計總口數或淨口數超限。</p></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p4">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>OPERATIONS</span>04 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>系統監控與異常復原<span>MONITORING &amp; RECOVERY</span></h2><p>監控程式與主程式分開執行。主程式停止回報就自動重啟，資料有疑慮則先鎖住開新倉。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="head"><div><h2>系統監控與異常復原<span>MONITORING &amp; RECOVERY</span></h2><p>監控程式與主程式分開執行。監控和後台的心跳逾時門檻均為 90 秒。重啟指令成功後仍須核對心跳、策略與部位。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
 <div class="sec"><h3><i>A</i>正常運作<span>NORMAL OPERATION</span></h3>
 <div class="flow five"><div class="card "><span class="tag">N1 / RUNTIME</span><h4>主程式</h4><p>處理行情、策略與模擬成交</p></div>
 <div class="card  arrow"><span class="tag">N2 / HEARTBEAT</span><h4>寫入心跳</h4><p>每 20 秒記錄時間、部位與鎖定原因</p></div>
 <div class="card  arrow"><span class="tag">N3 / WATCHDOG</span><h4>監控程式</h4><p>每 30 秒讀取一次心跳</p></div>
 <div class="card  arrow"><span class="tag">N4 / HEALTH</span><h4>健康判斷</h4><p>分成紅燈、黃燈、灰燈；後台與體檢共用同一套標準</p></div>
 <div class="card done arrow"><span class="tag">N5 / OUTPUT</span><h4>通知與紀錄</h4><ul><li>Telegram 發問題與成交</li><li>後台每 5 分鐘更新</li><li>日誌保存事件</li></ul></div></div></div><div class="sec"><h3><i>B</i>復原流程<span>RECOVERY</span></h3>
-<div class="flow five"><div class="card bad"><span class="tag">R1 / TIMEOUT</span><h4>超時判定</h4><p>心跳超過 90 秒沒更新</p></div>
-<div class="card  arrow"><span class="tag">R2 / RESTART</span><h4>自動重啟</h4><p>兩次重啟至少間隔 180 秒</p><p>人工停止、等待登入時不重啟</p></div>
+<div class="flow five"><div class="card bad"><span class="tag">R1 / TIMEOUT</span><h4>超時判定</h4><p>心跳逾 90 秒、讀取失敗或時間異常</p></div>
+<div class="card  arrow"><span class="tag">R2 / RESTART</span><h4>自動重啟</h4><p>兩次嘗試至少間隔 180 秒，記錄成功、失敗或逾時</p><p>人工停止、等待登入時不重啟</p></div>
 <div class="card  arrow"><span class="tag">R3 / RESTORE</span><h4>狀態恢復</h4><ul><li>從帳本重建部位</li><li>接回未完成的 K 棒</li><li>補判已封棒但未判斷的 K 棒</li></ul></div>
 <div class="card  arrow"><span class="tag">R4 / VERIFY</span><h4>核對</h4><p>部位與帳本一致</p><p>歷史 K 棒連續</p></div>
-<div class="card done arrow"><span class="tag">R5 / RESUME</span><h4>恢復或維持鎖定</h4><p>全部通過才開新倉</p><p>發一則已解決通知</p></div></div></div><div class="sec"><h3><i>C</i>異常分級<span>SEVERITY</span></h3>
+<div class="card done arrow"><span class="tag">R5 / RESUME</span><h4>恢復或維持鎖定</h4><p>心跳回來仍有紅燈會通知。僅暫時封鎖則等待</p><p>恢復檢查通過才通知失聯已解決</p></div></div></div><div class="sec"><h3><i>C</i>異常分級<span>SEVERITY</span></h3>
 <table class="stack"><thead><tr><th>等級與狀況</th><th>觸發條件</th><th>系統處置</th><th>是否允許交易</th><th>是否通知</th><th>恢復條件</th></tr></thead><tbody>
-<tr><th><span class="pill red">紅</span> 主程式停止</th><td data-l="觸發條件"><span>心跳超過 90 秒</span></td><td data-l="系統處置"><span>自動重啟</span></td><td data-l="是否允許交易"><span>停止；重啟後補判出場</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>心跳恢復且部位核對通過</span></td></tr>
+<tr><th><span class="pill red">紅</span> 主程式未回報</th><td data-l="觸發條件"><span>心跳超過 90 秒</span></td><td data-l="系統處置"><span>檢查指令結果，逾時不宣告成功</span></td><td data-l="是否允許交易"><span>無法從舊心跳確認交易狀態</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>心跳恢復、部位核對、策略就緒且無紅燈或暫時封鎖</span></td></tr>
 <tr><th><span class="pill red">紅</span> 行情中斷</th><td data-l="觸發條件"><span>交易時段斷線；或日盤 60 秒、夜盤 180 秒沒有任何訊息</span></td><td data-l="系統處置"><span>重啟並重新連線</span></td><td data-l="是否允許交易"><span>進場鎖定；出場需等新報價</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>連上後確認 K 棒無缺，人工解除</span></td></tr>
 <tr><th><span class="pill red">紅</span> 疑似漏行情</th><td data-l="觸發條件"><span>成交遲到、佇列滿 10,000 筆、時間超前 5 秒、台指期 5 分鐘無成交</span></td><td data-l="系統處置"><span>鎖定，重啟後仍有效</span></td><td data-l="是否允許交易"><span>進場鎖定；出場正常</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>補資料驗證，或人工解除</span></td></tr>
-<tr><th><span class="pill red">紅</span> 歷史 K 棒有缺口</th><td data-l="觸發條件"><span>新 K 棒接不上前一根</span></td><td data-l="系統處置"><span>停止計算四支策略</span></td><td data-l="是否允許交易"><span><b>進場與出場都停止</b></span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>補齊 K 棒後重啟</span></td></tr>
+<tr><th><span class="pill red">紅</span> 歷史 K 棒有缺口</th><td data-l="觸發條件"><span>啟動時歷史缺棒或新棒接不上前一根</span></td><td data-l="系統處置"><span>停止計算四支策略</span></td><td data-l="是否允許交易"><span><b>進出場都停算，既有部位不會自動平倉</b></span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>核對持倉、補齊後重啟。帳本待補區間須全部通過，視窗移動不會解除</span></td></tr>
 <tr><th><span class="pill red">紅</span> K 棒沒有更新</th><td data-l="觸發條件"><span>開盤中最後一根超過 12 分鐘</span></td><td data-l="系統處置"><span>發出警報，不自動重啟</span></td><td data-l="是否允許交易"><span>依當時鎖定狀態</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>新 K 棒產生</span></td></tr>
 <tr><th><span class="pill red">紅</span> 部位不一致</th><td data-l="觸發條件"><span>策略部位與帳本不同</span></td><td data-l="系統處置"><span>鎖定</span></td><td data-l="是否允許交易"><span>進場鎖定；只有進場紀錄相符的部位可出場</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>人工核對</span></td></tr>
 <tr><th><span class="pill red">紅</span> 帳戶回撤</th><td data-l="觸發條件"><span>自最高權益回落 15%</span></td><td data-l="系統處置"><span>全部平倉</span></td><td data-l="是否允許交易"><span>停止</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>人工檢查後重置</span></td></tr>
@@ -124,7 +141,7 @@
 <tr><th><span class="pill ">灰</span> 暫時狀態</th><td data-l="觸發條件"><span>試撮、剛重啟（≤ 6 分鐘）、短暫無報價（≤ 2 分鐘）</span></td><td data-l="系統處置"><span>暫停開新倉，超時轉為紅燈</span></td><td data-l="是否允許交易"><span>進場暫停；出場正常</span></td><td data-l="是否通知"><span>無報價會通知，其他不通知</span></td><td data-l="恢復條件"><span>自動解除</span></td></tr>
 </tbody></table></div><div class="duo"><div class="sec"><h3><i>D</i>重試與通知頻率<span>INTERVALS</span></h3>
 <table class=""><thead><tr><th>項目</th><th>間隔</th></tr></thead><tbody>
-<tr><th>監控警報</th><td data-l="間隔"><span>發生時 1 則；未解決每 2 小時 1 則；解決時 1 則</span></td></tr>
+<tr><th>監控警報</th><td data-l="間隔"><span>發生時通知，未解決每 2 小時提醒，解除時通知。重啟失敗、逾時或恢復檢查未通過，另報狀態變化</span></td></tr>
 <tr><th>短暫無報價</th><td data-l="間隔"><span>日盤 30 秒、夜盤 120 秒通知；最多每 30 分鐘 1 則</span></td></tr>
 <tr><th>斷線重啟</th><td data-l="間隔"><span>等待 15 秒起，每次加倍，上限 300 秒</span></td></tr>
 <tr><th>行情停住重連</th><td data-l="間隔"><span>間隔 5、10、20 分鐘，之後每 30 分鐘</span></td></tr>
@@ -132,31 +149,33 @@
 <tr><th>排程失敗</th><td data-l="間隔"><span>同一服務最多每 30 分鐘 1 則；主程式 10 分鐘</span></td></tr>
 </tbody></table></div><div class="sec"><h3><i>E</i>每日排程<span>DAILY JOBS</span></h3>
 <table class=""><thead><tr><th>時間</th><th>工作</th></tr></thead><tbody>
+<tr><th>每 5 分鐘</th><td data-l="工作"><span>平行模擬排程讀取新封棒，獨立更新 A、C、D 帳。</span></td></tr>
 <tr><th>06:15</th><td data-l="工作"><span>整理檔案</span></td></tr>
 <tr><th>08:20</th><td data-l="工作"><span>盤感早報（僅供參考）</span></td></tr>
 <tr><th>09:00–13:31</th><td data-l="工作"><span>每 10 秒檢查套利成交通知</span></td></tr>
 <tr><th>13:50</th><td data-l="工作"><span>00981A 結算</span></td></tr>
 <tr><th>14:00</th><td data-l="工作"><span>影子帳（另記，不影響正式模擬帳）</span></td></tr>
-<tr><th>14:05</th><td data-l="工作"><span>今日結算</span></td></tr>
+<tr><th>14:05</th><td data-l="工作"><span>Telegram 今日結算附平行模擬比較摘要</span></td></tr>
 <tr><th>14:10</th><td data-l="工作"><span>每日體檢：滑價、回測逐根比對</span></td></tr>
 </tbody></table>
-<p class="note">平日執行；整理檔案每天執行。Telegram 完全不通時，只能從後台查看。</p></div></div>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<p class="note">整理檔案每天執行，平行模擬每 5 分鐘執行，表中其餘工作在平日執行。Telegram 完全不通時，只能從後台查看。</p></div></div>
+<p class="note"><b>平行模擬的讀寫範圍</b>　tmf-bot-parallel.timer 啟動 scripts/run_parallel.py，比較帳保存在 data_new_paper/parallel/ 下的 comparison.db，依帳戶分列。重新計算時先比對既有事件，核對通過才追加。後台透過 status.json 讀取比較摘要。此排程與 14:00 影子帳分開，不回寫主帳。</p>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p5">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARBITRAGE</span>05 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>期現貨套利架構<span>ARBITRAGE ENGINE</span></h2><p>買進 00981A 現貨、賣出同量 ETF 期貨，等價差收斂後兩邊都平倉。與四支策略分開記帳。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="head"><div><h2>期現貨套利架構<span>ARBITRAGE ENGINE</span></h2><p>買進 00981A 現貨、賣出同量 ETF 期貨，等價差收斂後兩邊都平倉。與台指期主帳及平行比較帳分開記帳。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
 <div class="sec"><h3><i>A</i>處理流程<span>WORKFLOW</span></h3>
 <div class="flow"><div class="card "><span class="tag">01 / QUOTES</span><h4>雙邊報價</h4><p>現貨 00981A 最佳買賣價量</p><p>期貨 VXF 最佳買賣價量</p></div>
 <div class="card  arrow"><span class="tag">02 / SPREAD</span><h4>價差計算</h4><p>期貨買價 − 現貨賣價</p><p>任一側更新就重算</p></div>
 <div class="card  arrow"><span class="tag">03 / COST</span><h4>成本檢查</h4><p>手續費、稅、滑價緩衝</p><p>同時檢查買賣價差與掛單量</p></div>
 <div class="card  arrow"><span class="tag">04 / DECISION</span><h4>套利判斷</h4><p>價差 ≥ 50 bp，且預估淨利 ≥ 300 元</p><p>持倉未滿 5 組</p></div>
 <div class="turn"><i></i></div>
-<div class="card done arrow start"><span class="tag">05 / FILL</span><h4>先賣期貨、再買現貨</h4><p>每張委託 0.3 秒後送達，用當時五檔掛單成交</p><p>現貨買不齊：最多追 2 檔，不行就買回期貨</p></div>
+<div class="card done arrow start"><span class="tag">05 / FILL</span><h4>先賣期貨、再買現貨</h4><p>每腿假設延遲 0.3 秒，送達時核對報價、限價與可用量</p><p>現貨買不齊：最多追 2 檔，不行就買回期貨</p></div>
 <div class="card  arrow"><span class="tag">06 / HOLD</span><h4>等待收斂</h4><p>每次報價更新重算出場價差</p><p>未平倉留到下一交易日</p></div>
 <div class="card done arrow"><span class="tag">07 / EXIT</span><h4>出場</h4><p>期貨賣價 − 現貨買價 ≤ 0.01 元</p><p>先買回期貨、再賣現貨，各延遲 0.3 秒</p></div>
-<div class="card  arrow"><span class="tag">08 / BOOK</span><h4>獨立記帳</h4><p>不併入四支策略的損益</p><p>13:50 發當日結算</p></div></div></div><div class="duo"><div class="sec"><h3><i>B</i>計算公式<span>FORMULA</span></h3>
+<div class="card  arrow"><span class="tag">08 / BOOK</span><h4>獨立記帳</h4><p>不併入主帳或比較帳的損益</p><p>13:50 發當日結算</p></div></div></div><div class="duo"><div class="sec"><h3><i>B</i>計算公式<span>FORMULA</span></h3>
 <dl class="formula"><dt>價差（元／受益權單位）</dt><dd>期貨買價 − 現貨賣價</dd>
 <dt>來回成本（元／組）</dt><dd>現貨手續費 × 2 ＋ 現貨證交稅 ＋ 期貨手續費 × 2 ＋ 期貨交易稅 × 2</dd>
 <dt>預估淨利（元／組）</dt><dd>（價差 − 4 × 0.01）× 10,000 − 來回成本</dd>
@@ -178,7 +197,7 @@
 <tr><th>掛單用量</th><td data-l="理論套利機會"><span>不扣已用過的量</span></td><td data-l="模擬可成交機會"><span>同一張掛單只用一次</span></td></tr>
 <tr><th>持倉上限</th><td data-l="理論套利機會"><span>不考慮</span></td><td data-l="模擬可成交機會"><span>最多 5 組</span></td></tr>
 <tr><th>記錄</th><td data-l="理論套利機會"><span>只記時間、長度、最高淨利</span></td><td data-l="模擬可成交機會"><span>記入套利帳</span></td></tr>
-</tbody></table></div></div><div class="sec"><h3><i>E</i>參數<span>PARAMETERS</span></h3>
+</tbody></table></div><p class="note">例如現貨漲價使整組價差在 0.18 秒消失，只要兩側報價仍有效，0.3 秒時期貨買價和餘量仍滿足賣單，期貨仍可成交。第一腿不重驗整組價差，可能只成交一邊。</p></div><div class="sec"><h3><i>E</i>參數<span>PARAMETERS</span></h3>
 <table class="stack"><thead><tr><th>項目</th><th>設定</th><th>說明</th></tr></thead><tbody>
 <tr><th>商品</th><td data-l="設定"><span>00981A 主動統一台股增長；ETF 期貨 VXF</span></td><td data-l="說明"><span>1 口期貨＝10,000 受益權單位＝現貨 10 張</span></td></tr>
 <tr><th>報價來源</th><td data-l="設定"><span>富邦即時五檔</span></td><td data-l="說明"><span>沒有備援來源；任一側斷線、報價超過 60 秒或資料不完整即停止比對</span></td></tr>
@@ -187,21 +206,23 @@
 <tr><th>現貨成本</th><td data-l="設定"><span>手續費 0.1425% × 2.8 折，每次最低 20 元；賣出稅 0.1%</span></td><td data-l="說明"><span>買賣各收一次手續費</span></td></tr>
 <tr><th>期貨成本</th><td data-l="設定"><span>每邊手續費 20 元；交易稅 0.002%</span></td><td data-l="說明"><span>買賣各收一次</span></td></tr>
 <tr><th>滑價緩衝</th><td data-l="設定"><span>每腿 1 檔（0.01 元），來回四腿</span></td><td data-l="說明"><span>每組合計 400 元，只用在進場前的估算；2026/12/23 以前（含當天）的成交，損益也扣了這筆</span></td></tr>
+<tr><th>在途委託</th><td data-l="設定">每腿送達時，兩側原始報價均須在 60 秒內（含）</td><td data-l="說明">現貨或期貨斷線即撤報，與到達同時則撤報優先。單邊未平立即記錄，供後台及通知查詢。過期或斷線時取消未成交第一腿。期貨已成交則保留單邊曝險，待有效報價再處理，逾時不視為平倉</td></tr>
+<tr><th>收盤估算</th><td data-l="設定">13:25 仍未完成的單邊處理</td><td data-l="說明">同日同合約最後可用報價隨帳保存，重啟後只供估值，不得撮合。後台事件、交易列、Telegram 和日報均標示估算。無價時保留未平部位，標示未估、不計損益。完整配對部位可留到次日</td></tr>
 <tr><th>只成交一邊</th><td data-l="設定"><span>現貨最多加價 2 檔去追</span></td><td data-l="說明"><span>還是買不齊或追了會賠，就把期貨買回停損，並記錄次數</span></td></tr>
 <tr><th>報價條件</th><td data-l="設定"><span>現貨買賣價差 ≤ 3 檔；期貨 ≤ 5 檔</span></td><td data-l="說明"><span>現貨掛單 ≥ 10 張，期貨掛單 ≥ 1 口</span></td></tr>
 <tr><th>進出場門檻</th><td data-l="設定"><span>進場價差 ≥ 50 bp 且淨利 ≥ 300 元；出場價差 ≤ 0.01 元</span></td><td data-l="說明"><span>淨利已扣除手續費、稅與滑價緩衝；資金利息目前不算</span></td></tr>
 <tr><th>模擬延遲</th><td data-l="設定"><span>0.3 秒</span></td><td data-l="說明"><span><span class="pill amber">待確認</span> 假設值，尚未以真實委託量測</span></td></tr>
 <tr><th>最大組數</th><td data-l="設定"><span>同時 5 組</span></td><td data-l="說明"><span>每組現貨 10 張＋期貨 1 口</span></td></tr>
 <tr><th>掛單使用限制</th><td data-l="設定"><span>同一張掛單只用一次</span></td><td data-l="說明"><span>該價位消失後再出現才重新計算</span></td></tr>
-<tr><th>期貨最後交易日</th><td data-l="設定"><span>12:00 起不再進場，價差 ≤ 0.02 元或不賠就出場</span></td><td data-l="說明"><span>12:30 起現貨分 5 次賣完，期貨等到期結算；結算價為自行估算</span></td></tr>
+<tr><th>期貨最後交易日</th><td data-l="設定"><span>12:00 起不再進場，價差 ≤ 0.02 元或不賠就出場</span></td><td data-l="說明"><span>12:30 起現貨計畫分 5 次賣出，未售部分估算。期貨等到期結算，結算價為自行估算</span></td></tr>
 </tbody></table></div>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p6">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>RESEARCH</span>06 / 07</div></div>
 <div class="body">
 <div class="head"><div><h2>Fanny 盤感決策研究<span>DECISION RESEARCH</span></h2><p>把 Fanny 的公開貼文整理成可驗證的決策紀錄。到目前為止，沒有一項證明具有交易優勢。</p></div><div class="state amber">研究階段　｜　未接入交易</div></div>
-<div class="zone"><div class="zone-name"><span>離線研究範圍</span><span class="pill amber">未接入交易：不產生訊號、不影響四支策略</span></div><div class="sec"><h3><i>A</i>研究流程<span>RESEARCH WORKFLOW</span></h3>
+<div class="zone"><div class="zone-name"><span>離線研究範圍</span><span class="pill amber">未接入交易，不影響主帳或平行比較帳</span></div><div class="sec"><h3><i>A</i>研究流程<span>RESEARCH WORKFLOW</span></h3>
 <div class="flow five"><div class="card "><span class="tag">01 / SOURCE</span><h4>Threads 原始貼文</h4><p>公開貼文與回覆</p></div>
 <div class="card  arrow"><span class="tag">02 / ARCHIVE</span><h4>原文與時間保存</h4><p>發文時間以貼文編號核對</p></div>
 <div class="card  arrow"><span class="tag">03 / LABEL</span><h4>決策事件標註</h4><p>動作、方向、依據</p></div>
@@ -243,29 +264,29 @@
 </tbody></table>
 <p class="note">她明確寫出商品與成交的貼文極少：過去 4,156 則中，同時符合前瞻條件兩項文字要求的為 0 則。條件是否調整尚未決定。</p></div><div class="block-line"><hr><span class="pill amber">研究與交易系統之間沒有資料通道</span><hr></div></div>
 <p class="note">08:20 的盤感早報與訊號旁註是閱讀用文字，不改變任何訊號、口數或停損。</p>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 <section class="sheet" id="p7">
 <div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>STRATEGY</span>07 / 07</div></div>
 <div class="body">
-<div class="head"><div><h2>核心策略規格與交易時序<span>STRATEGY SPECIFICATIONS</span></h2><p>四支策略的完整條件與時間限制。所有判斷都用收完的 K 棒，進場價為下一根 5 分 K 開盤價。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
-<div class="sec"><h3><i>A</i>規格比較<span>COMPARISON</span></h3>
+<div class="head"><div><h2>核心策略規格與交易時序<span>STRATEGY SPECIFICATIONS</span></h2><p>主帳沿用③⑧①④，持倉中每支固定 1 口。②帶量突破與⑤顧比複合均線只進入平行比較帳，規格見本頁 D 節。</p></div><div class="state ">模擬環境　｜　未送實單</div></div>
+<div class="sec"><h3><i>A</i>四支核心策略比較<span>COMPARISON</span></h3>
 <table class="stack spec"><thead><tr><th>項目</th><th>③ 多空分界</th><th>⑧ 早盤缺口 V2</th><th>① 趨勢回檔</th><th>④ 時間窗 55 根</th></tr></thead><tbody>
 <tr><th>交易方向</th><td data-l="③ 多空分界"><span>多、空</span></td><td data-l="⑧ 早盤缺口 V2"><span>只做多</span></td><td data-l="① 趨勢回檔"><span>多、空</span></td><td data-l="④ 時間窗 55 根"><span>多、空</span></td></tr>
 <tr><th>訊號商品</th><td data-l="③ 多空分界"><span>台指期近月</span></td><td data-l="⑧ 早盤缺口 V2"><span>台指期近月</span></td><td data-l="① 趨勢回檔"><span>台指期近月</span></td><td data-l="④ 時間窗 55 根"><span>台指期近月</span></td></tr>
 <tr><th>模擬部位</th><td data-l="③ 多空分界"><span>微台 1 口</span></td><td data-l="⑧ 早盤缺口 V2"><span>微台 1 口</span></td><td data-l="① 趨勢回檔"><span>微台 1 口</span></td><td data-l="④ 時間窗 55 根"><span>微台 1 口</span></td></tr>
 <tr><th>K 棒週期</th><td data-l="③ 多空分界"><span>60 分</span></td><td data-l="⑧ 早盤缺口 V2"><span>5 分；R 用日盤高低差</span></td><td data-l="① 趨勢回檔"><span>60 分</span></td><td data-l="④ 時間窗 55 根"><span>60 分</span></td></tr>
 <tr><th>交易時段</th><td data-l="③ 多空分界"><span>日盤、夜盤</span></td><td data-l="⑧ 早盤缺口 V2"><span>09:00–11:00</span></td><td data-l="① 趨勢回檔"><span>日盤、夜盤</span></td><td data-l="④ 時間窗 55 根"><span>日盤、夜盤</span></td></tr>
-<tr><th>進場條件</th><td data-l="③ 多空分界"><span>收盤向上穿越多方線做多；向下穿越空方線做空</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:45 開盤 − 04:55 那根收盤 &gt; 0.15R，且 R ≥ 100 點</span></td><td data-l="① 趨勢回檔"><span>母級方向相同，回檔 0.5～0.786</span></td><td data-l="④ 時間窗 55 根"><span>ZigZag 1.2% 轉折後滿 55 根，價位未被突破</span></td></tr>
-<tr><th>確認條件</th><td data-l="③ 多空分界"><span>量 &gt; 前 20 根均量；實體 ≥ 全長 50%</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:55 那根收盤 &gt; 08:45 開盤</span></td><td data-l="① 趨勢回檔"><span>回檔均量 &lt; 推動均量 × 0.9；出現觸發 K 棒</span></td><td data-l="④ 時間窗 55 根"><span>第 55 根收完</span></td></tr>
+<tr><th>進場條件</th><td data-l="③ 多空分界"><span>收盤向上穿越多方線做多；向下穿越空方線做空</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:45 開盤 − 04:55 那根收盤 &gt; 0.15R，且 R ≥ 100 點</span></td><td data-l="① 趨勢回檔"><span>母級方向相同，回檔 0.5～0.786</span></td><td data-l="④ 時間窗 55 根"><span>ZigZag 1.2% 轉折極值後剛好 55 根有效棒，價位未被突破</span></td></tr>
+<tr><th>確認條件</th><td data-l="③ 多空分界"><span>量 &gt; 前 20 根均量；實體 ≥ 全長 50%</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:55 那根收盤 &gt; 08:45 開盤</span></td><td data-l="① 趨勢回檔"><span>回檔均量 &lt; 推動均量 × 0.9；出現觸發 K 棒</span></td><td data-l="④ 時間窗 55 根"><span>第 55 根有效棒收完</span></td></tr>
 <tr><th>停損</th><td data-l="③ 多空分界"><span>min（進場價 20%，1,000 點）</span></td><td data-l="⑧ 早盤缺口 V2"><span>0.25R，無條件進位到整數點；上限 1,000 點</span></td><td data-l="① 趨勢回檔"><span>回檔極值外 25 點；上限 1,000 點</span></td><td data-l="④ 時間窗 55 根"><span>min（進場價 20%，1,000 點）</span></td></tr>
 <tr><th>停利</th><td data-l="③ 多空分界"><span>無固定停利</span></td><td data-l="⑧ 早盤缺口 V2"><span>無固定停利</span></td><td data-l="① 趨勢回檔"><span>回檔極值 ± 1.618 × 推動幅度</span></td><td data-l="④ 時間窗 55 根"><span>無固定停利</span></td></tr>
-<tr><th>出場</th><td data-l="③ 多空分界"><span>多單：收盤 &lt; 空方線。空單：收盤 &gt; 多方線</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00 開盤</span></td><td data-l="① 趨勢回檔"><span>目標、保本、MA5、6 根無進展、滿 200 根</span></td><td data-l="④ 時間窗 55 根"><span>收盤反向穿回轉折價，或滿 55 根</span></td></tr>
-<tr><th>強制平倉時間</th><td data-l="③ 多空分界"><span>無固定時間；長假前 13:30</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00</span></td><td data-l="① 趨勢回檔"><span>無固定時間；長假前 13:30</span></td><td data-l="④ 時間窗 55 根"><span>無固定時間；長假前 13:30</span></td></tr>
+<tr><th>出場</th><td data-l="③ 多空分界"><span>多單：收盤 &lt; 空方線。空單：收盤 &gt; 多方線</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00 開盤</span></td><td data-l="① 趨勢回檔"><span>目標、60 分 K 確認保本與 MA5、滿 6 根無進展、滿 200 根</span></td><td data-l="④ 時間窗 55 根"><span>有效棒收盤反穿轉折價，或持有滿 55 根（含低量棒）</span></td></tr>
+<tr><th>強制平倉時間</th><td data-l="③ 多空分界"><span>長假前 13:30，逢結算日 13:25</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00</span></td><td data-l="① 趨勢回檔"><span>長假前 13:30，逢結算日 13:25</span></td><td data-l="④ 時間窗 55 根"><span>長假前 13:30，逢結算日 13:25</span></td></tr>
 <tr><th>重複進場</th><td data-l="③ 多空分界"><span>持倉中不加碼；平倉後須新訊號</span></td><td data-l="⑧ 早盤缺口 V2"><span>每日最多 1 次</span></td><td data-l="① 趨勢回檔"><span>持倉中不加碼；平倉後須新訊號</span></td><td data-l="④ 時間窗 55 根"><span>持倉中不加碼；同一轉折只判斷 1 次</span></td></tr>
 </tbody></table></div><div class="sec"><h3><i>B</i>交易時序<span>TRADING HOURS</span></h3>
-<div class="clock"><div class="track "><h4>交易時段<small>台北時間</small></h4><div class="rail"><div class="span day" style="--a:0;--b:5">日盤</div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span night" style="--a:6.25;--b:20.25">夜盤</div><div class="span no" style="--a:20.25;--b:24">休市</div></div></div><div class="track "><h4>⑧<small>早盤缺口</small></h4><div class="rail"><div class="span no slim" style="--a:0;--b:0.25"></div><div class="span hold" style="--a:0.25;--b:2.25">持倉</div><div class="span no" style="--a:2.25;--b:24">不進場</div><i class="dot go" style="--a:0.25"></i><i class="dot end" style="--a:2.25"></i></div></div><div class="track "><h4>③①④<small>訊號確認</small></h4><div class="rail"><i class="dot " style="--a:1"></i><i class="dot " style="--a:2"></i><i class="dot " style="--a:3"></i><i class="dot " style="--a:4"></i><i class="dot " style="--a:5"></i><i class="dot " style="--a:7.25"></i><i class="dot " style="--a:8.25"></i><i class="dot " style="--a:9.25"></i><i class="dot " style="--a:10.25"></i><i class="dot " style="--a:11.25"></i><i class="dot " style="--a:12.25"></i><i class="dot " style="--a:13.25"></i><i class="dot " style="--a:14.25"></i><i class="dot " style="--a:15.25"></i><i class="dot " style="--a:16.25"></i><i class="dot " style="--a:17.25"></i><i class="dot " style="--a:18.25"></i><i class="dot " style="--a:19.25"></i><i class="dot " style="--a:20.25"></i></div></div><div class="track "><h4>③①④<small>允許進場</small></h4><div class="rail"><div class="span can" style="--a:0;--b:5"></div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span can" style="--a:6.25;--b:20.25"></div><div class="span no" style="--a:20.25;--b:24">不進場</div><i class="dot go" style="--a:0"></i><i class="dot go" style="--a:1"></i><i class="dot go" style="--a:2"></i><i class="dot go" style="--a:3"></i><i class="dot go" style="--a:4"></i><i class="dot go" style="--a:6.25"></i><i class="dot go" style="--a:7.25"></i><i class="dot go" style="--a:8.25"></i><i class="dot go" style="--a:9.25"></i><i class="dot go" style="--a:10.25"></i><i class="dot go" style="--a:11.25"></i><i class="dot go" style="--a:12.25"></i><i class="dot go" style="--a:13.25"></i><i class="dot go" style="--a:14.25"></i><i class="dot go" style="--a:15.25"></i><i class="dot go" style="--a:16.25"></i><i class="dot go" style="--a:17.25"></i><i class="dot go" style="--a:18.25"></i><i class="dot go" style="--a:19.25"></i></div></div><div class="track "><h4>長假前<small>最後交易日</small></h4><div class="rail"><div class="span can" style="--a:0;--b:4.75">可進場</div><div class="span no" style="--a:4.75;--b:24">不進場、不留倉</div><i class="dot end" style="--a:4.75"></i></div></div><div class="track hours"><h4><small></small></h4><div class="rail"><span class="hr" style="--a:0">08:45</span><span class="hr" style="--a:2.25">11:00</span><span class="hr" style="--a:5">13:45</span><span class="hr" style="--a:6.25">15:00</span><span class="hr" style="--a:9.25">18:00</span><span class="hr" style="--a:12.25">21:00</span><span class="hr" style="--a:15.25">00:00</span><span class="hr" style="--a:20.25">05:00</span><span class="hr" style="--a:24">08:45</span></div></div></div><ul class="keys"><li><i class="dot"></i>60 分 K 收盤，訊號確認</li><li><i class="dot go"></i>進場成交時點</li><li><i class="dot end"></i>強制平倉</li><li><i class="span can"></i>允許進場</li><li><i class="span no"></i>禁止進場或休市</li></ul>
-<p class="note">13:45 收盤確認的訊號在 15:00 夜盤開盤進場；05:00 確認的在 08:45 日盤開盤進場。結算日近月合約 13:30 收盤，最後一根提前確認。長假＝休市 3 個日曆天以上。</p></div><div class="sec"><h3><i>C</i>策略圖解<span>STRATEGY DETAIL</span></h3>
+<div class="clock"><div class="track "><h4>交易時段<small>台北時間</small></h4><div class="rail"><div class="span day" style="--a:0;--b:5">日盤</div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span night" style="--a:6.25;--b:20.25">夜盤</div><div class="span no" style="--a:20.25;--b:24">休市</div></div></div><div class="track "><h4>⑧<small>早盤缺口</small></h4><div class="rail"><div class="span no slim" style="--a:0;--b:0.25"></div><div class="span hold" style="--a:0.25;--b:2.25">持倉</div><div class="span no" style="--a:2.25;--b:24">不進場</div><i class="dot go" style="--a:0.25"></i><i class="dot end" style="--a:2.25"></i></div></div><div class="track "><h4>③①④<small>訊號確認</small></h4><div class="rail"><i class="dot " style="--a:1"></i><i class="dot " style="--a:2"></i><i class="dot " style="--a:3"></i><i class="dot " style="--a:4"></i><i class="dot " style="--a:5"></i><i class="dot " style="--a:7.25"></i><i class="dot " style="--a:8.25"></i><i class="dot " style="--a:9.25"></i><i class="dot " style="--a:10.25"></i><i class="dot " style="--a:11.25"></i><i class="dot " style="--a:12.25"></i><i class="dot " style="--a:13.25"></i><i class="dot " style="--a:14.25"></i><i class="dot " style="--a:15.25"></i><i class="dot " style="--a:16.25"></i><i class="dot " style="--a:17.25"></i><i class="dot " style="--a:18.25"></i><i class="dot " style="--a:19.25"></i><i class="dot " style="--a:20.25"></i></div></div><div class="track "><h4>③①④<small>允許進場</small></h4><div class="rail"><div class="span can" style="--a:0;--b:5"></div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span can" style="--a:6.25;--b:20.25"></div><div class="span no" style="--a:20.25;--b:24">不進場</div><i class="dot go" style="--a:0"></i><i class="dot go" style="--a:1"></i><i class="dot go" style="--a:2"></i><i class="dot go" style="--a:3"></i><i class="dot go" style="--a:4"></i><i class="dot go" style="--a:6.25"></i><i class="dot go" style="--a:7.25"></i><i class="dot go" style="--a:8.25"></i><i class="dot go" style="--a:9.25"></i><i class="dot go" style="--a:10.25"></i><i class="dot go" style="--a:11.25"></i><i class="dot go" style="--a:12.25"></i><i class="dot go" style="--a:13.25"></i><i class="dot go" style="--a:14.25"></i><i class="dot go" style="--a:15.25"></i><i class="dot go" style="--a:16.25"></i><i class="dot go" style="--a:17.25"></i><i class="dot go" style="--a:18.25"></i><i class="dot go" style="--a:19.25"></i></div></div><div class="track "><h4>長假前<small>一般日 13:30</small></h4><div class="rail"><div class="span can" style="--a:0;--b:4.75">可進場</div><div class="span no" style="--a:4.75;--b:24">不進場、不留倉</div><i class="dot end" style="--a:4.75"></i></div></div><div class="track "><h4>長假前<small>結算日 13:25</small></h4><div class="rail"><div class="span can" style="--a:0;--b:4.666667">可進場</div><div class="span no" style="--a:4.666667;--b:24">不進場、不留倉</div><i class="dot end" style="--a:4.666667"></i></div></div><div class="track hours"><h4><small></small></h4><div class="rail"><span class="hr" style="--a:0">08:45</span><span class="hr" style="--a:2.25">11:00</span><span class="hr" style="--a:5">13:45</span><span class="hr" style="--a:6.25">15:00</span><span class="hr" style="--a:9.25">18:00</span><span class="hr" style="--a:12.25">21:00</span><span class="hr" style="--a:15.25">00:00</span><span class="hr" style="--a:20.25">05:00</span><span class="hr" style="--a:24">08:45</span></div></div></div><ul class="keys"><li><i class="dot"></i>60 分 K 收盤，訊號確認</li><li><i class="dot go"></i>進場成交時點</li><li><i class="dot end"></i>強制平倉</li><li><i class="span can"></i>允許進場</li><li><i class="span no"></i>禁止進場或休市</li></ul>
+<p class="note">13:45 收盤確認的訊號在 15:00 夜盤開盤進場；05:00 確認的在 08:45 日盤開盤進場。結算日近月合約 13:30 收盤，最後一根提前確認。長假為休市至少 3 個日曆天。長假前以 5 分棒起點判斷，結算日最後可用棒為 13:25，平倉後至假後日盤 08:45 禁止進場。缺棒停算例外見第 2 頁。</p></div><div class="sec"><h3><i>C</i>策略圖解<span>STRATEGY DETAIL</span></h3>
 <article class="strategy"><header><span class="tag">S3 / BREAKOUT LINE</span><h4>③ 多空分界</h4><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
 <div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>多方線＝最近兩個已確認轉折高點中較低者；空方線＝最近兩個已確認轉折低點中較低者</li><li>做多：前一根收盤 ≤ 多方線，本根收盤 &gt; 多方線，且收盤 &gt; 開盤。<br>做空：前一根收盤 ≥ 空方線，本根收盤 &lt; 空方線，且收盤 &lt; 開盤</li><li>本根成交量 &gt; 前 20 根平均成交量</li><li>｜收盤 − 開盤｜ ≥ 0.5 ×（最高 − 最低）</li></ol><h5>出場：任一成立</h5><ul><li>多單：60 分收盤 &lt; 當時空方線，下一根開盤出</li><li>空單：60 分收盤 &gt; 當時多方線，下一根開盤出</li><li>觸及停損價</li></ul></div>
 <div class="view"><div class="plot" data-chart="s3"></div><ul class="marks"><li><i>A</i>訊號確認：收盤 38,400 &gt; 多方線 38,300，量 3,300 &gt; 均量 1,415</li><li><i>B</i>模擬進場：下一根開盤 38,400</li><li><i>C</i>出場確認：收盤 38,590 &lt; 空方線 38,620</li><li><i>D</i>模擬出場：下一根開盤 38,590，淨 +182 點</li></ul></div></div>
@@ -273,18 +294,48 @@
 <div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>R＝前 20 個日盤（最高 − 最低）的平均，且 R ≥ 100 點</li><li>08:45 開盤 − 同日 04:55 那根 5 分 K 收盤 &gt; 0.15 × R</li><li>08:55 那根 5 分 K 收盤（09:00）&gt; 08:45 開盤</li><li>夜盤最後一根與日盤為同一合約，且 08:45 起三根 5 分 K 連續</li></ol><h5>出場：任一成立</h5><ul><li>11:00 開盤無條件出場</li><li>觸及停損價：進場價 − ⌈0.25 × R⌉</li></ul></div>
 <div class="view"><div class="plot" data-chart="s8"></div><ul class="marks"><li><i>A</i>夜盤最後一根收盤 38,000</li><li><i>B</i>日盤開盤 38,180：缺口 180 點 &gt; 0.15R＝90 點</li><li><i>C</i>訊號確認：09:00 收 38,232 &gt; 38,180</li><li><i>D</i>模擬進場：09:00 開盤 38,232</li><li><i>E</i>模擬出場：11:00 開盤 38,435，淨 +195 點</li></ul></div></div>
 <div class="params"><div><h5>參數</h5><p>R 取 20 日；缺口 0.15R；停損 0.25R</p></div><div><h5>示意假設</h5><p>R＝600 點，停損距離 150 點，停損價 38,082</p></div><div><h5>限制</h5><p>一天最多一次；價格不做換月調整</p></div><div><h5>訊號失效</h5><p>換月、夜盤缺最後一根、前三根不連續，當日不交易</p></div></div></article><article class="strategy"><header><span class="tag">S1 / PULLBACK</span><h4>① 趨勢回檔</h4><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
-<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>母級方向：ZigZag 3% 最後確認的轉折為低點只做多，為高點只做空</li><li>推動段 p1→p2 與回檔點 x 由 ZigZag 1% 判定，x 出現在最近 2 根內且未再被突破</li><li>回檔幅度 0.5 ≤ ｜p2 − x｜÷｜p2 − p1｜ ≤ 0.786</li><li>回檔段每根均量 &lt; 推動段每根均量 × 0.9</li><li>觸發（做多）：收紅且收盤 &gt; 前一根最高；或下影線 &gt; 1.5 × 實體且收盤 ≥ 開盤。做空相反</li><li>收盤尚未到 p2，且 0 &lt; 收盤到停損的距離 ≤ 0.5 × 推動幅度</li></ol><h5>出場：任一成立</h5><ul><li>目標：x ± 1.618 × 推動幅度</li><li>觸及 p2 後停損移到進場價（保本）；之後收盤反向穿過 MA5 即出場</li><li>未到 p2 且滿 6 根，獲利 &lt; 0.5 × 停損距離</li><li>持有滿 200 根，或觸及停損價</li></ul></div>
-<div class="view"><div class="plot" data-chart="s1"></div><ul class="marks"><li><i>A</i>p1＝37,000，推動起點</li><li><i>B</i>p2＝38,000，推動幅度 1,000 點</li><li><i>C</i>x＝37,400，回檔 0.6</li><li><i>D</i>訊號確認：收 37,650 &gt; 前一根最高 37,575；次根開盤 37,650 進場</li><li><i>E</i>觸及 p2，停損移到 37,650</li><li><i>F</i>前一根收盤跌破 MA5，本根開盤 38,200 出場，淨 +542 點</li></ul></div></div>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>母級方向：ZigZag 3% 最後確認的轉折為低點只做多，為高點只做空</li><li>推動段 p1→p2 與回檔點 x 由 ZigZag 1% 判定，x 出現在最近 2 根內且未再被突破</li><li>回檔幅度 0.5 ≤ ｜p2 − x｜÷｜p2 − p1｜ ≤ 0.786</li><li>回檔段每根均量 &lt; 推動段每根均量 × 0.9</li><li>觸發（做多）：收紅且收盤 &gt; 前一根最高；或下影線 &gt; 1.5 × 實體且收盤 ≥ 開盤。做空相反</li><li>收盤尚未到 p2，且 0 &lt; 收盤到停損的距離 ≤ 0.5 × 推動幅度</li></ol><h5>出場：任一成立</h5><ul><li>目標：x ± 1.618 × 推動幅度</li><li>每根 5 分 K 累計持倉後最有利價格。觸及 p2 後仍沿用原停損，處理該根已收 60 分 K 時，才在下一根 60 分 K 的首根 5 分 K 開盤將停損移至進場價，仍扣成本</li><li>啟動保本當次起，若已收 60 分 K 多單收盤 &lt; MA5 或空單收盤 &gt; MA5，該次開盤即出場，不要求前後兩根穿越</li><li>未到 p2 且滿 6 根，獲利 &lt; 0.5 × 停損距離</li><li>持有滿 200 根，或觸及停損價</li></ul></div>
+<div class="view"><div class="plot" data-chart="s1"></div><ul class="marks"><li><i>A</i>p1＝37,000，推動起點</li><li><i>B</i>p2＝38,000，推動幅度 1,000 點</li><li><i>C</i>x＝37,400，回檔 0.6</li><li><i>D</i>訊號確認：收 37,650 &gt; 前一根最高 37,575；次根開盤 37,650 進場</li><li><i>E</i>觸及 p2，這根仍守 37,375。下一根 60 分 K 開盤才移到 37,650</li><li><i>F</i>前一根收盤跌破 MA5，本根開盤 38,200 出場，淨 +542 點</li></ul></div></div>
 <div class="params"><div><h5>參數</h5><p>推動級別 1%；母級 3%；MA5</p></div><div><h5>停損距離</h5><p>x 外 25 點起算，上限 1,000 點；示意為 275 點</p></div><div><h5>限制</h5><p>單口進出，不分批</p></div><div><h5>訊號失效</h5><p>x 被突破、超過 2 根未觸發、收盤已達 p2，或開盤越過停損價</p></div></div></article><article class="strategy"><header><span class="tag">S4 / TIME WINDOW</span><h4>④ 時間窗 55 根</h4><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
-<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>ZigZag 1.2% 已確認的轉折點，距本根剛好 55 根有效 60 分 K</li><li>轉折為低點：其後 55 根最低價都 ≥ 轉折價 → 做多。<br>轉折為高點：其後 55 根最高價都 ≤ 轉折價 → 做空</li></ol><h5>出場：任一成立</h5><ul><li>多單：60 分收盤 &lt; 轉折價；空單：60 分收盤 &gt; 轉折價，下一根開盤出</li><li>持有滿 55 根 60 分 K，下一根開盤出</li><li>觸及停損價</li></ul></div>
-<div class="view"><div class="plot" data-chart="s4"></div><ul class="marks"><li><i>A</i>轉折低點 37,600</li><li><i>B</i>第 55 根收完，期間未跌破，訊號確認</li><li><i>C</i>模擬進場：下一根開盤 38,350</li><li><i>D</i>出場確認：收盤 37,560 &lt; 37,600</li><li><i>E</i>模擬出場：下一根開盤 37,560，淨 −798 點</li></ul></div></div>
-<div class="params"><div><h5>參數</h5><p>ZigZag 1.2%；55 根</p></div><div><h5>停損距離</h5><p>min（進場價 × 20%，1,000 點）。示意停損價 37,350</p></div><div><h5>限制</h5><p>成交量 ≤ 5 口的 K 棒不計入 55 根</p></div><div><h5>訊號失效</h5><p>55 根內任何一根突破轉折價；或未通過風控</p></div></div></article>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>ZigZag 1.2% 已確認的轉折點，由極值棒後起算，剛好 55 根有效 60 分 K（量 &gt; 5 口），不從確認棒起算</li><li>轉折為低點：其後 55 根最低價都 ≥ 轉折價 → 做多。<br>轉折為高點：其後 55 根最高價都 ≤ 轉折價 → 做空</li></ol><h5>出場：任一成立</h5><ul><li>只看成交量 &gt; 5 口的 60 分 K。多單：收盤 &lt; 轉折價；空單：60 分收盤 &gt; 轉折價，下一根開盤出</li><li>持有滿 55 根已收 60 分 K（含量 ≤ 5 口），下一根開盤出</li><li>觸及停損價</li></ul></div>
+<div class="view"><div class="plot" data-chart="s4"></div><ul class="marks"><li><i>A</i>轉折低點 37,600</li><li><i>B</i>第 55 根有效棒收完，期間未跌破，訊號確認</li><li><i>C</i>模擬進場：下一根開盤 38,350</li><li><i>D</i>出場確認：收盤 37,560 &lt; 37,600</li><li><i>E</i>模擬出場：下一根開盤 37,560，淨 −798 點</li></ul></div></div>
+<div class="params"><div><h5>參數</h5><p>ZigZag 1.2%；55 根</p></div><div><h5>停損距離</h5><p>min（進場價 × 20%，1,000 點）。示意停損價 37,350</p></div><div><h5>限制</h5><p>低量棒不計入進場等待，也不觸發反穿出場，但計入持有期限</p></div><div><h5>訊號失效</h5><p>55 根有效棒內任一根突破轉折價；或未通過風控</p></div></div></article>
 <p class="note">圖中價格與成交量為示意資料，不是歷史行情，也不代表績效。訊號與進出場位置已用策略程式驗算。空心 K 棒為收高，實心為收低；綠色三角為進場，紅色方塊為出場。</p></div>
-<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>依 2026/12/23 程式與研究文件核對</div></div>
+<div class="sec"><h3><i>D</i>平行模擬新增策略<span>PARALLEL ONLY</span></h3>
+<p class="note">策略編號沿用原始 12 支策略。以下兩支都能做多、做空，僅在 60 分 K 收完後判斷。下列時間為台北時間，帳戶限額與同棒進場順序見第 3 頁。</p>
+<article class="strategy"><header><span class="tag">S2 / VOLUME BREAKOUT</span><h4>② 帶量突破</h4><span class="pill">C、D 帳</span><span class="pill">60 分 K</span></header>
+<div class="in"><div class="rules"><h5>進場須全部成立</h5><ol>
+<li>依訊號棒起點加 60 分鐘判斷，限 09:00–13:00 或 21:00–次日 01:00，含端點。排除日盤 08:45 起始的第一根。</li>
+<li>最近 3 根含本根，至少一根布林帶寬度的百分位 ≤ 20%。</li>
+<li>收盤高於前 20 根最高價做多，低於前 20 根最低價做空。成交量須大於前 20 根均量的 1.5 倍。</li></ol></div>
+<div class="rules"><h5>初始停損與出場</h5><ul>
+<li>多單取訊號低點與成交價減 1.5 倍 ATR14 兩者較低值。空單取訊號高點與成交價加 1.5 倍 ATR14 兩者較高值。再套用千點上限。</li>
+<li>每根小時棒確認後，多單以持倉最高價減 2.5 倍最新 ATR14 收緊停損，空單用持倉最低價加 2.5 倍。下一根起生效，只收緊、不放寬。</li>
+<li>進場棒算第 1 根。第 8 根收盤虧損，且第 2 至 8 根多單未突破第 1 根高點、空單未跌破第 1 根低點，下一根開盤出場。</li>
+</ul></div></div>
+<div class="params"><div><h5>布林帶寬度</h5><p>20 根收盤價的母體標準差 × 4，除以 20 根收盤均價。</p></div><div><h5>百分位</h5><p>近 100 個有效寬度中，小於或等於本根寬度的占比，含本根。</p></div><div><h5>ATR14</h5><p>最近 14 根真實波幅的算術平均。</p></div><div><h5>前 20 根</h5><p>高低價與均量均排除訊號棒。</p></div></div></article>
+<article class="strategy"><header><span class="tag">S5 / GMMA</span><h4>⑤ 顧比複合均線</h4><span class="pill">僅 D 帳</span><span class="pill">60 分 K</span></header>
+<div class="in"><div class="rules"><h5>進場條件首次成立</h5><ol>
+<li>多單須短組最低線高於長組最高線，且 EMA60 高於 3 根有效棒前。</li>
+<li>空單須短組最高線低於長組最低線，且 EMA60 低於 3 根有效棒前。</li>
+<li>前一根有效棒未同時滿足該方向的兩個條件，本根同時滿足才觸發。</li></ol></div>
+<div class="rules"><h5>出場與保護</h5><ul>
+<li>多單收盤低於長組最低線，且短組最低線低於長組最高線，下一根開盤出。</li>
+<li>空單收盤高於長組最高線，且短組最高線高於長組最低線，下一根開盤出。</li>
+<li>初始停損距離取進場價的 20% 與 1,000 點兩者較小值。低量棒不判斷均線出場，盤中停損仍生效。</li></ul></div></div>
+<div class="params"><div><h5>短組 EMA</h5><p>3、5、8、10、12、15</p></div><div><h5>長組 EMA</h5><p>30、35、40、45、50、60</p></div><div><h5>有效棒</h5><p>成交量大於 5 口，依收盤價計算指數移動平均。</p></div><div><h5>初始觀察期</h5><p>前 61 根有效棒不發進場訊號。</p></div></div></article></div>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>2026/12/24 版 · 平行模擬 A／C／D</div></div>
 </div></section>
 </main>
 <noscript><p style="padding:20px">時間軸與 K 棒示意圖需要開啟 JavaScript。</p></noscript>
-<script src="live.js"></script>
+<script>
+if (location.protocol !== 'file:') {
+  const nav = document.createElement('script');
+  nav.src = 'live.js';
+  nav.onload = () => { document.getElementById('tabs').innerHTML = liveNav(2); };
+  document.head.append(nav);
+}
+</script>
 <script src="architecture.js"></script>
 </body>
 </html>

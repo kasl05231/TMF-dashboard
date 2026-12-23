@@ -24,7 +24,7 @@ const CHARTS = {
     marks: [['A', 3, 38000, 34], ['B', 4, 38180, 40], ['C', 6, 38250, -30], ['D', 7, 38232, 46], ['E', 31, 38435, -34]], trades: [[7, 38232, 1], [31, 38435, 0]], lo: 37930, hi: 38500}),
   s1: () => ({name: '趨勢回檔做多示意：推動後回檔 0.6，出現觸發 K 棒，下一根開盤進場，跌破五根均線出場', bars: K.s1.bars, times: hours(26, 3), volume: true,
     band: {from: 9, to: 16, a: 37214, b: 37500, label: '回檔 0.5～0.786'}, lines: [{v: K.s1.ma, stroke: C.amber, label: 'MA5'}],
-    levels: [{y: 39018, from: 14, to: 25, stroke: C.teal, label: '目標 39,018'}, {y: 38000, from: 9, to: 19, stroke: C.flow, label: 'p2 38,000', side: -1}, {y: 37375, from: 16, to: 18, stroke: C.red, label: '停損 37,375', under: true}, {y: 37650, from: 18, to: 25, stroke: C.red, label: '保本 37,650', end: true, under: true}],
+    levels: [{y: 39018, from: 14, to: 25, stroke: C.teal, label: '目標 39,018'}, {y: 38000, from: 9, to: 19, stroke: C.flow, label: 'p2 38,000', side: -1}, {y: 37375, from: 16, to: 19, stroke: C.red, label: '停損 37,375', under: true}, {y: 37650, from: 19, to: 25, stroke: C.red, label: '保本 37,650', end: true, under: true}],
     marks: [['A', 2, 37000, 24], ['B', 9, 38000, -24], ['C', 14, 37400, 40], ['D', 15, 37670, -26], ['E', 18, 38040, -30], ['F', 25, 38200, -44]], trades: [[16, 37650, 1], [25, 38200, 0]], lo: 36700, hi: 39150}),
   s4: () => ({name: '時間窗示意：轉折低點後五十五根都沒跌破，下一根開盤進場，收盤跌破轉折價後出場', bars: K.s4.bars, times: hours(71, 2),
     levels: [{y: 37600, from: 2, to: 70, stroke: C.flow, label: '轉折價 37,600', shift: 22}, {y: 37350, from: 58, to: 70, stroke: C.red, label: '停損 37,350', end: true, under: true}],
@@ -98,11 +98,11 @@ function clock60(box) {
   o += cell(60, 75, y0(1), 38, 'now', small ? '未完成' : '10:45–11:45 未完成');
   o += cell(0, 60, y0(2), 38, 'done', small ? '只讀已封棒的 K 棒' : '只讀已封棒的 5 分 K 與 60 分 K') + cell(60, 75, y0(2), 38, 'no', small ? '不可讀' : '未封棒，不可讀');
   o += seg(x(60), 22, x(60), H - 28, C.flow, 2) + seg(x(62), 22, x(62), H - 28, C.red, 1.6, '4 3');
-  o += txt(x(60) - 6, H - 8, '10:45 收棒，1 秒內封棒', {at: 'end', fill: C.flow, halo: 0}) + txt(small ? W : x(62) + 4, H - 8, '現在 10:47', {fill: C.red, halo: 0, at: small ? 'end' : 'start'});
+  o += txt(x(60) - 6, H - 8, '10:45 收棒，寬限 1 秒', {at: 'end', fill: C.flow, halo: 0}) + txt(small ? W : x(62) + 4, H - 8, '現在 10:47', {fill: C.red, halo: 0, at: small ? 'end' : 'start'});
   box.innerHTML = svg(W, H, '每十二根五分 K 合成一根六十分 K，策略只讀已封棒的 K 棒', o);
 }
 
-// 05：價差隨時間變化。上圖成立，下圖在送達前消失
+// 05：期貨限價內可用量隨時間變化。上圖成立，下圖在送達前消失
 function delay(box) {
   const W = box.clientWidth, H = 226, L = 4, x = t => L + t * (W - L - 8), o = [];
   const row = (y, a, b, ok, label, result) => {
@@ -110,11 +110,11 @@ function delay(box) {
       el('rect', {x: x(a), y, width: x(b) - x(a), height: 30, fill: ok ? '#e0f3ef' : '#fff4dd', stroke: ok ? '#8cc9bf' : '#c99a3b', 'stroke-width': 1.4}),
       txt(ok ? x(b) + 8 : x(.46) + 8, y + 20, result, {fill: ok ? C.teal : C.amber, size: 13.5, halo: 0}));
   };
-  row(34, .06, .62, true, '價差持續 0.42 秒', W < 480 ? '期貨成交' : '送達時仍在：期貨成交');
-  row(122, .06, .3, false, '價差持續 0.18 秒', W < 480 ? '不成交' : '送達前已消失：不成交');
+  row(34, .06, .62, true, '期貨限價內有足量掛單  0.42 秒', W < 480 ? '期貨成交' : '送達時仍在：期貨成交');
+  row(122, .06, .3, false, '期貨限價內有足量掛單  0.18 秒', W < 480 ? '不成交' : '送達前已消失：不成交');
   for (const y of [34, 122]) o.push(seg(x(.06), y - 6, x(.06), y + 38, C.flow, 2), seg(x(.46), y - 6, x(.46), y + 38, C.red, 1.8, '4 3'));
   o.push(txt(x(.06), 186, '出現（0 秒）', {fill: C.flow, halo: 0}), txt(x(.46), 186, '送達（0.3 秒）', {fill: C.red, at: 'middle', halo: 0}), txt(L, 214, '橫軸為時間；0.3 秒是假設值，尚未以真實委託量測', {size: 12.5, halo: 0}));
-  box.innerHTML = svg(W, H, '價差要撐到零點三秒後還在，期貨才算模擬成交，接著才買現貨', o.join(''));
+  box.innerHTML = svg(W, H, '期貨送達時檢查有效報價、限價與餘量，不重驗整組價差', o.join(''));
 }
 
 // 03：依節點實際位置畫連線，線只走欄與欄之間的空隙
@@ -139,7 +139,7 @@ function draw() {
   document.querySelectorAll('.lanes').forEach(wires);
 }
 
-document.getElementById('tabs').innerHTML = liveNav(2);
+
 let width = 0;
 new ResizeObserver(() => {if (innerWidth !== width) {width = innerWidth; draw();}}).observe(document.body);
 draw();

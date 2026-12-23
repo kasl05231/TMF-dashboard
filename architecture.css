@@ -209,7 +209,7 @@ tbody th{font-weight:700}td{color:#334a61}td b{color:var(--navy)}
   table.stack td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 14px;border-bottom:1px solid #e6edf3;font-size:15.5px}table.stack tr td:last-child{border:0}
   table.stack td::before{content:attr(data-l);color:var(--sub);font-weight:700;font-size:14px;line-height:1.75}table.stack td>span.pill{justify-self:start}
   table.spec td{grid-template-columns:112px minmax(0,1fr)}
-  .sum th,.sum td{padding:9px 11px;font-size:15px}
+  .sum th,.sum td{padding:9px clamp(6px,calc(10vw - 26px),11px);font-size:15px}
   .fig{padding:12px 10px}
   .lanes{border:0;background:none;overflow:visible;display:flex;flex-direction:column;gap:34px}.lane{display:contents}.lane>h4{display:none}.wires{display:none}
   .node,.node.w2{order:var(--o);margin:0;padding:12px 14px;background:#fff}.node.done{background:var(--teal-bg)}.node.warn{background:var(--amber-bg)}

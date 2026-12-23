@@ -57,6 +57,40 @@ const liveJobs = list => fold('排程有沒有跑', tbl(['名稱', '狀態', '�
 
 const liveWaiting = () => box(liveError ? '讀不到資料' : '載入中…', '<p class="mut">' + (liveError ? '每分鐘會自動再試一次。' : '') + '</p>');
 
+// 平行模擬只讀獨立比較帳。未就緒時不以主帳損益或零值代替。
+function liveParallel(data) {
+  const title = '平行模擬比較';
+  const notes = {waiting: '等待第一批比較資料', gap: '行情缺棒，比較暫停', stale: '比較資料未更新', error: '比較帳讀取失敗'};
+  const accounts = ['A', 'C', 'D'].map(id => Array.isArray(data?.accounts) && data.accounts.find(a => a?.id === id));
+  if (data?.state !== 'ok' || !accounts.every(a => a && Number.isFinite(a.equity_twd) && Number.isFinite(a.delta_twd))) {
+    const msg = !data ? '尚未收到平行模擬資料' : notes[data.state] || '比較資料不完整';
+    return box(title, '<p class="' + (!data || data.state === 'waiting' ? 'mut' : 'warn') + '">' + esc(msg) + '</p>',
+      data?.through ? '最後一根 5 分 K 起點 ' + esc(data.through) : '');
+  }
+
+  const labels = {A: '原四支', C: '四支＋②', D: '四支＋②⑤'};
+  const symbols = {1:'①', 2:'②', 3:'③', 4:'④', 5:'⑤', 8:'⑧'};
+  const money = v => twd(v) + ' 元';
+  const rows = accounts.map(a => {
+    const flag = a.halted ? '<span class="down">　已停機</span>' : a.locked ? '<span class="warn">　日鎖</span>' : '';
+    const diff = a.id === 'A' ? '<span class="badge">基準</span>' : '較 A ' + money(a.delta_twd);
+    return '<div class="line"><div class="row wrap"><b>' + a.id + '　' + labels[a.id] + flag + '</b><span>' + diff +
+      '</span></div><small>權益 ' + num2(a.equity_twd) + ' 元　最大回落 ' + num2(a.dd_pct, 2) + '%</small></div>';
+  }).join('');
+  const detail = accounts.map(a => {
+    const positions = Array.isArray(a.positions) ? a.positions.map(p => esc(symbols[p?.sid] || '—') + ' ' +
+      esc(p?.side) + ' ' + num2(p?.price)).join('、') || '空手' : '部位不明';
+    return '<div class="line"><b>' + a.id + '　' + labels[a.id] + '</b>' + facts([
+      ['當日已實現（元）', twd(a.today_twd)], ['累計已實現（元）', twd(a.net_twd)],
+      ['累計平倉', num2(a.closed) + ' 筆'], ['口數限制擋單', num2(a.blocked) + ' 次']]) +
+      '<p class="mut">持倉與進價　' + positions + '</p></div>';
+  }).join('');
+  return box(title, '<p class="mut">交易日 ' + esc(data.day) + '　最新 5 分 K 起點 ' + esc(data.through) + '</p>' + rows +
+    '<p>D 較 C 的權益差　' + money(accounts[2].equity_twd - accounts[1].equity_twd) + '</p>' +
+    fold('三帳損益與持倉', detail, '② 帶量突破　⑤ GMMA 均線趨勢。各帳獨立計算持倉與風控，權益含浮動損益。'),
+    '三帳自 ' + esc(data.start) + ' 同步空倉起算。A 只跑③⑧①④，與上方主帳分開記帳。');
+}
+
 // 微台後台
 function liveView() {
   if (!snap) return liveWaiting();
@@ -67,6 +101,7 @@ function liveView() {
       short(o.entry) + ' 進場 ' + num2(o.entry_price) + '，現價 ' + num2(o.last))), '目前空手。')) +
     box('最近成交', list(p.trades.slice(0, 5).map(t => item(esc(t.strategy) + ' ' + esc(t.side), twd(t.twd) + ' 元',
       short(t.entry) + ' → ' + short(t.exit) + (t.reason ? '，' + esc(t.reason) : ''))), '還沒有做完的交易。')) +
+    liveParallel(snap.parallel) +
     folds([
       fold('全部成交', tbl(['出場時間', '策略', '賺賠（元）', '點數', '方向', '進場時間', '進場價', '出場價', '出場原因'],
         p.trades.map(t => [short(t.exit), esc(t.strategy), twd(t.twd), num2(t.points), esc(t.side), short(t.entry), num2(t.entry_price), num2(t.exit_price), esc(t.reason)]), '還沒有做完的交易。'),
