@@ -10,18 +10,25 @@ const day = d => esc(String(d).slice(5).replace('-', '/'));
 const counts = (o, unit) => Object.entries(o).map(([k, v]) => esc(k) + ' ' + num2(v) + ' ' + unit).join('、') || '無';
 
 function view(a) {
-  const l = a.last, b = a.best, q = a.quotes, v = a.live;
+  const l = a.last, b = a.best, q = a.quotes, v = a.live, fresh = a.rule.min_bp != null;   // 舊版資料沒有 min_bp
+  const o = v && v.orders || {}, n = k => (o['in_' + k] || 0) + (o['out_' + k] || 0), why = t => t.how ? '，' + esc(t.how) : '';
   return liveAlerts(a.alerts) +
     box('賺賠（模擬）', facts([[day(a.date) + (a.finished ? '' : '（盤中）'), twd(a.today_twd) + ' 元'], ['累計', twd(a.net_twd) + ' 元'],
-      ...(v ? [['比對報價', num2(v.compared) + ' 次'], ['夠賺的價差', v.chances ? num2(v.chances) + ' 次' : '沒出現']] : [])]),
+      ...(v ? [['比對報價', num2(v.compared) + ' 次'], ['夠賺的價差', v.chances ? num2(v.chances) + ' 次' : '沒出現'],
+      ...(fresh ? [['只成交一邊', num2(n('legged')) + ' 次']] : [])] : [])]),
       v ? '富邦報價一變就比對，不用其他來源。' : '') +
     box('手上部位', list(a.open.map(o => item(short(o.entry) + ' 進場', '預估賺 ' + twd(o.expected) + ' 元', '進場 ' + num2(o.in_bp, 1) + ' bp')), '目前空手。')) +
     box('最近成交', list(a.trades.slice(0, 10).map(t => item(short(t.entry) + ' → ' + short(t.exit).split(' ')[1], twd(t.twd) + ' 元',
-      '進場 ' + num2(t.in_bp, 1) + ' bp，出場 ' + num2(t.out_bp, 1) + ' bp')), '還沒有成交。')) +
+      '進場 ' + num2(t.in_bp, 1) + ' bp，出場 ' + num2(t.out_bp, 1) + ' bp' + why(t))), '還沒有成交。')) +
     box('進出場條件', l ? facts([['進場要到', num2(l.need_bp, 1) + ' bp 以上'], ['出場要縮到', num2(a.rule.exit_gap / l.spot_bid * 1e4, 1) + ' bp 以內'],
-      ['最新進場價差（' + esc(l.time) + '）', num2(l.bp, 1) + ' bp'], ['最新出場價差（' + esc(l.time) + '）', num2(l.exit_bp, 1) + ' bp']]) : '<p class="mut">還沒有報價。</p>',
-      '扣掉成本和滑價還能賺 ' + num2(a.rule.min_net_twd) + ' 元才進場，所以門檻會跟著股價變。') +
+      ['最新進場價差（' + esc(l.time) + '）', num2(l.bp, 1) + ' bp'], ['最新出場價差（' + esc(l.time) + '）', num2(l.exit_bp, 1) + ' bp'],
+      ...(l.days_left == null ? [] : [['離期貨到期', num2(l.days_left) + ' 天']])]) : '<p class="mut">還沒有報價。</p>',
+      (fresh ? '價差要 ' + num2(a.rule.min_bp) + ' bp 以上，而且' : '') + '扣掉成本和滑價還能賺 ' + num2(a.rule.min_net_twd) + ' 元才進場，所以門檻會跟著股價變。') +
     folds([
+      ...(fresh ? [fold('下單順序和最後交易日', '<p>進場先賣期貨，成交後再買現貨。現貨沒一次買齊就算「只成交一邊」：最多加價 2 檔去追，還是買不齊或追了會賠，就把期貨買回來停損。</p>' +
+        '<p>出場先買回期貨，再賣現貨；現貨沒一次賣完，就降價賣到完。</p><p>期貨最後交易日 12:00 起不再進場，價差 2 檔以內或不賠就出場。12:30 起現貨分 5 次賣完，期貨等到期結算。</p>' +
+        (v ? facts([['送出', num2(n('sent')) + ' 次'], ['期貨有成交', num2(n('futures_filled')) + ' 次'], ['期貨沒成交', num2(n('missed')) + ' 次'],
+          ['只成交一邊', num2(n('legged')) + ' 次'], ['期貨買回停損', num2(n('leg_stopped')) + ' 次']]) : ''), '次數是當天的，進場和出場合計。')] : []),
       ...(v ? [fold('夠賺的價差出現多久', tbl(['時間', '維持（秒）', '可賺（元）'], v.recent.map(c => [esc(c.time), num2(c.seconds, 1), twd(c.net)]), '還沒出現過。'),
         '假設下單要 0.3 秒才到，到了價差還在才算成交。太快消失、來不及的有 ' + num2(v.too_short) + ' 次' + (v.longest_s == null ? '' : '，最久維持 ' + num2(v.longest_s, 1) + ' 秒') + '。')] : []),
       fold('為什麼沒成交', '<p>掛單或價格不合：' + (v ? counts(v.blocked, '次') : counts(a.blocked, '分鐘')) + '</p><p>報價不能用：' + (v ? counts(v.skipped, '次') : counts(q.skipped, '分鐘')) + '</p><p>沒收到報價：' + (esc(q.gaps.join('、')) || '無') + '</p>' +
@@ -30,8 +37,8 @@ function view(a) {
       fold('最近 15 分鐘報價', tbl(['時間', '進場 bp', '要到 bp', '出場 bp', '可賺（元）', '現貨買 / 賣', '期貨買 / 賣', '備註'],
         a.recent.map(r => [esc(r.time), num2(r.bp, 1), num2(r.need_bp, 1), num2(r.exit_bp, 1), twd(r.net), pair(r.spot_bid, r.spot_ask), pair(r.fut_bid, r.fut_ask), esc(r.note || '')]), '沒有報價。'),
         '進場價差＝期貨買價比現貨賣價高多少；出場價差＝期貨賣價比現貨買價高多少。'),
-      fold('全部成交', tbl(['進場', '賺賠（元）', '進場現貨 / 期貨', '出場現貨 / 期貨', '方向'],
-        a.trades.map(t => [short(t.entry), twd(t.twd), pair(t.spot_in, t.fut_in), pair(t.spot_out, t.fut_out), esc(t.side)]), '還沒有成交。'), '已扣成本，價格每邊多算 1 檔滑價。'),
+      fold('全部成交', tbl(['進場', '賺賠（元）', '進場現貨 / 期貨', '出場現貨 / 期貨', '出場原因', '方向'],
+        a.trades.map(t => [short(t.entry), twd(t.twd), pair(t.spot_in, t.fut_in), pair(t.spot_out, t.fut_out), esc(t.how || '—'), esc(t.side)]), '還沒有成交。'), fresh ? '已扣手續費和稅。12/23 以前（含當天）的成交，每邊多扣了 1 檔滑價。' : '已扣成本，價格每邊多算 1 檔滑價。'),
       fold('每天結果', tbl(['日期', '成交', '賺賠（元）', '比對'], a.days.map(d => [day(d[0]), d[1] + ' 筆', twd(d[2]), d[5] == null ? d[3] + ' 分鐘' : num2(d[5]) + ' 次']), ''), '12/22 以前每分鐘只比對一次。'),
       liveEvents(a.events), liveJobs(a.jobs),
     ]);
