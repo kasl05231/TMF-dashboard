@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>盤感對答案</title>
+<link rel="stylesheet" href="style.css">
+<header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M21 12A9 9 0 1 1 12 3"/><path stroke="#55d9b0" d="M8 11L12 15L21 5"/></svg>盤感對答案</div><div id="stamp" aria-live="polite"></div></div></header>
+<nav><div id="tabs"></div></nav><main><div id="app"></div></main>
+<script src="live.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let data = null, failed = false;
+const day = d => esc(String(d).slice(5).replace('-', '/'));
+const score = d => d.full ? d.total + ' / ' + d.full : '無法評';
+// 點數有小數，不用 twd()（會取整數）
+const signed = v => v == null ? '—' : '<b class="' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '+' : v < 0 ? '−' : '') + num2(Math.abs(v), v % 1 ? 1 : 0) + '</b>';
+const pts = v => v == null ? '—' : signed(v) + ' 點';
+const note = (d, text) => '<div class="line"><b>' + day(d) + '</b><p style="margin:4px 0 0">' + esc(text) + '</p></div>';
+const simRows = d => list(d.sim.map(r => item(esc(r.id), r.points == null ? esc(r.status) : pts(r.points),
+  r.entry == null ? '沒有進場' : num2(r.entry) + ' 進場，' + esc(r.status))), esc(d.sim_note || '沒有模擬單。'));
+
+function view() {
+  const d = data.days[0];
+  if (!d) return box('還沒有評分', '<p class="mut">第一次對答案後會顯示。</p>');
+  return box(day(d.date) + ' ' + esc(d.result), facts([['分數', score(d)], ['模擬單' + (d.sim.length && !d.final ? '（暫定）' : ''), pts(d.points)]]) + '<p>' + esc(d.summary) + '</p>') +
+    box('累計（只算定案）', facts([['天數', num2(data.final_days) + ' / ' + num2(data.need)], ['模擬賺賠', data.final_trades ? pts(data.final_points) : '—'],
+      ['賺錢筆數', data.final_trades ? num2(data.wins) + ' / ' + num2(data.final_trades) : '—']]),
+      data.final_days < data.need ? '滿 ' + num2(data.need) + ' 天才看有沒有用，現在不下結論。' : '天數夠了，要看總檢討。') +
+    box('學到的', list(data.days.slice(0, 5).map(x => note(x.date, x.lesson)), '還沒有。')) +
+    folds([
+      fold('四項分數', facts(Object.entries(d.scores).map(([k, v]) => [esc(k), v == null ? '無法評' : v + ' / 2'])),
+        day(d.date) + '。主方向、關鍵價、動作是和 Fanny 比，實際行情是和走勢比。'),
+      fold('模擬單明細', simRows(d), day(d.date) + '，已扣 5 點成本。夜盤收完才定案。'),
+      fold('改進建議', list(data.days.filter(x => x.idea).map(x => note(x.date, x.idea)), '還沒有。'), '只先記下來，不會自動改規則。'),
+      fold('每天結果', tbl(['日期', '結果', '分數', '模擬單（點）', '狀態'], data.days.map(x => [day(x.date), esc(x.result), score(x), signed(x.points),
+        x.final ? '定案' : x.sim.length ? '暫定' : '沒有模擬單']), '')),
+    ]);
+}
+
+function render() {
+  $('tabs').innerHTML = liveNav(3);
+  $('stamp').innerHTML = data ? '<b class="' + (failed ? 'down' : 'mut') + '">' + (failed ? '● 讀不到最新資料' : '收盤後更新') + '</b><br><span class="mut">' + short(data.at) + ' 更新</span>' : '';
+  $('app').innerHTML = (data ? view() : box(failed ? '讀不到資料' : '載入中…', '')) + '<footer>研究用，不是進場訊號，沒有真實下單。</footer>';
+}
+async function refresh() {
+  try {
+    const r = await fetch('fanny-score.json?t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    const next = await r.json();
+    if (next.v !== 1) throw new Error('version');
+    data = next; failed = false;
+  } catch { failed = true; }
+  render();
+}
+render();
+refresh();
+setInterval(refresh, 300000);
+</script></html>
