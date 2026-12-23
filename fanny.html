@@ -15,19 +15,28 @@ const note = (d, text) => '<div class="line"><b>' + day(d) + '</b><p style="marg
 const simRows = d => list(d.sim.map(r => item(esc(r.id), r.points == null ? esc(r.status) : pts(r.points),
   r.entry == null ? '沒有進場' : num2(r.entry) + ' 進場，' + esc(r.status))), esc(d.sim_note || '沒有模擬單。'));
 
+const KIND = {sweep: '掃破後收回', reject: '碰到守住', break: '突破後回踩'};
+const planPaths = p => list(p.paths.slice().sort((a, b) => b.weight - a.weight).map(x => item(esc(x.name), num2(x.weight) + '%', '偏' + esc(x.side))), '那天沒有存成路徑資料。');
+const planOrders = p => list(p.orders.map(o => item((o.dir > 0 ? '做多' : '做空') + ' ' + num2(o.level), esc(KIND[o.type] || o.type),
+  '停損 ' + (o.stop == null ? '最低點再低 27 點' : num2(o.stop)) + '，目標 ' + num2(o.t1) + '、' + num2(o.t2))), '沒有掛單。');
+const planBox = d => !d.plan ? '' : box('盤前 ' + day(d.date) + (d.plan.bias ? '：' + esc(d.plan.bias) : ''),
+  (d.plan.view ? '<p>' + esc(d.plan.view) + '</p>' : '') + planPaths(d.plan), '開盤前寫好鎖定，收盤後才公開。');
+
 function view() {
   const d = data.days[0];
   if (!d) return box('還沒有評分', '<p class="mut">第一次對答案後會顯示。</p>');
-  return box(day(d.date) + ' ' + esc(d.result), facts([['分數', score(d)], ['模擬單' + (d.sim.length && !d.final ? '（暫定）' : ''), pts(d.points)]]) + '<p>' + esc(d.summary) + '</p>') +
+  return planBox(d) + box('盤後 ' + day(d.date) + '：' + esc(d.result), facts([['分數', score(d)], ['模擬單' + (d.sim.length && !d.final ? '（暫定）' : ''), pts(d.points)]]) + '<p>' + esc(d.summary) + '</p>') +
     box('累計（只算定案）', facts([['天數', num2(data.final_days) + ' / ' + num2(data.need)], ['模擬賺賠', data.final_trades ? pts(data.final_points) : '—'],
       ['賺錢筆數', data.final_trades ? num2(data.wins) + ' / ' + num2(data.final_trades) : '—']]),
       data.final_days < data.need ? '滿 ' + num2(data.need) + ' 天才看有沒有用，現在不下結論。' : '天數夠了，要看總檢討。') +
     box('學到的', list(data.days.slice(0, 5).map(x => note(x.date, x.lesson)), '還沒有。')) +
     folds([
+      ...(d.plan ? [fold('盤前掛單（模擬）', planOrders(d.plan), day(d.date) + '。碰到條件才進場，實際結果看模擬單明細。')] : []),
       fold('四項分數', facts(Object.entries(d.scores).map(([k, v]) => [esc(k), v == null ? '無法評' : v + ' / 2'])),
         day(d.date) + '。主方向、關鍵價、動作是和 Fanny 比，實際行情是和走勢比。'),
       fold('模擬單明細', simRows(d), day(d.date) + '，已扣 5 點成本。夜盤收完才定案。'),
       fold('改進建議', list(data.days.filter(x => x.idea).map(x => note(x.date, x.idea)), '還沒有。'), '只先記下來，不會自動改規則。'),
+      fold('過去的盤前看法', list(data.days.slice(1).filter(x => x.plan && x.plan.view).map(x => note(x.date, x.plan.view)), '還沒有。')),
       fold('每天結果', tbl(['日期', '結果', '分數', '模擬單（點）', '狀態'], data.days.map(x => [day(x.date), esc(x.result), score(x), signed(x.points),
         x.final ? '定案' : x.sim.length ? '暫定' : '沒有模擬單']), '')),
     ]);
