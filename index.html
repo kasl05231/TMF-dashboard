@@ -50,10 +50,24 @@ td button{border:none;background:none;padding:3px 0;text-decoration:underline;te
 #shadow-books article{border-top:3px solid #147869;padding:0 14px;background:#f4faf9;overflow-wrap:anywhere}
 #shadow-books article+article{border-color:#295780;background:#f3f7fc}
 #shadow-books p{margin:7px 0}
-header a{color:#155475;background:white;border:1px solid #bfccda;border-radius:7px;padding:7px 12px;text-decoration:none}#held{color:#eef6ff}h2{font-size:19px}</style>
-<main>
+header a{color:#155475;background:white;border:1px solid #bfccda;border-radius:7px;padding:7px 12px;text-decoration:none}#held{color:#eef6ff}h2{font-size:19px}</style><style>
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;font-size:15px}
+.nav a,.links a{border:1px solid #c2d4e0;background:white;color:#164969;border-radius:8px;padding:8px 13px;text-decoration:none;font-weight:600}
+.nav a[aria-current],.nav a:hover,.links a:hover{background:#143b56;color:white}
+.links{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.links a{font-size:14px}
+article{scroll-margin:15px;background:white;border:1px solid #d4e1ea;border-radius:12px;padding:22px;margin:22px 0}
+article p,.read{font-size:16px;line-height:1.8;color:#283f52;max-width:58em}
+article h3{margin:16px 0 0;color:#145878;font-size:16px}article h2{margin:4px 0 12px;font-size:22px}
+.case{background:#ebf5f5;padding:12px 16px;border-radius:8px;margin:16px 0}
+article a,td a,main>a{color:#12547a;text-underline-offset:3px}
+#capital{padding:20px;border-radius:10px}#capital p{padding-top:12px}
+.panel{max-width:100%}td:first-child,th:first-child{z-index:1}
+.panel tr.chosen td{background:#e4f3f2;font-weight:bold}summary{cursor:pointer;padding:10px 0;font-weight:bold}
+@media(max-width:650px){article{padding:15px}.nav a,.links a{font-size:13px;padding:7px 9px}.panel td:first-child,.panel th:first-child{white-space:normal;max-width:120px;min-width:93px;overflow-wrap:anywhere}.metrics{gap:16px 8px}}
+</style>
+<main><nav class="nav" aria-label="網站分頁"><a href="index.html" aria-current="page">模擬後台</a><a href="results.html">六＋三回測</a><a href="strategies.html">九支策略介紹</a><a href="architecture.html">架構圖</a><a href="history.html">舊版回測</a></nav>
 <header><div><small>台指期　／　模擬交易　／　不下實單</small><h1>六支策略＋三支影子策略</h1></div>
-<div class="line"><a href="history.html">歷史回測（舊版）</a><a href="architecture.html">系統架構圖</a></div></header>
+</header>
 <p id="notice" role="status">正在讀取模擬結果…</p>
 <section id="capital">
 <h2>主帳｜六支策略共用 100 萬元</h2>
@@ -83,7 +97,7 @@ function fill(id,labels,rows){
  const body=t.createTBody();
  labels.forEach((name,i)=>{
   const b=rows?.[i],r=body.insertRow();
-  r.insertCell().textContent=name;
+  const link=document.createElement('a');link.textContent=name;link.href='strategies.html#s'+(id==='core'?ids[i]:['GMMA5','TSMOM60_SHORT','S3_BE'][i]);r.insertCell().append(link);
   r.insertCell().textContent=b?.halted?'已全停':hold(b?.qty);
   for(const n of [b?b.net+b.floating:null,b?.net,b?.floating]){
     const c=r.insertCell();c.textContent=fmt(n);c.className=n>0?'up':n<0?'down':'';

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九支策略怎麼買、怎麼賣｜六＋三</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#152c41;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1210px;padding:28px 20px}
+header,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2{margin:0;letter-spacing:.02em}h1{font-size:27px}h2{font-size:19px}
+small,p{color:#506478;font-size:14px;margin:6px 0}header small{font-weight:bold;letter-spacing:.09em;color:#216075}
+section{margin:26px 0}button,select,label.pick{color:#155475;background:#fff;border:1px solid #b0c1ce;border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit;max-width:100%}
+label.pick:focus-within,button:focus-visible,select:focus-visible{outline:3px solid #70a2f0}label.pick input{position:absolute;opacity:0;width:1px;height:1px}
+#notice{margin:15px 0}.bad{color:#973900;background:#fff2e4;padding:10px 12px;border-left:3px solid #c76420}
+#ops{margin:16px 0;background:white;border-block:1px solid #dbe1eb;padding:4px 12px;overflow-wrap:anywhere}
+#ops p{line-height:1.6}#ops strong{color:#183b55;margin-right:1em}
+#capital{background:#173851;color:white;padding:20px 24px;border-radius:10px;margin-top:0}
+#capital small,#capital p{color:#c5d9e6}
+#capital .up{color:#ffb8ab}#capital .down{color:#84e5ce}
+.metrics{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin:14px 0;align-items:end}
+.metrics strong{display:block;font-size:24px;font-weight:600}
+#equity{font-size:32px;line-height:1.25}
+#capital p{border-top:1px solid #406279;margin:0;padding-top:11px}
+.panel{background:white;overflow:auto;border:1px solid #dbe1eb;border-radius:8px;margin:12px 0}
+.panel p{padding:10px 14px}table{width:100%;border-spacing:0;white-space:nowrap;font-size:14px}
+td,th{padding:10px 11px;text-align:right;border-bottom:1px solid #edf0f4}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white}
+th,th:first-child{font-weight:500;color:#345069;background:#e8eef3}
+tr.active td{background:#e5f2f6}tr.active td:first-child{box-shadow:inset 3px 0 #117386}
+tr.main td{font-weight:600;border-bottom:2px solid #b8cbd8}
+td button{border:none;background:none;padding:3px 0;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.down{color:#087058}.up{color:#b22e28}
+#compare td{white-space:pre-line;vertical-align:top;text-align:left;min-width:200px}
+#compare th{text-align:left}#compare td:first-child{min-width:130px}
+#compare tr.diff td{background:#fff4e5}#compare tr.diff td:first-child{color:#873b02}
+#compare{max-height:440px}.tools{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+#history{max-height:580px}thead th{position:sticky;top:0;z-index:1}thead th:first-child{z-index:2}
+#history td:first-child{color:#48657d}#ledger{background:#155475;color:white}
+@media(max-width:820px){
+ main{padding:16px 12px}h1{font-size:23px}#capital{padding:14px}
+ .metrics{grid-template-columns:1fr 1fr}.metrics strong,#equity{font-size:clamp(17px,4.6vw,24px)}
+ td,th{padding:9px;font-size:13px}#books td:first-child{min-width:125px}
+ #compare table,#compare tbody,#compare tr,#compare td{display:block}
+ #compare thead{display:none}#compare tr{border-bottom:2px solid #cedce8}
+ #compare td:first-child{font-weight:bold}#compare td:nth-child(2):before,#compare td:nth-child(3):before{display:block;font-weight:600;color:#155475}
+ #compare td:nth-child(2):before{content:"共用主帳"}#compare td:nth-child(3):before{content:"獨立帳"}
+}
+#shadow-books{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+#shadow-books article{border-top:3px solid #147869;padding:0 14px;background:#f4faf9;overflow-wrap:anywhere}
+#shadow-books article+article{border-color:#295780;background:#f3f7fc}
+#shadow-books p{margin:7px 0}
+header a{color:#155475;background:white;border:1px solid #bfccda;border-radius:7px;padding:7px 12px;text-decoration:none}#held{color:#eef6ff}h2{font-size:19px}</style><style>
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px;font-size:15px}
+.nav a,.links a{border:1px solid #c2d4e0;background:white;color:#164969;border-radius:8px;padding:8px 13px;text-decoration:none;font-weight:600}
+.nav a[aria-current],.nav a:hover,.links a:hover{background:#143b56;color:white}
+.links{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}.links a{font-size:14px}
+article{scroll-margin:15px;background:white;border:1px solid #d4e1ea;border-radius:12px;padding:22px;margin:22px 0}
+article p,.read{font-size:16px;line-height:1.8;color:#283f52;max-width:58em}
+article h3{margin:16px 0 0;color:#145878;font-size:16px}article h2{margin:4px 0 12px;font-size:22px}
+.case{background:#ebf5f5;padding:12px 16px;border-radius:8px;margin:16px 0}
+article a,td a,main>a{color:#12547a;text-underline-offset:3px}
+#capital{padding:20px;border-radius:10px}#capital p{padding-top:12px}
+.panel{max-width:100%}td:first-child,th:first-child{z-index:1}
+.panel tr.chosen td{background:#e4f3f2;font-weight:bold}summary{cursor:pointer;padding:10px 0;font-weight:bold}
+@media(max-width:650px){article{padding:15px}.nav a,.links a{font-size:13px;padding:7px 9px}.panel td:first-child,.panel th:first-child{white-space:normal;max-width:120px;min-width:93px;overflow-wrap:anywhere}.metrics{gap:16px 8px}}
+</style><main id="top"><nav class="nav" aria-label="網站分頁"><a href="index.html">模擬後台</a><a href="results.html">六＋三回測</a><a href="strategies.html" aria-current="page">九支策略介紹</a><a href="architecture.html">架構圖</a><a href="history.html">舊版回測</a></nav><h1>九支策略怎麼買、怎麼賣</h1><p class="read">六支共用一個模擬主帳，每次進兩口。三支影子策略只記錄結果，不跟主帳一起買賣。點選名稱可直接看進出場規則。</p><h2>主帳的六支策略</h2><div class="links"><a href="#s1">① 趨勢回檔</a><a href="#s2">② 帶量突破</a><a href="#s3">③ 多空分界</a><a href="#s4">④ 時間窗 55 根</a><a href="#s8">⑧ 早盤缺口 V2</a><a href="#s11">⑪ 月初做多 TOM_M3</a></div><h2>另外觀察的三支策略</h2><div class="links"><a href="#sGMMA5">⑤ 顧比複合均線</a><a href="#sTSMOM60_SHORT">日盤放空 TSMOM60_SHORT</a><a href="#sS3_BE">③ 減碼後移保本</a></div><section id="capital"><h2>共同規則</h2><p>只看大台近月。用微台計算，每點每口 10 元，每口完整進出扣 8 點，也就是 80 元。一般小時訊號等 K 棒收完才判斷，在下一根 5 分 K 開盤模擬成交。停損按棒內價格檢查，跳空可能讓實際損失超過預定值。長假前限制新倉，不因此強制平倉。</p><p>日盤平均高低差取前 20 個完整日盤，每天最高減最低再平均。下方例子是用來解釋規則的假設數字。回測數字取自各自的獨立帳。</p></section><article id="s1"><small>主帳策略　／　60 分 K｜多、空｜兩口</small><h2>① 趨勢回檔</h2><p><b>等大方向確定，趁回檔結束時跟上原本的趨勢。</b></p><h3>先看什麼</h3><p>先用 3% 的轉折找大方向。最近確認的是低點就只找多單，高點就只找空單。再用 1% 轉折找出推動段和回檔點。</p><h3>什麼時候進場</h3><p>回檔吃掉前一段的 50%～78.6%，回檔均量低於推動均量的九成。回檔點在最近兩根內，還沒被突破。做多須收紅並收過前一根最高價，或下影線長於實體 1.5 倍且收盤不低於開盤。做空相反。收盤仍未到前一段終點，距離停損須大於零且不超過推動幅度的一半。</p><h3>停損怎麼設</h3><p>停損放在回檔點外 25 點，最多距進場 1,000 點。目標從回檔點順勢延伸前段的 1.618 倍。碰到前段終點，等該小時收完，下一小時開盤才把停損移到進場價。</p><h3>什麼時候出場</h3><p>移到進場價後，多單收低於 5 根均價、空單收高於均價就出。未到前段終點且滿 6 根，獲利不到初始風險一半就退場。最長 200 根。兩口一起出。</p><h3>舉例</h3><p class="case">從 37,000 漲到 38,000，回到 37,400，回檔六成。若其他條件也符合，37,650 進多，初始停損 37,375。碰到 38,000 的當下還不能把停損往上移。</p><p>全期回測　170 次進場，已平倉 170 筆，勝率 36.5%。淨損益 <span class="up">+83,295</span> 元，最大回撤 48,420 元。</p><a href="results.html?book=1#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="s2"><small>主帳策略　／　60 分 K｜多、空｜兩口</small><h2>② 帶量突破</h2><p><b>先等價格波動收窄，再看成交量能不能把價格推過原本的區間。</b></p><h3>先看什麼</h3><p>以棒首加 60 分鐘判斷，限 09:00～13:00、21:00～隔日 01:00，含端點。排除 08:45 開始的第一根。最近三根至少有一根布林帶寬度排在近 100 個有效值最窄的兩成。</p><h3>什麼時候進場</h3><p>收盤高於前 20 根最高價做多，低於前 20 根最低價做空。成交量須大於前 20 根均量的 1.5 倍。這兩項都不把訊號棒算進前 20 根。</p><h3>停損怎麼設</h3><p>多單取訊號低點和進場價減 1.5 倍平均真實波幅中較低者，空單反向取較高者。最多距進場 1,000 點。波幅用最近 14 根的簡單平均。</p><h3>什麼時候出場</h3><p>多單用持倉最高價減 2.5 倍最新波幅，空單用持倉最低價加 2.5 倍。每小時只收緊，下一根生效。第 8 根收盤仍虧損、且第 2～8 根都沒越過第一根有利方向的極值，下一根開盤退出。</p><h3>舉例</h3><p class="case">前 20 根最高 38,000、均量 2,000。收 38,010，量剛好 3,000 還不夠，必須超過 3,000。只看價格突破會多算交易。</p><p>全期回測　329 次進場，已平倉 329 筆，勝率 38.0%。淨損益 <span class="up">+125,435</span> 元，最大回撤 70,540 元。</p><a href="results.html?book=2#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="s3"><small>主帳策略　／　60 分 K｜多、空｜兩口分批出場</small><h2>③ 多空分界</h2><p><b>等價格帶量穿過前波關鍵價。走對 3% 先收一口，另一口繼續跟。</b></p><h3>先看什麼</h3><p>取最近 301 根成交量超過 5 口的有效棒，以 1.2% 轉折找高低點。多方線取最近兩個確認高點中較低的，空方線取最近兩個確認低點中較低的。</p><h3>什麼時候進場</h3><p>前收不高於多方線、本收站上且收紅才做多。前收不低於空方線、本收跌破且收黑才做空。量大於前 20 根均量，實體至少占整根高低差的一半。</p><h3>停損怎麼設</h3><p>初始停損距離取進場價 20% 和 1,000 點中較小者。順向走到初始進場價的 3% 距離，先平一口。距離有小數就往上取整點，換月只平移價位，不重算距離。</p><h3>什麼時候出場</h3><p>剩下一口保留原停損。多單小時收盤跌破空方線、空單站回多方線上，下一根開盤出清。若先碰整筆出場條件，兩口一起出。</p><h3>舉例</h3><p class="case">38,001 做多，3% 是 1,140.03 點，取 1,141 點。到 39,142 先出一口，另一口停損仍在 37,001。影子版才會把停損移到 38,001。</p><p>全期回測　187 次進場，已平倉 186 筆，勝率 53.8%。淨損益 <span class="up">+642,980</span> 元，最大回撤 144,100 元。</p><a href="results.html?book=3#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="s4"><small>主帳策略　／　60 分 K｜多、空｜兩口</small><h2>④ 時間窗 55 根</h2><p><b>看一個高點或低點能不能守住 55 根。守得夠久才進場。</b></p><h3>先看什麼</h3><p>以 1.2% 轉折找高低點。從出現最高或最低價的下一根開始數，不從確認轉折的那根開始數。等候期間只算成交量超過 5 口的有效小時棒。</p><h3>什麼時候進場</h3><p>低點後的 55 根最低價都不低於它，做多。高點後的 55 根最高價都不高於它，做空。第 55 根收完後，下一根開盤才有機會進場。</p><h3>停損怎麼設</h3><p>停損距離是進場價 20% 和 1,000 點中較小者。沒有固定停利，沒有先出一口。</p><h3>什麼時候出場</h3><p>有效棒收盤跌破原低點，多單退出。收盤突破原高點，空單退出。持有滿 55 根小時棒也要出，按下一根開盤成交。持有時間連低量棒都算。</p><h3>舉例</h3><p class="case">低點 37,600，等候時最低剛好 37,600 仍有效。若最低 37,599 就不符合。進場後若有效棒收在 37,599，多單下一根開盤離場。</p><p>全期回測　510 次進場，已平倉 509 筆，勝率 50.5%。淨損益 <span class="up">+645,440</span> 元，最大回撤 131,800 元。</p><a href="results.html?book=4#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="s8"><small>主帳策略　／　5 分 K｜只做多｜兩口</small><h2>⑧ 早盤缺口 V2</h2><p><b>開高後先等 15 分鐘，確認買盤還在才追。</b></p><h3>先看什麼</h3><p>前 20 個日盤平均高低差至少 100 點。當天 04:55 夜盤末棒要有收盤價，且與日盤同一合約。08:45 起連續三根 5 分 K 都要齊。</p><h3>什麼時候進場</h3><p>08:45 開盤比凌晨收盤高出超過平均高低差的 15%，且 08:55 這根收完仍高於 08:45 開盤，09:00 開盤做多。</p><h3>停損怎麼設</h3><p>停損距離是平均高低差的 25%，小數往上取整，最多 1,000 點。一天最多一次，不補單。</p><h3>什麼時候出場</h3><p>碰停損就出，否則 11:00 開盤出清。沒有固定停利，不過夜。</p><h3>舉例</h3><p class="case">平均高低差 600 點，缺口須超過 90 點，停損距離 150 點。若週一沒有同日凌晨的末棒，不能拿上週的收盤來補。</p><p>全期回測　174 次進場，已平倉 174 筆，勝率 43.7%。淨損益 <span class="up">+81,420</span> 元，最大回撤 26,060 元。</p><a href="results.html?book=8#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="s11"><small>主帳策略　／　日盤開盤｜只做多｜兩口</small><h2>⑪ 月初做多 TOM_M3</h2><p><b>只做每個月開頭的三個交易日，觀察月初是否偏強。</b></p><h3>先看什麼</h3><p>今天與前一個交易日月份不同，且已有 20 個完整日盤。看的是交易日，遇假日就順延。</p><h3>什麼時候進場</h3><p>符合條件時在第一個交易日 08:45 開盤做多。若當下不准進場，不會等到隔天補買。</p><h3>停損怎麼設</h3><p>開盤價減去前 20 個日盤平均高低差的 3 倍，不套用 1,000 點上限。夜盤也會檢查停損。</p><h3>什麼時候出場</h3><p>把進場日算第 1 天，沒有停損就抱到第 3 個交易日日盤收盤。一般為 13:45，結算提早收盤時為 13:30。</p><h3>舉例</h3><p class="case">若月初第一個交易日是週五，週一、週二都有開市，週二收盤才到期。平均高低差 500 點時，停損距離為 1,500 點。</p><p>全期回測　114 次進場，已平倉 114 筆，勝率 59.6%。淨損益 <span class="up">+178,119</span> 元，最大回撤 59,125 元。</p><a href="results.html?book=11#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="sGMMA5"><small>影子策略　／　60 分 K｜多、空｜兩口</small><h2>⑤ 顧比複合均線</h2><p><b>等短期均線整組脫離長期均線，觀察趨勢能持續多久。</b></p><h3>先看什麼</h3><p>短組用 3、5、8、10、12、15 根指數移動平均，長組用 30、35、40、45、50、60 根。只算量大於 5 口的棒，前 61 根有效棒不進場。</p><h3>什麼時候進場</h3><p>短組最低線高於長組最高線，而且 60 根均線高於 3 根有效棒之前，才做多。做空方向相反。只在兩個條件剛同時成立時進場。</p><h3>停損怎麼設</h3><p>初始停損距離取進場價 20% 與 1,000 點較小者。兩口一起出，低量時仍檢查停損。</p><h3>什麼時候出場</h3><p>多單收盤低於長組最低線且短組最低線低於長組最高線時退出。空單收盤高於長組最高線且短組最高線高於長組最低線時退出。均線訊號下一根開盤執行。</p><h3>舉例</h3><p class="case">短組已全部站上長組，但 60 根均線還在下降，先不買。等斜率也轉正，才可能出現第一個多單訊號。</p><p>全期回測　1,049 次進場，已平倉 1,048 筆，勝率 30.7%。淨損益 <span class="up">+339,920</span> 元，最大回撤 173,920 元。</p><a href="results.html?book=GMMA5#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="sTSMOM60_SHORT"><small>影子策略　／　日盤開盤｜只做空｜一口</small><h2>日盤放空 TSMOM60_SHORT</h2><p><b>看近三個月是否偏弱，只在日盤測試放空效果。</b></p><h3>先看什麼</h3><p>取最近 60 個已完成日盤，使用換月調整後的收盤價。最新一筆是昨天，最早一筆是從今天往前數第 60 個交易日。</p><h3>什麼時候進場</h3><p>昨天收盤低於最早那天的收盤，今天 08:45 放空一口。相同或更高就不進場。</p><h3>停損怎麼設</h3><p>停損在今天開盤價加上前 20 個日盤平均高低差的 2 倍，沒有 1,000 點上限。</p><h3>什麼時候出場</h3><p>當天碰到停損先退，否則日盤收盤回補，不留到夜盤。隔天重新判斷。</p><h3>舉例</h3><p class="case">若今天開在 38,000，平均高低差 600 點，停損就在 39,200。這本帳從一開始就只下一口，沒有先減碼。</p><p>全期回測　616 次進場，已平倉 616 筆，勝率 46.8%。淨損益 <span class="up">+36,800</span> 元，最大回撤 95,200 元。</p><a href="results.html?book=TSMOM60_SHORT#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article><article id="sS3_BE"><small>影子策略　／　60 分 K｜多、空｜兩口分批出場</small><h2>③ 減碼後移保本</h2><p><b>和主帳③做對照，只改第一口出場後的停損位置。</b></p><h3>先看什麼</h3><p>與③使用相同的 1.2% 轉折、多空分界、前 20 根均量和實體占比。各自記帳，持倉狀態不互相影響。</p><h3>什麼時候進場</h3><p>同樣在突破或跌破分界後，下一根開盤進兩口。順向走滿 3% 先平一口。距離無條件進位至整點。</p><h3>停損怎麼設</h3><p>第一口出場前和③相同。第一口出場後立刻將剩下一口的停損移到換月調整後的進場價，同一根內回碰也可能成交。</p><h3>什麼時候出場</h3><p>碰到新停損，或先出現原本的分界出場條件就退出。提早空倉後能接受新訊號，因此進場次數可能比③多。</p><h3>舉例</h3><p class="case">38,001 做多，到 39,142 先出一口。第二口若回到 38,001 就出。價格打平仍要扣 8 點成本，這一口淨虧 80 元。</p><p>全期回測　193 次進場，已平倉 192 筆，勝率 54.2%。淨損益 <span class="up">+722,200</span> 元，最大回撤 141,260 元。</p><a href="results.html?book=S3_BE#years">看這支逐年與逐月表現</a>　<a href="#top">回策略清單 ↑</a></article></main></html>
