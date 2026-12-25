@@ -1,7 +1,19 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>盤感對答案</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>盤感日誌</title>
 <link rel="stylesheet" href="style.css">
-<header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M21 12A9 9 0 1 1 12 3"/><path stroke="#55d9b0" d="M8 11L12 15L21 5"/></svg>盤感對答案</div><div id="stamp" aria-live="polite"></div></div></header>
-<nav><div id="tabs"></div></nav><main><div id="app"></div></main>
+<style>
+#journalNav{display:flex;gap:4px;margin:14px 0 10px;padding:4px;background:#161f2c;border-radius:13px}
+#journalNav button{flex:1;padding:10px 2px;line-height:1.4;font-size:14px;color:#adbad0;border:none;background:transparent;border-radius:10px;cursor:pointer}
+#journalNav [aria-pressed=true]{background:#294564;color:white}
+#app .by{font-size:13px;display:block;font-weight:600;letter-spacing:.04em;color:#86c5ff;margin-bottom:5px}
+#app .gem{color:#6adabb}#app .paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#app .paired section{margin:0}#app .entry{border-left:3px solid #6adabb;padding:1px 0 1px 14px;margin:18px 0}
+#app .entry p{margin:4px 0}#app .entry b{font-size:14px;color:#91e0cf}
+#app .past{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:16px 0}
+#app .past select{padding:7px 12px;color:#dce9fc}
+#app p{overflow-wrap:anywhere}#app .rule{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+@media(max-width:680px){#app .paired{grid-template-columns:1fr}#journalNav button{font-size:13px}}
+</style><header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M21 12A9 9 0 1 1 12 3"/><path stroke="#55d9b0" d="M8 11L12 15L21 5"/></svg>盤感日誌</div><div id="stamp" aria-live="polite"></div></div></header>
+<nav><div id="tabs"></div></nav><main><div id="journalNav"></div><div id="app"></div></main>
 <script src="live.js"></script>
 <script>
 const $ = id => document.getElementById(id);
@@ -42,22 +54,64 @@ function view() {
     ]);
 }
 
-function render() {
-  $('tabs').innerHTML = liveNav(3);
-  $('stamp').innerHTML = data ? '<b class="' + (failed ? 'down' : 'mut') + '">' + (failed ? '● 讀不到最新資料' : '收盤後更新') + '</b><br><span class="mut">' + short(data.at) + ' 更新</span>' : '';
-  $('app').innerHTML = (data ? view() : box(failed ? '讀不到資料' : '載入中…', '')) + '<footer>研究用，不是進場訊號，沒有真實下單。</footer>';
+
+let journal=null,active=0,selected='',busy=false;
+const sections=['每日對照','Claude 原版','每週檢討'];
+function line(label,text){return '<div class="entry"><b>'+label+'</b><p>'+esc(text)+'</p></div>'}
+const clock=t=>t?esc(t.slice(11,16))+' 鎖稿':'沒有鎖稿時間';
+const rate=(m,k)=>m.n?m[k]+' / '+m.n:'—';
+function weeks(){
+ const tip=box('兩個問題，分開看','<p>猜對收盤方向，跟看法接近 Fanny，是兩件事。</p>','星期一到星期日，只算同一天兩版都有鎖稿的紀錄。沒有明確貼文就不算一致率。');
+ if(!journal?.weeks.length)return tip+box('尚無週報','等第一次盤後檢討。');
+ return tip+journal.weeks.map(w=>box(day(w.week)+' 起　配對 '+w.paired+' 天',
+ facts([['Claude 看對日盤',rate(w.market,'claude')],['Gemini 看對日盤',rate(w.market,'gemini')],['Claude 跟 Fanny 同向',rate(w.person,'claude')],['Gemini 跟 Fanny 同向',rate(w.person,'gemini')]])+
+ '<p class="rule">兩版不同調 '+w.split+' 天。'+(w.breaks?'Gemini 有 '+w.breaks+' 天收出區間，其中 '+w.faded+' 天的第一次突破方向和日盤結果不同。':'還沒有收出區間的配對日。')+'</p>'+(w.followup?line('下一週繼續追蹤',w.followup):''),
+ '已檢討 '+w.days+' 天，未配對 '+(w.days-w.paired)+' 天。分母只算有依據的天數。')).join('');
 }
-async function refresh() {
-  try {
-    const r = await fetch('fanny-score.json?t=' + Math.floor(Date.now() / 60000), {cache: 'no-store'});
-    if (!r.ok) throw new Error(r.status);
-    const next = await r.json();
-    if (next.v !== 1) throw new Error('version');
-    data = next; failed = false;
-  } catch { failed = true; }
-  render();
+function daily(){
+ const dates=[...new Set([...data.days.map(x=>x.date),...(journal?.days||[]).map(x=>x.date)])].sort().reverse();
+ if(!dates.length)return box('等候第一份盤後紀錄','');
+ const key=dates.includes(selected)?selected:dates[0];
+ const d=data.days.find(x=>x.date===key);
+ const rec=journal?.days.find(x=>x.date===key);
+ const r=rec&&d?.plan?.locked_at===rec.claude_locked&&d.plan.bias===rec.claude?rec:null;
+ const g=r?.gemini;
+ const title='<div class="past"><b>盤前怎麼想</b><select aria-label="交易日" id="when">'+dates.map(t=>'<option '+(t===key?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select></div>';
+ const a=box('<span class="by">Claude · 原版</span>'+(d?.plan?'盤前看法　'+esc(d.plan.bias):'沒有盤前稿'),d?.plan?'<p>'+esc(d.plan.view)+'</p>'+(d.plan.orders?.length?'<p class="rule"><b>模擬進場、停損和目標</b></p>'+planOrders(d.plan):'')+planPaths(d.plan):'',clock(d?.plan?.locked_at)+'。原版分數與模擬單見 Claude 原版。');
+ const b=box('<span class="by gem">Gemini · Fanny 思維版</span>'+(g?'日盤看法　'+esc(g.bias):r?'未鎖稿':'等候盤後資料'),
+ g?'<p>'+esc(g.view)+'</p>'+facts([['下方防守',num2(g.low)],['上方壓力',num2(g.high)]])+line('兩種走法的共同點',g.common)+line('主劇本',g.base)+line('改看另一種走法',g.alt)+line('空手或持有時',g.watch):
+ '<p class="mut">'+(r?'這天不補寫，也不列入兩版比較。':'目前沒有同日、同版的檢討紀錄。')+'</p>',(g?clock(r.locked)+'。':'')+'AI 依歷史規則推演，非本人發言。');
+ const event=r?.first;
+ const review=r?box('<span class="by">Codex · 盤後檢討</span>日盤開到收'+(r.points>0?'漲':r.points<0?'跌':'平')+'　'+num2(Math.abs(r.points))+' 點',
+ (r.ohlc?facts(['開盤','最高','最低','收盤'].map((k,i)=>[k,num2(r.ohlc[i])])):'')+
+ '<p>'+(g?(g.bias===r.claude?'兩版同向。':'兩版不同調。')+'Claude '+(r.claude===r.market?'看對':'未命中')+'，Gemini '+(g.bias===r.market?'看對':'未命中')+'。':'只有 Claude 的盤前紀錄。')+'</p>'+
+ (g?line('第一個要重新判斷的時刻',event?event.time+'　5 分 K 收'+(event.side==='多'?'上 ':'破 ')+num2(event.level)+'，收在 '+num2(event.close)+'。':'日盤沒有收出區間。'):'')+
+ (r.insight?line('Codex 複核',r.insight)+line('下次怎麼驗',r.next):line('規則初檢 · 待複核',r.lesson))+'<p class="rule">Fanny 本人　'+esc(r.person||'無法判定')+'<br><small>'+esc(r.evidence)+'</small></p>',
+ '規則核對日盤開到收，漲跌在 ±0.1% 內算中性。原版劇本可跨夜，分數另計。'):box('盤後檢討',esc(d?.summary||'尚未更新。'),'Claude 原有紀錄。'+(journal?'':'暫時讀不到新日誌。'));
+ return title+'<div class="paired">'+a+b+'</div>'+review;
 }
-render();
-refresh();
-setInterval(refresh, 300000);
+function render(){
+ $('tabs').innerHTML=liveNav(3);
+ $('journalNav').innerHTML=sections.map((title,i)=>'<button aria-pressed="'+(active===i)+'" data-page="'+i+'">'+title+'</button>').join('');
+ $('stamp').innerHTML=data?'<b class="'+(failed?'down':'mut')+'">'+(failed?'暫無法更新':'收盤後更新')+'</b><br>原版 '+short(data.at):'';
+ $('app').innerHTML=(data?[daily,view,weeks][active]():box(failed?'讀不到原始資料':'載入中…',''))+'<footer>盤前封存，收盤後公開。研究用，不連動交易。</footer>';
+}
+$('journalNav').onclick=e=>{if(e.target.dataset.page!=null){active=+e.target.dataset.page;render()}};
+$('app').onchange=e=>{if(e.target.id==='when'){selected=e.target.value;render()}};
+async function get(file){
+ if(file==='journal.json'&&location.hostname==='kasl05231.github.io')file='https://raw.githubusercontent.com/kasl05231/TMF-dashboard/fanny-journal/journal.json';
+ const r=await fetch(file+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error();const x=await r.json();if(x.v!==1||!Array.isArray(x.days))throw Error();return x;
+}
+async function refresh(){
+ if(busy)return;busy=true;
+ try{
+ const [a,b]=await Promise.allSettled([get('fanny-score.json'),get('journal.json')]);
+ failed=a.status!=='fulfilled';
+ if(!failed)data=a.value;
+ journal=b.status==='fulfilled'&&Array.isArray(b.value.weeks)?b.value:null;
+ render();
+ }finally{busy=false}
+}
+render();refresh();setInterval(refresh,300000);
 </script></html>
