@@ -65,24 +65,138 @@ article a,td a,main>a{color:#12547a;text-underline-offset:3px}
 .panel tr.chosen td{background:#e4f3f2;font-weight:bold}summary{cursor:pointer;padding:10px 0;font-weight:bold}
 @media(max-width:650px){article{padding:15px}.nav a,.links a{font-size:13px;padding:7px 9px}.panel td:first-child,.panel th:first-child{white-space:normal;max-width:120px;min-width:93px;overflow-wrap:anywhere}.metrics{gap:16px 8px}}
 </style>
-<main><nav class="nav" aria-label="網站分頁"><a href="index.html" aria-current="page">模擬後台</a><a href="results.html">六＋三回測</a><a href="strategies.html">九支策略介紹</a><a href="architecture.html">架構圖</a><a href="history.html">舊版回測</a><a href="compare.html">新版設計預覽</a><a href="dark/">Claude 深色版</a></nav>
-<header><div><small>台指期　／　模擬交易　／　不下實單</small><h1>六支策略＋三支影子策略</h1></div>
+<style>
+#capital,#capital *,.hd,.hd *,.panel,.rules,.rules *{box-sizing:border-box}
+.hd{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 32px;margin:26px 0 14px;padding:0;background:none;color:#1c2f45;text-align:left}
+.hd h1{margin:0;font-size:28px;line-height:1.3;font-weight:700;letter-spacing:.01em;color:#14304f}
+.hd p{margin:6px 0 0;max-width:38em;font-size:15px;line-height:1.7;color:#4b5f75}
+.hd .map{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid #2b5788;border-radius:4px;background:#fff;color:#1d4777;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hd .map:hover{background:#eaf1f8}
+.hd .map:focus-visible,.panel a:focus-visible{outline:3px solid #6d9bcb;outline-offset:2px}
+.hd .map svg{width:20px;height:20px;flex:none}
+#notice{margin:0 0 14px;font-size:14px;line-height:1.6;color:#4b5f75}
+
+#capital{margin:0;padding:24px 28px 20px;border:0;border-radius:6px;background:#17395f;color:#fff;box-shadow:none}
+#capital h2{margin:0 0 16px;font-size:16px;line-height:1.5;font-weight:600;color:#fff}
+#capital .metrics{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:0;align-items:end;margin:0}
+#capital .metrics>div{min-width:0;margin:0;padding:0 0 0 22px;border:0;border-left:1px solid #48678a;border-radius:0;background:none;box-shadow:none}
+#capital .metrics>div:first-child{padding-left:0;border-left:0}
+#capital .metrics small{display:block;margin:0 0 5px;font-size:14px;line-height:1.45;color:#cbd9e8}
+#capital .metrics strong{display:block;font-size:21px;line-height:1.3;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#capital .metrics #equity{font-size:36px;line-height:1.15;font-weight:700}
+#capital .basis{margin:18px 0 0;padding-top:12px;border-top:1px solid #3a5a7e;font-size:14px;line-height:1.65;color:#cbd9e8}
+
+#held{margin:16px 0 0;font-size:15px;line-height:1.7;color:#1c2f45}
+.sec{margin:34px 0 10px}
+.sec h2{margin:0;font-size:20px;line-height:1.4;font-weight:700;color:#14304f}
+.sec p{margin:3px 0 0;font-size:14px;line-height:1.65;color:#4b5f75}
+#hint{margin:10px 0 0;font-size:14px;line-height:1.65;color:#4b5f75}
+
+#core,#shadow{margin:0;padding:4px 20px;border:1px solid #cfdae5;border-radius:6px;background:#fff;box-shadow:none;overflow-x:auto}
+#core table,#shadow table{width:100%;margin:0;border-collapse:collapse;background:#fff;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.panel tr>*{padding:13px 0 13px 18px;border:0;border-bottom:1px solid #e3eaf1;text-align:right;vertical-align:baseline}
+.panel tr>:nth-child(1){padding-left:0;text-align:left}
+.panel tr>:nth-child(2){text-align:left}
+.panel tr:last-child>td{border-bottom:0}
+.panel th{font-size:14px;font-weight:600;color:#4b5f75;background:none}
+.panel td:nth-child(3){font-weight:700}
+.panel a{color:#1d4777;font-weight:600;text-decoration:underline;text-decoration-color:#a9c0d8;text-underline-offset:4px}
+.panel a:hover{text-decoration-color:currentColor}
+
+.rules{margin:38px 0 28px;padding-top:18px;border-top:2px solid #2b5788}
+.rules h2{margin:0 0 8px;font-size:18px;line-height:1.4;color:#14304f}
+.rules dl{margin:0}
+.rules dl>div{display:grid;grid-template-columns:7.5em 1fr;gap:16px;padding:9px 0;border-bottom:1px solid #d3dee9}
+.rules dl>div:last-child{border-bottom:0}
+.rules dt{margin:0;font-size:14px;line-height:1.7;font-weight:600;color:#1c2f45}
+.rules dd{margin:0;max-width:46em;font-size:14px;line-height:1.7;color:#435870}
+
+@media(max-width:680px){
+.hd{margin:18px 0 12px;gap:12px}
+.hd h1{font-size:24px}
+#capital{padding:18px 16px 15px}
+#capital h2{margin-bottom:12px}
+#capital .metrics{grid-template-columns:1fr 1fr;gap:14px 0}
+#capital .metrics>div:nth-child(1),#capital .metrics>div:nth-child(2){grid-column:1/-1;padding-left:0;border-left:0}
+#capital .metrics>div:nth-child(2){padding-top:12px;border-top:1px solid #3a5a7e}
+#capital .metrics>div:nth-child(3){padding:0 12px 0 0;border-left:0}
+#capital .metrics>div:nth-child(4){padding-left:14px}
+#capital .metrics strong{font-size:18px}
+#capital .metrics #total{font-size:22px}
+#capital .metrics #equity{font-size:32px}
+.sec{margin-top:28px}
+#core,#shadow{padding:0 14px;overflow-x:visible}
+#core table,#shadow table,.panel tbody{display:block}
+.panel thead,.panel tr:has(th:nth-child(2)){display:none}
+.panel tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px 10px;padding:14px 0;border-bottom:1px solid #dce5ee}
+.panel tbody tr:last-child{border-bottom:0}
+.panel tr>*,.panel tr>:nth-child(1){min-width:0;padding:0;border:0;text-align:left;font-size:14px;overflow-wrap:anywhere}
+.panel tr>:nth-child(1){grid-area:1/1/2/3;font-size:16px}
+.panel tr>:nth-child(3){grid-area:1/3/2/4;font-size:16px}
+.panel tr>:nth-child(2){grid-area:2/1}
+.panel tr>:nth-child(4){grid-area:2/2}
+.panel tr>:nth-child(5){grid-area:2/3}
+.panel td:nth-child(n+2)::before{display:block;margin-bottom:1px;font-size:12px;line-height:1.5;font-weight:400;color:#56697e}
+.panel td:nth-child(2)::before{content:"持倉"}
+.panel td:nth-child(3)::before{content:"總賺賠"}
+.panel td:nth-child(4)::before{content:"已平倉"}
+.panel td:nth-child(5)::before{content:"持倉賺賠"}
+.panel td[colspan]{grid-column:1/-1}
+.rules dl>div{grid-template-columns:1fr;gap:1px}
+}
+
+#notice.bad{background:#fff1de;color:#853912}#capital .up{color:#ffb4a9}#capital .down{color:#85eed4}#held:empty{display:none}.nav{margin-bottom:0}</style>
+<main><nav class="nav" aria-label="網站分頁"><a href="index.html" aria-current="page">模擬後台</a><a href="results.html">六＋三回測</a><a href="strategies.html">九支策略介紹</a><a href="architecture.html">系統圖</a><a href="history.html">舊版回測</a><a href="compare.html">設計比較</a><a href="dark/">Claude 深色版</a></nav>
+
+<header class="hd">
+  <div>
+    <h1>微台策略模擬帳</h1>
+    <p>六支策略共用 100 萬元模擬資金。全部是模擬，沒有實際下單。</p>
+  </div>
+  <a class="map" href="architecture.html">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><rect x="1.7" y="7" width="5" height="6"/><rect x="13.3" y="2" width="5" height="5"/><rect x="13.3" y="13" width="5" height="5"/><path d="M6.7 10H10M13.3 4.5H10v11h3.3"/></svg>
+    看系統圖
+  </a>
 </header>
-<p id="notice" role="status">正在讀取模擬結果…</p>
-<section id="capital">
-<h2>主帳｜六支策略共用 100 萬元</h2>
-<div class="metrics">
-<div><small>目前總權益</small><strong id="equity">—</strong></div>
-<div><small>總賺賠（含持倉）</small><strong id="total">—</strong></div>
-<div><small>已平倉賺賠</small><strong id="net">—</strong></div>
-<div><small>持倉賺賠</small><strong id="floating">—</strong></div></div>
-<p id="held">主帳持倉　—</p></section>
-<section><h2>六本分帳｜各看一支策略的表現</h2>
-<p>每支策略各自模擬，分帳的本金和賺賠不會再加進主帳。每次進場兩口，③ 順向走 3% 先平一口。</p>
-<div class="panel" id="core"></div></section>
-<section><h2>三本影子帳｜只觀察，不影響主帳</h2><p id="hint"></p><div class="panel" id="shadow"></div></section>
-<p>金額為新台幣。用大台價格模擬成交，按微台每點 10 元計算，每口來回扣 8 點。每 5 分鐘更新，GitHub 顯示可能稍晚。</p>
-<p>時間皆為台北時間。公開頁只顯示模擬摘要，不提供逐筆交易。</p>
+
+<p id="notice" role="status">正在讀取最新資料…</p>
+
+<section id="capital" aria-labelledby="capital-title">
+  <h2 id="capital-title">共用主帳｜六支策略合計</h2>
+  <div class="metrics">
+    <div><small>主帳總權益</small><strong id="equity">—</strong></div>
+    <div><small>累計總損益（含持倉）</small><strong id="total">—</strong></div>
+    <div><small>累計已平倉</small><strong id="net">—</strong></div>
+    <div><small>持倉浮動</small><strong id="floating">—</strong></div>
+  </div>
+  <p class="basis">損益從模擬開始累計至今。紅色為賺，綠色為賠。</p>
+</section>
+
+<p id="held"></p>
+
+<div class="sec">
+  <h2>六支主策略</h2>
+  <p>下表分別列出每支策略獨立記帳的結果。分帳不會重複加進主帳。點策略名稱看進出場規則。</p>
+</div>
+<div class="panel" id="core"></div>
+
+
+<div class="sec">
+  <h2>三支影子策略</h2>
+  <p>只做對照觀察，賺賠不計入主帳。</p>
+</div>
+<p id="hint"></p><div class="panel" id="shadow"></div>
+
+<section class="rules" aria-labelledby="rules-title">
+  <h2 id="rules-title">這些數字怎麼算</h2>
+  <dl>
+    <div><dt>價格與點值</dt><dd>使用大台行情，按微台每點 10 元計算。</dd></div>
+    <div><dt>交易成本</dt><dd>每口來回扣 8 點。</dd></div>
+    <div><dt>進場口數</dt><dd>「日盤放空」影子策略固定 1 口，其他策略每次進場 2 口。</dd></div>
+    <div><dt>策略③</dt><dd>行情順向漲跌達 3% 時，先出一口。</dd></div>
+    <div><dt>資料更新</dt><dd>公開資料每 5 分鐘更新，時間均為台北時間。超過 15 分鐘的舊值會隱藏。</dd></div>
+  </dl>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id), fmt=n=>n==null?'—':n.toLocaleString('zh-TW',{maximumFractionDigits:2});

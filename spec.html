@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>架構圖｜TMF 交易系統技術文件</title>
+<meta name="description" content="TMF 模擬交易系統的七頁技術架構圖">
+<style>/* 架構圖專用。七頁共用同一組變數與元件，不影響其他頁。 */
+:root{
+  --navy:#122c49;--flow:#2862a6;--teal:#00786f;--sub:#52677b;--bg:#f4f7fa;--line:#ccdae6;--card:#fff;--watch:#e7eff7;--watch-line:#cbdbea;
+  --mint:#51cfc0;--teal-bg:#e0f3ef;--teal-line:#b7ded7;--amber:#8c570c;--amber-bg:#fff4dd;--amber-line:#ecd7a4;
+  --red:#a8322b;--red-bg:#fcebea;--red-line:#efc6c2;--grey-bg:#edf1f5;--dash:#879eae;
+  --gap:56px;--r:8px;--en:Arial,"Helvetica Neue",sans-serif;--nav:52px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#dde5ed;color:var(--navy);font:500 16px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+p,li,td,small{text-wrap:pretty}b,strong{font-weight:700}svg{display:block}
+
+/* 導覽 */
+.site{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.site>div{max-width:1440px;margin:auto;padding:0 56px;height:var(--nav);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.site a{color:var(--sub);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+#tabs,.jump{display:flex;align-items:center;gap:6px}
+#tabs a{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px}#tabs a.sel{color:var(--flow);background:var(--watch)}
+#tabs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.jump a{padding:6px 9px;border-radius:5px;font-size:14px}.jump a i{font:700 12px var(--en);color:var(--flow);margin-right:5px}
+.site a:hover,.jump a.on{color:var(--navy);background:var(--watch)}
+.site a:focus-visible{outline:2px solid var(--flow);outline-offset:1px}
+
+/* 每一頁 */
+.sheet{max-width:1440px;margin:0 auto 28px;background:var(--bg);scroll-margin-top:var(--nav)}
+.bar{background:var(--navy);color:#fff;height:82px;padding:0 56px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:22px;font-weight:700;font-size:19px;color:#dae5f1}
+.brand svg{width:28px;height:28px;flex:none}.brand b{font:700 27px var(--en);letter-spacing:2px;color:#fff}
+.pageno{display:flex;align-items:center;gap:52px;font-weight:700;font-size:19px;white-space:nowrap}
+.pageno span{font:700 14px var(--en);letter-spacing:2px;color:#b4c8de}
+.body{padding:32px 56px 26px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
+.head h1,.head h2{font-size:40px;line-height:1.2;font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 56px}
+.head h2 span{font:700 15px var(--en);letter-spacing:2px;color:var(--sub)}
+.head p{font-size:20px;color:var(--sub);margin-top:12px;line-height:1.55}
+.state{flex:none;border:1.5px solid var(--teal-line);background:var(--teal-bg);color:var(--teal);font-weight:700;font-size:17px;border-radius:5px;padding:8px 20px;white-space:nowrap}
+.state.amber{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+
+/* 小節 */
+.sec{margin-top:36px}
+.sec>h3,.col>h3{font-size:19px;line-height:1.4;margin-bottom:14px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px}
+.sec>h3 i,.col>h3 i{font:700 16px var(--en);letter-spacing:2px;color:var(--flow)}
+.sec>h3 span{font:700 12px var(--en);letter-spacing:2px;color:var(--sub)}
+.note{color:var(--sub);font-size:15px;margin-top:12px;line-height:1.7}
+.note b{color:var(--navy)}
+
+/* 模組 */
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 20px 18px;min-width:0}
+.tag{display:block;font:700 13px/1.5 var(--en);letter-spacing:2px;color:var(--flow);margin-bottom:6px}
+.card h4{font-size:21px;line-height:1.35;font-weight:700}
+.card p,.card li{font-size:16px;color:var(--sub);line-height:1.65}.card h4+p,.card h4+ul{margin-top:6px}
+.card li{position:relative;padding-left:14px}.card li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;background:var(--dash)}
+.card.done .tag{color:var(--teal)}
+.card.warn{background:var(--amber-bg);border-color:var(--amber-line)}.card.warn .tag,.card.warn p{color:var(--amber)}
+.card.bad{background:var(--red-bg);border-color:var(--red-line)}.card.bad .tag{color:var(--red)}
+.card.source{background:var(--navy);border-color:var(--navy);color:#fff;padding:24px}
+.card.source .tag{color:#97c8f9;margin-bottom:10px}.card.source h4{font-size:25px}.card.source p{color:#b8cbe0}.card.source p.big{color:#fff;font-size:19px;margin-top:12px}
+.card.source hr{border:0;border-top:1.5px solid #44627e;margin:24px 0}
+.card.source h5{margin:0;font-size:21px}
+
+/* 流程：箭頭固定走在間距內，不會壓到字 */
+.flow{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);row-gap:24px}
+.arrow.start::before,.arrow.start::after{display:none}
+.flow.five{--n:5;--gap:44px}
+.arrow::after,.arrow::before{content:"";position:absolute;pointer-events:none}
+.arrow::before{right:100%;top:50%;width:calc(var(--gap) - 12px);margin-right:11px;border-top:2.3px solid var(--flow);transform:translateY(-50%)}
+.arrow::after{right:100%;top:50%;margin-right:2px;border:7px solid transparent;border-left:13px solid var(--flow);border-right:0;transform:translateY(-50%)}
+.turn{grid-column:1/-1;height:48px;margin:-24px 0;position:relative}
+.turn::before{content:"";position:absolute;top:2px;bottom:20px;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);right:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);border:2.3px solid var(--flow);border-top:0;border-left:0}
+.turn::after{content:"";position:absolute;bottom:3px;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2 - 6px);border:7px solid transparent;border-top:13px solid var(--flow);border-bottom:0}
+.turn i{position:absolute;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);bottom:14px;height:8px;border-left:2.3px solid var(--flow)}
+
+/* 01 總覽 */
+.overview{display:grid;grid-template-columns:239fr 304fr 304fr 301fr;column-gap:60px;row-gap:32px;--gap:60px;margin-top:36px}
+.overview>.col{margin-bottom:-18px}.overview>.col h3{margin:0}
+.overview .source{grid-row:2/4}.overview .card:not(.source){min-height:152px}.overview .card h4{font-size:23px}.overview .card p{font-size:17px}
+.lane-name{display:none}
+.watch{display:grid;grid-template-columns:239fr 304fr 304fr 301fr;column-gap:60px;background:var(--watch);border:1.5px solid var(--watch-line);border-radius:var(--r);padding:20px 24px;margin-top:30px}
+.watch>div+div{position:relative}.watch>div+div::before{content:"";position:absolute;left:-28px;top:0;bottom:0;border-left:1.5px solid #bfcedf}
+.watch h4{font-size:19px;line-height:1.5}.watch>div:first-child h4{font-size:22px}.watch p{font-size:17px;color:var(--sub)}
+.tiny{font:700 12px/1.6 var(--en);letter-spacing:2px;color:var(--flow)}
+.research{border:1.5px dashed var(--dash);background:#fff;border-radius:7px;padding:22px 24px;margin-top:24px}
+.strip{display:grid;grid-template-columns:239fr 304fr 304fr 301fr;column-gap:60px;--gap:60px;align-items:center}
+.strip>div{position:relative}.strip h4{font-size:19px;line-height:1.5}.strip p{font-size:16px;color:var(--sub)}.strip>div:first-child h4{font-size:21px}
+.pill{display:inline-block;border-radius:4px;padding:3px 10px;font-size:15px;font-weight:700;line-height:1.55;background:var(--grey-bg);color:var(--sub);white-space:nowrap}
+.pill.teal{background:var(--teal-bg);color:var(--teal)}.pill.amber{background:var(--amber-bg);color:var(--amber)}.pill.red{background:var(--red-bg);color:var(--red)}.pill.blue{background:var(--watch);color:var(--flow)}
+
+/* 表格 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:15.5px;line-height:1.6}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+thead th{background:var(--watch);font-size:14.5px;color:var(--navy);white-space:nowrap}
+tbody th{font-weight:700}td{color:#334a61}td b{color:var(--navy)}
+@media(min-width:1001px){tbody th{white-space:nowrap}}
+
+/* 圖 */
+.fig{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.plot{width:100%;position:relative}.plot svg{width:100%;overflow:visible}
+.plot text{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+/* 03 泳道 */
+.lanes{position:relative;border:1.5px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.lane{display:grid;grid-template-columns:128px repeat(var(--n,6),minmax(0,1fr));align-items:center;min-height:112px;border-bottom:1px solid var(--line)}
+.lane:last-of-type{border-bottom:0}
+.lane>h4{align-self:stretch;background:var(--watch);display:flex;flex-direction:column;justify-content:center;padding:0 16px;font-size:17px;line-height:1.4}
+.lane>h4 span{font:700 10.5px/1.7 var(--en);letter-spacing:1px;color:var(--flow)}
+.node{grid-column:calc(var(--c) + 1);margin:12px 18px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:9px 12px;position:relative;z-index:1}
+.node.w2{grid-column:calc(var(--c) + 1)/span 2}
+.node b{display:block;font-size:16px;line-height:1.45}.node small{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
+.node.done{border-color:var(--teal-line);background:var(--teal-bg)}.node.done b{color:var(--teal)}
+.node.warn{border-color:var(--amber-line);background:var(--amber-bg)}.node.warn b,.node.warn small{color:var(--amber)}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wires path{fill:none;stroke:var(--flow);stroke-width:2.3}.wires path.no{stroke:var(--amber);stroke-dasharray:6 4}.wires polygon{fill:var(--flow)}.wires polygon.no{fill:var(--amber)}
+
+/* 公式與示例 */
+.formula{background:var(--navy);color:#fff;border-radius:var(--r);padding:20px 24px}
+.formula dt{font-size:14.5px;color:#97c8f9;font-weight:700}.formula dd{font-size:17px;line-height:1.6;margin-bottom:12px}.formula dd:last-child{margin:0}
+.sum td:last-child,.sum th:last-child{text-align:right;white-space:nowrap}.sum tr.total>*{background:var(--teal-bg);color:var(--teal);font-weight:700}
+
+/* 06 證據 */
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.facts>div{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.facts b{display:block;font-size:28px;line-height:1.3}.facts strong{display:block;font-size:16px;line-height:1.5}.facts small{display:block;color:var(--sub);font-size:14.5px;line-height:1.55;margin-top:4px}
+.zone{border:1.5px dashed var(--dash);border-radius:var(--r);padding:26px 24px 28px;margin-top:30px;background:#fafcfd}
+.zone>.sec:first-of-type{margin-top:18px}.zone-name{display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700;font-size:17px}
+.block-line{display:flex;align-items:center;gap:18px;margin-top:22px}.block-line hr{flex:1;border:0;border-top:2px dashed var(--dash)}
+
+/* 07 時間軸：桌機橫向、手機直向，同一份 HTML */
+.clock{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);padding:18px 20px 12px}
+.track{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
+.track:last-child{border:0}.track>h4{font-size:16px;line-height:1.4}.track>h4 small{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.rail{position:relative;height:50px;align-self:stretch}
+.span{position:absolute;left:calc(var(--a)/24*100%);width:calc((var(--b) - var(--a))/24*100%);top:9px;bottom:9px;border-radius:4px;font-size:14px;font-weight:700;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.span.day{background:var(--flow);color:#fff}.span.night{background:var(--navy);color:#fff}.span.can{background:var(--teal-bg);color:var(--teal);border:1.5px solid var(--teal-line)}
+.span.no{background:repeating-linear-gradient(135deg,#edf1f5 0 6px,#fff 6px 12px);color:var(--sub);border:1px solid var(--line)}
+.span.hold{background:var(--watch);color:var(--flow);border:1.5px solid var(--watch-line)}
+.dot{position:absolute;left:calc(var(--a)/24*100%);top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--flow)}
+.dot.go{background:var(--teal);width:12px;height:12px;margin:-6px}.dot.end{background:var(--red);border-radius:1px;width:4px;height:32px;margin:-16px -2px}
+.rail .hr{position:absolute;left:calc(var(--a)/24*100%);transform:translateX(-50%);bottom:8px;font:700 13px var(--en);color:var(--sub)}.rail .hr:last-child{transform:translateX(-100%)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14.5px;color:var(--sub);margin-top:12px}
+.keys li{display:flex;align-items:center;gap:8px}.keys i{width:26px;height:14px;border-radius:3px;position:relative;flex:none}
+.keys i.dot,.keys i.dot.go,.keys i.dot.end{position:static;margin:0;border-radius:50%}.keys i.dot{width:9px;height:9px}.keys i.dot.go{width:12px;height:12px}.keys i.dot.end{width:4px;height:16px;border-radius:1px}
+.keys i.span{width:26px;top:0;left:0}
+
+/* 07 策略版面 */
+.strategy{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);margin-top:26px;overflow:hidden}
+.strategy>header{background:var(--watch);border-bottom:1.5px solid var(--watch-line);padding:12px 22px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.strategy>header h4{font-size:22px;line-height:1.4}.strategy>header .tag{margin:0}.strategy>header .pill{background:#fff}
+.strategy>.in{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr)}
+.rules{padding:18px 22px;border-right:1.5px solid var(--line)}
+.rules h5{margin:0 0 5px;font-size:15px;color:var(--flow)}.rules ol+h5,.rules ul+h5,.rules p+h5{margin-top:14px}
+.rules li,.rules p{font-size:15.5px;line-height:1.65;color:#334a61;position:relative}
+.rules li{padding-left:24px}.rules ol{counter-reset:n}.rules ol li{counter-increment:n}.rules ol li::before{content:counter(n);position:absolute;left:0;top:.22em;font:700 12px/18px var(--en);width:17px;text-align:center;background:var(--watch);color:var(--flow);border-radius:3px}
+.rules ul li::before{content:"";position:absolute;left:6px;top:.72em;width:5px;height:5px;background:var(--dash)}
+.view{padding:16px 18px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;margin-top:12px;font-size:14.5px;line-height:1.6;color:#334a61}
+.marks li{position:relative;padding-left:26px}.marks i{position:absolute;left:0;top:.2em;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font:700 11px/18px var(--en);text-align:center}
+.strategy>.params{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--line);background:#fafcfd}
+.params>div{padding:12px 18px 14px;border-right:1px solid var(--line)}.params>div:last-child{border:0}
+.params h5{margin:0 0 2px;font-size:14px;color:var(--flow)}.params p{font-size:15px;line-height:1.6;color:#334a61}
+
+/* 頁尾 */
+.foot{border-top:1.5px solid var(--line);margin-top:34px;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;color:var(--sub);font-size:15px}
+.foot ul{display:flex;flex-wrap:wrap;gap:8px 28px}.foot li{display:flex;align-items:center;gap:10px}
+.foot i{flex:none;width:32px;height:16px;border-radius:3px;border:1.5px solid var(--line);background:#fff}
+.foot i.a{border:0;height:0;border-top:2.3px solid var(--flow);border-radius:0;position:relative;background:none}.foot i.a::after{content:"";position:absolute;right:-3px;top:-8.3px;border:7px solid transparent;border-left:12px solid var(--flow);border-right:0}
+.foot i.t{background:var(--teal-bg);border-color:var(--teal-line)}.foot i.w{background:var(--amber-bg);border-color:var(--amber-line)}.foot i.x{background:var(--red-bg);border-color:var(--red-line)}.foot i.d{border:1.5px dashed var(--dash);background:none}
+
+/* 中等寬度 */
+@media(max-width:1240px){
+  .site>div,.bar,.body{padding-left:28px;padding-right:28px}.jump a i{margin:0}.jump a span{display:none}
+  .flow{--gap:32px}.flow.five{--gap:28px}.flow .card{padding:14px 14px 16px}
+  .overview,.strip,.watch{column-gap:40px;--gap:40px}.watch>div+div::before{left:-20px}
+  .strategy>.in{grid-template-columns:1fr}.rules{border-right:0;border-bottom:1.5px solid var(--line)}
+  .facts{grid-template-columns:repeat(3,1fr)}.lane{--n:6}.node{margin:10px 9px;padding:8px 9px}
+}
+
+/* 手機：橫向改縱向 */
+@media(max-width:1000px){
+  :root{--nav:92px}
+  body{font-size:16px}
+  .site>div{flex-direction:column;align-items:stretch;gap:0;padding:6px 14px;height:var(--nav);justify-content:center}
+  #tabs{gap:2px}#tabs a{flex:1;justify-content:center;padding:6px 4px;font-size:15px}
+  .jump{justify-content:space-between;gap:4px}.jump a{flex:1;text-align:center;padding:7px 0;background:var(--bg)}.jump a i{font-size:14px}
+  .sheet{margin-bottom:16px}.bar{height:58px;padding:0 16px}.brand{gap:10px;font-size:15px}.brand svg{width:22px;height:22px}.brand b{font-size:20px;letter-spacing:1px}
+  .pageno{font-size:15px;gap:0}.pageno span{display:none}
+  .body{padding:22px 16px 20px}
+  .head{flex-direction:column;gap:14px}.head h1,.head h2{font-size:29px;display:block}.head h2 span{display:block;font-size:12px;margin-top:6px}.head p{font-size:17px;margin-top:10px}.state{font-size:15px;padding:6px 14px}
+  .sec{margin-top:30px}.card{padding:14px 16px 16px}.card h4,.overview .card h4{font-size:20px}.card p,.card li,.overview .card p{font-size:16px}
+  .flow,.flow.five{--n:1;row-gap:36px}.flow .turn{display:none}.arrow.start::before,.arrow.start::after{display:block}.flow .card{padding:14px 16px 16px}
+  .arrow::before{right:auto;left:28px;top:-35px;width:0;height:24px;margin:0;border-top:0;border-left:2.3px solid var(--flow);transform:none}
+  .arrow::after{right:auto;left:22px;top:-15px;margin:0;border:7px solid transparent;border-top:12px solid var(--flow);border-bottom:0;transform:none}
+  .overview{grid-template-columns:1fr;row-gap:36px;margin-top:24px}.overview>.col{display:none}.overview .source{grid-row:auto}.overview .card:not(.source){min-height:0}
+  .card.source{padding:18px}.card.source hr{margin:14px 0}
+  .lane-name{display:block;font-weight:700;font-size:17px;border-left:4px solid var(--flow);padding-left:10px;margin-bottom:-24px}
+  .overview .first::before,.overview .first::after{display:none}
+  .watch,.strip{grid-template-columns:1fr;row-gap:14px;padding:18px 16px}.strip{padding:0;row-gap:34px}.watch>div+div{border-top:1.5px solid #bfcedf;padding-top:12px}.watch>div+div::before{display:none}
+  .strip>div:nth-child(2){margin-top:-18px}.strip .arrow{padding-left:0}
+  .research{padding:18px 16px}
+  .duo,.trio{grid-template-columns:1fr;gap:20px}.facts{grid-template-columns:1fr 1fr;gap:10px}.facts>div{padding:12px 13px}.facts>div:last-child{grid-column:1/-1}.facts b{font-size:23px}
+  /* 表格改成一列一張卡 */
+  table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:block;width:100%}
+  table.stack{background:none;border:0;border-radius:0;overflow:visible}table.stack thead{display:none}
+  table.stack tr{background:#fff;border:1.5px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+  table.stack tbody th{background:var(--watch);font-size:17px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  table.stack td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 14px;border-bottom:1px solid #e6edf3;font-size:15.5px}table.stack tr td:last-child{border:0}
+  table.stack td::before{content:attr(data-l);color:var(--sub);font-weight:700;font-size:14px;line-height:1.75}table.stack td>span.pill{justify-self:start}
+  table.spec td{grid-template-columns:112px minmax(0,1fr)}
+  .sum th,.sum td{padding:9px clamp(6px,calc(10vw - 26px),11px);font-size:15px}
+  .fig{padding:12px 10px}
+  .lanes{border:0;background:none;overflow:visible;display:flex;flex-direction:column;gap:34px}.lane{display:contents}.lane>h4{display:none}.wires{display:none}
+  .node,.node.w2{order:var(--o);margin:0;padding:12px 14px;background:#fff}.node.done{background:var(--teal-bg)}.node.warn{background:var(--amber-bg)}
+  .node::before{content:attr(data-lane);display:inline-block;font-size:13px;font-weight:700;color:var(--flow);background:var(--watch);border-radius:3px;padding:1px 8px;margin-bottom:4px}
+  .node b{font-size:18px}.node small{font-size:15.5px}
+  .node.next::after{content:"";position:absolute;left:26px;top:-33px;width:12px;height:30px;background:linear-gradient(var(--flow),var(--flow)) 5px 0/2.3px 20px no-repeat,conic-gradient(from -30deg at 50% 100%,var(--flow) 60deg,transparent 0) 0 18px/12px 11px no-repeat}
+  .node.also{margin-top:-22px}
+  .node.side{margin-top:-22px;margin-left:22px}
+  .zone{padding:18px 12px 20px}.zone-name{flex-direction:column;align-items:flex-start;gap:8px}
+  .formula{padding:16px}.formula dd{font-size:16px}
+  /* 時間軸轉直向：每個項目一欄，時間由上往下 */
+  .clock{padding:12px 8px;display:grid;grid-template-columns:44px 1.15fr repeat(4,1fr);gap:0 5px}
+  .track{display:block;border:0;min-height:0}.track>h4{font-size:14px;height:62px;text-align:center;line-height:1.35}.track>h4 small{font-size:12px}
+  .track.hours{order:-1}.rail{height:624px}
+  .span{left:0;right:0;width:auto;top:calc(var(--a)/24*100%);bottom:auto;height:calc((var(--b) - var(--a))/24*100%);font-size:13px;white-space:normal;padding:2px}
+  .span.no.slim{font-size:0}
+  .dot{left:50%;top:calc(var(--a)/24*100%)}.dot.end{width:80%;height:4px;margin:-2px -40%}
+  .rail .hr{left:0;bottom:auto;top:calc(var(--a)/24*100%);transform:translateY(-50%);font-size:12.5px}.rail .hr:last-child{transform:translateY(-100%)}
+  .keys{gap:8px 16px}
+  .strategy>header{padding:12px 14px}.strategy>header h4{font-size:20px}.rules{padding:14px}.view{padding:12px 8px}.marks{grid-template-columns:1fr;padding:0 6px;font-size:15px}
+  .strategy>.params{grid-template-columns:1fr}.params>div{border-right:0;border-bottom:1px solid var(--line);padding:10px 14px}
+  .foot{flex-direction:column;font-size:14px}.foot ul{gap:8px 18px}
+}
+@media print{.site{display:none}.sheet{break-after:page;margin:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="導覽"><div><a href="index.html">回後台</a><a id="backFig" href="architecture.html">看系統圖</a><div class="jump"><a href="#p1" aria-label="總覽"><i>01</i><span>總覽</span></a><a href="#p2" aria-label="行情"><i>02</i><span>行情</span></a><a href="#p3" aria-label="成交"><i>03</i><span>成交</span></a><a href="#p4" aria-label="監控"><i>04</i><span>監控</span></a><a href="#p5" aria-label="套利"><i>05</i><span>套利</span></a><a href="#p6" aria-label="研究"><i>06</i><span>研究</span></a><a href="#p7" aria-label="策略"><i>07</i><span>策略</span></a></div></div></nav>
+<main>
+<section class="sheet" id="p1">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARCHITECTURE</span>01 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>系統總體架構<span>SYSTEM OVERVIEW</span></h2><p>六支策略共用 100 萬元主帳，另設六本獨立帳。00981A 另計。Fanny 盤感研究不參與交易決策。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+
+<div class="overview"><div class="col"><h3><i>01</i>行情來源</h3></div><div class="col"><h3><i>02</i>資料處理</h3></div><div class="col"><h3><i>03</i>決策條件</h3></div><div class="col"><h3><i>04</i>模擬執行</h3></div>
+<div class="card source"><span class="tag">DATA FEED</span><h4>富邦即時行情</h4><p class="big">台指期 TXF</p><p>逐筆成交</p><hr><h5>00981A</h5><p>現貨與 ETF 期貨<br>最佳買賣報價</p></div>
+<div class="lane-name">A　台指期主帳 · 六支策略</div>
+<div class="card arrow first"><span class="tag">A1 / BARS</span><h4>K 棒合成與保存</h4><p>逐筆成交 → 5 分 K → 60 分 K</p><p>排除試撮與重複成交</p></div>
+<div class="card arrow"><span class="tag">A2 / SIGNALS</span><h4>六支策略</h4><p>K 棒收完才判斷訊號</p><p>進場須通過帳戶與系統檢查</p></div>
+<div class="card arrow done"><span class="tag">A3 / SIMULATION</span><h4>大台價、微台損益</h4><p>封棒後核對次棒開盤證據，拒絕不補進</p><p>主帳每次 2 口，每口來回 8 點</p></div>
+<div class="lane-name">B　00981A 套利</div>
+<div class="card arrow first"><span class="tag">B1 / QUOTES</span><h4>期現貨報價比對</h4><p>任一側報價更新即比對</p><p>任一側斷線即撤報，逾 60 秒停比對。未平單邊見第 5 頁</p></div>
+<div class="card arrow"><span class="tag">B2 / SPREAD</span><h4>00981A 套利判斷</h4><p>價差 ≥ 50 bp，且扣成本後淨利 ≥ 300 元才進場</p><p>價差縮至 1 檔（0.01 元）平倉</p></div>
+<div class="card arrow done"><span class="tag">B3 / SIMULATION</span><h4>先賣期貨、再買現貨</h4><p>假設每張委託 0.3 秒後送達</p><p>獨立記帳，最多同時 5 組</p></div>
+</div>
+<div class="watch">
+<div><h4>主帳與六本分帳</h4><span class="tiny">PAPER ACCOUNTS</span></div>
+<div><h4>共用主帳</h4><p>③ ⑧ ① ④ ② TOM_M3</p></div>
+<div><h4>六本獨立帳</h4><p>每支各自記帳，每次兩口</p></div>
+<div><h4>逐對核對</h4><p>主帳分策略對照各獨立帳</p></div></div>
+<p class="note"><b>七帳僅完成離線演練。</b>核准後才停用原主帳與 A／C／D，七帳同時空倉起算，不承接舊損益。主帳只算一份本金，獨立帳權益不相加。至少觀察一個月，SMC 不參與。</p>
+<div class="watch"><div><h4>系統監控</h4><span class="tiny">MONITORING</span></div>
+<div><h4>主程式心跳</h4><p>每 20 秒回報一次</p></div><div><h4>異常復原</h4><p>心跳逾 90 秒告警，停滯須人工處理</p></div><div><h4>通知與狀態查詢</h4><p>主帳通知庫 → Telegram（預設預覽）<br>七帳快照 ＋ 三本影子 → 後台</p></div></div>
+<div class="research"><div class="strip"><div><h4>Fanny 盤感研究</h4><span class="tiny">OFFLINE RESEARCH</span></div>
+<div><h4>Threads 原文與歷史行情</h4><p>保存原文與發文時間</p></div><div class="arrow"><h4>決策標註與歷史驗證</h4><p>前瞻驗證 0／100 筆</p></div><div class="arrow"><h4>研究紀錄　<span class="pill amber">未接入交易</span></h4><p>資料不送入主帳或比較帳</p></div></div></div>
+<p class="note">七帳只接台指期近月（TXF）。六支策略依大台 5 分 K 模擬成交，以微台每點 10 元計算損益。未採計兩者成交價差。00981A 使用獨立報價，不計入七帳。</p>
+
+<p class="note"><b>輸出路徑</b>　七帳核對 → 檢查點 → six.json → 後台。主帳逐筆通知、日結與後台採用同一輪核對結果，網頁另查帳目是否相符。收盤封存與每日驗帳見第 4 頁。主帳事件另進通知庫，只有起算和跟隨都啟用發送才送 Telegram。舊帳後台與日結共用平倉損益換算。已成交平倉的損益缺失或非有限值時，後台隱藏今日與累計金額並亮紅燈，略過該筆金額明細。部位、00981A 及健康告警照常更新。舊帳日結當天有缺值才標「算不出來」，保留筆數和有效明細。</p>
+<div class="sec"><h3><i>◎</i>共用規則<span>SHARED RULES</span></h3><table class="stack"><thead><tr><th>規則</th><th>維護位置</th><th>使用方式</th></tr></thead><tbody><tr><th>交易日與盤別</th><td data-l="維護位置"><span>runtime_calendar.py 讀取公告，calendar.py 判斷盤別</span></td><td data-l="使用方式"><span>行情、七帳與例行通知沿用官方日曆。七帳依已採用版本重播，公告不回改舊棒。</span></td></tr><tr><th>通知</th><td data-l="維護位置"><span>send_once.py 管理例行發送，six_notify.py 保管七帳回執</span></td><td data-l="使用方式"><span>早報、結算與體檢先查休市。七帳由 six_stream.py 核對交易日再排日結。逐筆成交與告警獨立發送。</span></td></tr><tr><th>帳務</th><td data-l="維護位置"><span>six_report.py 核對七帳，ledger_read.py 換算舊帳平倉損益</span></td><td data-l="使用方式"><span>同一輪七帳快照供後台和日結使用。舊帳金額缺漏不當成零元。</span></td></tr><tr><th>健康</th><td data-l="維護位置"><span>health_rules.py 判斷行情狀態與七帳時效</span></td><td data-l="使用方式"><span>切換、監控與後台共用行情判斷。監控與後台也共用七帳時效，異常處理見第 4 頁。</span></td></tr></tbody></table></div><div class="sec"><h3><i>✓</i>開跑前由操作人逐項確認<span>BEFORE START</span></h3><table class="stack"><thead><tr><th>項目</th><th>合格條件</th><th>未達時怎麼做</th></tr></thead><tbody><tr><th>時間</th><td data-l="合格條件"><span>在 VM 查 NTP 同步狀態與最近一次偏移，必須已同步且絕對誤差小於 1 秒。記錄查核時間、來源、偏移。</span></td><td data-l="未達時怎麼做"><span>無法讀到偏移也視為未確認。先不要起算。這是人工門檻，程式另查 5 秒開盤證據。</span></td></tr><tr><th>版本與起點</th><td data-l="合格條件"><span>人工核對核准版雜湊、日曆、舊部位、外部未結單、模擬模式及至少 20,520 根暖機棒。七帳無下單路徑。確認舊帳停止、新帳新目錄、通知模式與起點。</span></td><td data-l="未達時怎麼做"><span>不可重用舊檢查點或通知庫。起算後不改起點。未核准不切換、不送訊。</span></td></tr><tr><th>③ 減碼</th><td data-l="合格條件"><span>多空各核一筆。原始進場價 38,001，3% 距離 1,140.03，進位至 1,141 點。多 39,142、空 36,860。換月價差 +70 時兩個觸價都加 70。</span></td><td data-l="未達時怎麼做"><span>價格、口數、平移後損益任一不符，保留事件，停止切換。</span></td></tr><tr><th>分帳</th><td data-l="合格條件"><span>共用主帳 100 萬。六本對照帳與三本影子帳各 100 萬，獨立空倉起算，合計十本。影子寫自己的檔案。</span></td><td data-l="未達時怎麼做"><span>核對主帳只有 ③⑧①④②與 TOM。⑤、日盤空頭、③移保本不得進主帳或主帳通知。</span></td></tr></tbody></table></div><div class="sec"><h3><i>◎</i>收盤後先看這三項<span>DAILY REVIEW</span></h3><table class="stack"><thead><tr><th>指標</th><th>正常與來源</th><th>異常時追查</th></tr></thead><tbody><tr><th>淨口數差</th><td data-l="正常與來源"><span>後台淨口數差 net_diff 應為 0。主帳多口減空口，再減六本對照帳的淨口數加總。影子完全排除。</span></td><td data-l="異常時追查"><span>非零先查獨立全停，再依策略、進場序號、口數逐筆查。主帳全停顯示不適用。資料失效或缺帳不能當成 0。</span></td></tr><tr><th>證據與遲到成交</th><td data-l="正常與來源"><span>逐交易日核對缺證據 unverified 與逾 5 秒 stale_open，兩者應各為 0。缺證據含官方補棒，均不含暖機。兩類皆擋新倉。行情心跳 late_tick_dropped 為本次行情程序累計，應無新增。</span></td><td data-l="異常時追查"><span>查 acceptance/days/日期.json、行情事件與重啟紀錄。跨重啟須逐段查，心跳歸零不代表全天沒漏。缺證據擋新倉，對帳判定見第 4 頁。</span></td></tr><tr><th>重播耗時</th><td data-l="正常與來源"><span>後台 replay_ms 顯示新封一根 5 分 K 時，讀暖機、重建至當前並核對前綴的毫秒數。每日記錄同時段耗時。</span></td><td data-l="異常時追查"><span>啟動或一次補多根時顯示待測。與前幾日同時段相比若持續變慢，查磁碟與積棒。無自動速度門檻，耗時不入帳。</span></td></tr></tbody></table></div><p class="note"><b>首月驗收範圍</b>　已封 TXF → 七帳檢查點 → 獨立影子重播 → 後台。只驗流程、對帳、換月與跳空。每月 TOM 通常只有一次機會。只收大台，8 點為每口成本假設，無法驗證微台成交滑價。20 天對帳與一個月觀察分開看，均不自動授權實單。</p><div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p2">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>MARKET DATA</span>02 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>行情處理與 K 棒生成<span>MARKET DATA PIPELINE</span></h2><p>每一筆成交先過濾、去重、存檔，封棒後才交給策略。策略讀不到還沒收完的 K 棒。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+<div class="sec"><h3><i>A</i>處理流程<span>PROCESSING</span></h3>
+<div class="flow"><div class="card "><span class="tag">01 / FEED</span><h4>接收逐筆成交</h4><p>只訂閱 TXF 近月成交</p><p>先放入佇列，上限 10,000 筆</p></div>
+<div class="card  arrow"><span class="tag">02 / FILTER</span><h4>過濾</h4><p>排除試撮與非交易時段</p><p>落後超過 60 秒或超前超過 5 秒不採用</p></div>
+<div class="card  arrow"><span class="tag">03 / DEDUP</span><h4>去除重複</h4><p>合約、交易日、時段、交易所序號、封包內順序都相同，只算一次</p></div>
+<div class="card  arrow"><span class="tag">04 / BAR 5M</span><h4>合成 5 分 K</h4><p>以大台逐筆成交合成</p><p>開＝第一筆，收＝最後一筆</p></div>
+<div class="turn"><i></i></div>
+<div class="card done arrow start"><span class="tag">05 / STORE</span><h4>封棒並存檔</h4><p>下一根有成交，或收棒滿 1 秒後由主迴圈封棒</p><p>先寫入帳本，再交給策略</p></div>
+<div class="card  arrow"><span class="tag">06 / BAR 60M</span><h4>合成 60 分 K</h4><p>只用台指期已封棒的 5 分 K</p><p>一般 12 根合成 1 根</p></div>
+<div class="card  arrow"><span class="tag">07 / SIGNAL</span><h4>主帳策略判斷</h4><p>③ ① ④ ② 讀 60 分 K</p><p>⑧ 讀 5 分 K，TOM_M3 讀日盤</p></div>
+<div class="card done arrow"><span class="tag">08 / FILL</span><h4>模擬成交</h4><p>下一根 5 分 K 的第一筆成交價</p><p>等至少 0.5 秒，進場證據限 5 秒</p></div></div></div><div class="sec"><h3><i>B</i>K 棒時間軸<span>BAR TIMELINE</span></h3>
+<div class="fig"><div class="plot" data-chart="clock60"></div></div>
+<p class="note">60 分 K 起點：日盤 08:45、09:45、10:45、11:45、12:45；夜盤 15:00 起每整點，最後一根 04:00。結算日的近月合約 13:30 收盤，最後一根 60 分 K 只有 45 分鐘。日盤和夜盤依官方日曆及已採用的臨時休市公告判斷。跨午夜後至 05:00 前依前一日是否開夜盤判斷，整段夜盤歸下一交易日。</p></div><div class="sec"><h3><i>C</i>資料品質控管<span>DATA QUALITY</span></h3>
+<table class="stack"><thead><tr><th>項目</th><th>觸發條件</th><th>處理方式</th><th>對開新倉的影響</th><th>恢復條件</th></tr></thead><tbody>
+<tr><th>試撮排除</th><td data-l="觸發條件"><span>行情標示為試撮，或時間在 08:30–08:45、14:50–15:00</span></td><td data-l="處理方式"><span>不計入 K 棒</span></td><td data-l="對開新倉的影響"><span>暫停</span></td><td data-l="恢復條件"><span>收到第一筆正式成交，且已開盤</span></td></tr>
+<tr><th>重複成交</th><td data-l="觸發條件"><span>五個識別欄位全部相同</span></td><td data-l="處理方式"><span>交易日不變時，重啟後仍能去重。夜盤換日曆再重啟，重送成交若改歸另一交易日，可能重複計量並觸發缺口鎖。</span></td><td data-l="對開新倉的影響"><span>正常去重不影響，若上鎖則擋新倉</span></td><td data-l="恢復條件"><span>僅上鎖時須核對並以當次代號解除</span></td></tr>
+<tr><th>行情中斷</th><td data-l="觸發條件"><span>交易時段內斷線；或日盤超過 60 秒、夜盤超過 180 秒既無訊息也未成功核對 TXF 成交清單</span></td><td data-l="處理方式"><span>鎖定並依退避規則重連</span></td><td data-l="對開新倉的影響"><span>鎖定</span></td><td data-l="恢復條件"><span>核對封棒後按第 4 頁以代號解鎖</span></td></tr>
+<tr><th>啟動檢查範圍</th><td data-l="觸發條件">時間去重，排除未對齊 5 分鐘的時間戳、空值、正負無限大、無效價量。05:00、13:45 或結算日 13:30 收盤印價併入同月相鄰前棒。取最近 20,000 根 5 分 K</td><td data-l="處理方式">檢查相鄰棒。依日曆跳過休市、結算提早收盤與已知颱風停市</td><td data-l="對開新倉的影響">日曆之前的歷史不新增缺口判定。已記錄的缺口仍須有日曆可核對</td><td data-l="恢復條件">歷史尾端須與下一根新棒接續</td></tr>
+<tr><th>缺漏 K 棒</th><td data-l="觸發條件"><span>啟動時已載入的歷史，或新封的 5 分 K，與交易日曆不連續</span></td><td data-l="處理方式"><span>舊帳四支策略<b>進出場都停算</b>。繼續記行情，既有部位保留，需人工核對</span></td><td data-l="對開新倉的影響"><span>停止出訊號</span></td><td data-l="恢復條件"><span>缺棒區間寫入帳本。重啟時逐段驗證，每段須一次補齊，即使已移出最近 20,000 根仍須補回</span></td></tr>
+<tr><th>遲到成交</th><td data-l="觸發條件"><span>封棒後才收到屬於該棒的成交</span></td><td data-l="處理方式"><span>已送錄製，不再併棒，鎖新倉</span></td><td data-l="對開新倉的影響"><span>鎖定</span></td><td data-l="恢復條件"><span>核對封棒後按第 4 頁以代號解鎖</span></td></tr>
+<tr><th>日夜盤切換</th><td data-l="觸發條件"><span>13:45 與 05:00 收盤後</span></td><td data-l="處理方式"><span>封完最後一根 K 棒，重啟並訂閱下一時段</span></td><td data-l="對開新倉的影響"><span>收盤期間無成交</span></td><td data-l="恢復條件"><span>下一時段開盤</span></td></tr>
+<tr><th>合約換月</th><td data-l="觸發條件"><span>結算日 15:00 起改用次月合約</span></td><td data-l="處理方式"><span>5 分價格以價差累加調整，60 分指標以比例調整；成交價仍用原始價格</span></td><td data-l="對開新倉的影響"><span>無</span></td><td data-l="恢復條件"><span>不需恢復</span></td></tr>
+<tr><th>資料恢復</th><td data-l="觸發條件"><span>重啟時有未完成或已封棒但未判斷的 K 棒</span></td><td data-l="處理方式"><span>從帳本接回；超過 5 分鐘或跨時段的半根捨棄</span></td><td data-l="對開新倉的影響"><span>半根期間暫停；若捨棄則鎖定</span></td><td data-l="恢復條件"><span>該根 K 棒收完，或確認無缺</span></td></tr>
+</tbody></table>
+<p class="note">B_V3 起算至少要 20,520 根 5 分 K 並接到起點。只有暖機允許 ARCHIVE_HOLES 列明的 2026/09/08 兩根及 11/24 六根缺棒。320 根 60 分 K 與 21 個日盤是舊帳要求。</p>
+<p class="note"><b>舊 A／C／D 行情分支（切換後停用）</b>　首次以最近 20,520 根台指期 5 分 K 暖機，按交易日曆檢查連續性。暖機僅允許略過 2026/09/08 的 2 根與 11/24 的 6 根已知缺棒，記錄時間、不補價。歷史資料若有 05:00、13:45 或到期日 13:30 的收盤成交，併入同月相鄰的前一棒，不另增根數。啟動後只讀已完成的 5 分 K，主帳 sealed_bar 優先於 live_bars_5m.csv。更正版需有評估紀錄且與 CSV 一致，已入帳時段若被更改即暫停。②和⑤只在 60 分 K 確認後判斷，缺棒時暫停推進。</p></div><div class="sec"><h3><i>D</i>行情來源與損益換算<span>INSTRUMENT ROLES</span></h3>
+<div class="duo"><div class="card "><span class="tag">TXF / 台指期</span><h4>訊號與模擬成交價的唯一來源</h4><ul><li>合成 5 分 K 與 60 分 K，供主帳及六本獨立帳判斷</li><li>進場、出場、停損的模擬價格</li><li>超過 5 分鐘沒有成交即視為疑似漏行情</li></ul></div><div class="card "><span class="tag">TMF / 微台</span><h4>只取每點金額</h4><ul><li>契約乘數：1 點 10 元</li><li>不訂閱、查詢或錄製微台成交</li><li>無微台資料不擋進場，也不影響對帳</li></ul></div></div></div>
+<p class="note"><b>七帳開盤證據與回執</b>　只讀行情帳本，先核對台指期封棒與回執，時間起點相同時接受空格及 T 兩種寫法。下棒開頭亂序不清除前棒證據。新倉須同棒、同合約、同開盤價，判斷距首筆成交及本機收件均不得超過 5 秒。時鐘偏差可能誤判。</p>
+<p class="note"><b>行情異常</b>　REST 查詢逾時或覆蓋不足先暫擋，遇 429 冷卻 60 秒，重試只核對 TXF。確認漏接或價量衝突鎖新倉。--fills 只補中間未封的缺棒，該棒禁止進場，不能替代缺少的回執。</p>
+<p class="note">TOM_M3 與日盤空頭使用已完成日盤資料，僅在 08:45 決策。其他策略維持各自訊號時序。晚到成交被丟棄會鎖新倉，查看 late_tick_dropped 事件與缺口鎖。</p><div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p3">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>EXECUTION</span>03 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>交易決策與成交機制<span>ORDER LIFECYCLE</span></h2><p>主帳進場依序通過帳戶與系統檢查。系統進場鎖不擋已產生的出場。缺棒停算期間無新出場訊號。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+<div class="sec"><h3><i>A</i>進場流程<span>ENTRY</span></h3>
+<div class="lanes" style="--n:6"><div class="lane"><h4>策略訊號<span>STRATEGY</span></h4><div class="node " style="--c:1;--o:1" data-id="e1" data-lane="策略訊號" data-to="e2"><b>進場條件成立</b><small>以已封棒的 K 棒判斷</small></div></div>
+<div class="lane"><h4>帳戶風控<span>ACCOUNT RISK</span></h4><div class="node next" style="--c:2;--o:2" data-id="e2" data-lane="帳戶風控" data-to="e3 !x2"><b>帳戶檢查</b><small>自身持倉、長假、回撤、停損位置</small></div><div class="node warn side" style="--c:3;--o:3" data-id="x2" data-lane="帳戶風控"><b>不進場</b><small>保存原因與價格，主帳拒單另入通知庫</small></div></div>
+<div class="lane"><h4>系統風控<span>SYSTEM RISK</span></h4><div class="node next" style="--c:3;--o:4" data-id="e3" data-lane="系統風控" data-to="e4 !x3"><b>系統檢查</b><small>行情、部位核對、停止開關</small></div><div class="node warn side" style="--c:4;--o:5" data-id="x3" data-lane="系統風控"><b>不進場</b><small>記錄拒絕，主帳依通知模式處理</small></div></div>
+<div class="lane"><h4>模擬執行<span>SIMULATION</span></h4><div class="node done next" style="--c:4;--o:6" data-id="e4" data-lane="模擬執行" data-to="e5"><b>開盤價成交</b><small>主帳每次 2 口，TOM 取日盤開盤</small></div></div>
+<div class="lane"><h4>持倉管理<span>POSITION</span></h4><div class="node next" style="--c:5;--o:7" data-id="e5" data-lane="持倉管理" data-to="e6"><b>寫入帳本</b><small>核對逐筆事件，更新七帳檢查點</small></div><div class="node done next" style="--c:6;--o:8" data-id="e6" data-lane="持倉管理"><b>停損生效</b><small>每口扣來回成本 8 點</small></div></div></div>
+<p class="note">按 ③ → ⑧ → ① → ④ → ② → TOM_M3 檢查待進場訊號。開盤先查回撤及到期出場。帳戶條件通過後，停損距離非正優先於系統鎖，記開盤越位。帳戶或系統擋單都不扣費、不補進。</p><p class="note">例：主帳當日虧損達 1,003 點，不因此強制平倉。長假只擋新倉。策略停損、條件出場和帳戶 15% 回撤仍生效。</p></div><div class="sec"><h3><i>B</i>出場流程<span>EXIT</span></h3>
+<div class="lanes" style="--n:5"><div class="lane"><h4>策略訊號<span>STRATEGY</span></h4><div class="node " style="--c:1;--o:1" data-id="o1" data-lane="出場原因・策略訊號" data-to="o4"><b>策略出場條件</b><small>K 棒收完成立，或 ⑧ 到 11:00</small></div></div>
+<div class="lane"><h4>帳戶風控<span>ACCOUNT RISK</span></h4><div class="node also" style="--c:1;--o:2" data-id="o2" data-lane="出場原因・帳戶風控" data-to="o4"><b>該帳回撤達 15%</b><small>所有部位全部平倉</small></div></div>
+<div class="lane"><h4>系統風控<span>SYSTEM RISK</span></h4><div class="node next" style="--c:2;--o:4" data-id="o4" data-lane="系統風控" data-to="o5"><b>策略出場</b><small>進場鎖不擋出場。七帳重播後、提交前核對</small></div></div>
+<div class="lane"><h4>模擬執行<span>SIMULATION</span></h4><div class="node done next" style="--c:3;--o:5" data-id="o5" data-lane="模擬執行" data-to="o6"><b>出場成交</b><small>條件出場用開盤價；觸價用觸發價</small></div></div>
+<div class="lane"><h4>持倉管理<span>POSITION</span></h4><div class="node also" style="--c:1;--o:3" data-id="o3" data-lane="出場原因・持倉管理" data-to="o4"><b>停損或目標觸價</b><small>5 分 K 高低價穿過價位</small></div><div class="node next" style="--c:4;--o:6" data-id="o6" data-lane="持倉管理" data-to="o7"><b>③ 首次達標留一口，其他全出</b><small>寫入帳本</small></div><div class="node done next" style="--c:5;--o:7" data-id="o7" data-lane="持倉管理"><b>損益紀錄</b><small>換月調整後每口扣 8 點，主帳入列通知</small></div></div></div>
+<p class="note">七帳依已封棒行情模擬棒內價格路徑。開盤越過停損按開盤價，其餘依觸價規則。五秒限制只管新倉，停機補棒出場價未必可在市場取得。</p></div><div class="sec"><h3><i>C</i>風控參數<span>RISK LIMITS</span></h3>
+<table class="stack"><thead><tr><th>項目</th><th>數值</th><th>判斷方式</th><th>作用範圍</th><th>觸發後處置</th></tr></thead><tbody>
+<tr><th>最大口數</th><td data-l="數值"><span>主帳每支 2 口</span></td><td data-l="判斷方式"><span>各策略不加碼，主帳無總三口限制</span></td><td data-l="作用範圍"><span>新倉</span></td><td data-l="觸發後處置"><span>同策略已有部位就拒絕</span></td></tr>
+<tr><th>同方向限制</th><td data-l="數值"><span>無淨二限制</span></td><td data-l="判斷方式"><span>多空可並存</span></td><td data-l="作用範圍"><span>主帳</span></td><td data-l="觸發後處置"><span>不因淨口數拒單</span></td></tr>
+<tr><th>單筆停損距離</th><td data-l="數值"><span>每口上限 1,000 點，日盤振幅策略除外</span></td><td data-l="判斷方式"><span>TOM 取 3R、日盤空頭取 2R，其餘取原距離與 1,000 點較小者</span></td><td data-l="作用範圍"><span><span class="pill blue">進場時設定</span></span></td><td data-l="觸發後處置"><span>觸價即平倉</span></td></tr>
+<tr><th>每日損失</th><td data-l="數值"><span>不設日損全平</span></td><td data-l="判斷方式"><span>保留當日損益統計</span></td><td data-l="作用範圍"><span>七帳</span></td><td data-l="觸發後處置"><span>不因當日虧損一萬元強平</span></td></tr>
+<tr><th>帳戶回撤</th><td data-l="數值"><span>15%</span></td><td data-l="判斷方式"><span>權益 ≤ 歷史最高權益 × 85%</span></td><td data-l="作用範圍"><span><span class="pill red">進場與持倉</span></span></td><td data-l="觸發後處置"><span>該帳全部平倉，本輪停止進場，無人工重置功能。主帳停用後 20 天對帳仍可累計。</span></td></tr>
+<tr><th>長假</th><td data-l="數值"><span>休市 ≥ 3 個日曆天</span></td><td data-l="判斷方式"><span>假期前最後交易日 13:30 起，遇結算日提前至 13:25</span></td><td data-l="作用範圍"><span><span class="pill red">只限制進場</span></span></td><td data-l="觸發後處置"><span>禁止開新倉至假後日盤 08:45。既有部位照策略管理，復市跳空可能超過停損距離</span></td></tr>
+<tr><th>行情完整性</th><td data-l="數值"><span>日盤 30 秒、夜盤 120 秒沒有新成交；處理延遲 5 秒；疑似漏行情</span></td><td data-l="判斷方式"><span>每次進場前重新檢查</span></td><td data-l="作用範圍"><span><span class="pill blue">只限制進場</span></span></td><td data-l="觸發後處置"><span>暫停；報價恢復自動解除，疑似漏行情須確認</span></td></tr>
+<tr><th>舊帳持倉一致性</th><td data-l="數值"><span>策略部位＝帳本部位</span></td><td data-l="判斷方式"><span>啟動時與每根 5 分 K 收完後</span></td><td data-l="作用範圍"><span><span class="pill blue">只限制進場</span></span></td><td data-l="觸發後處置"><span>鎖定進場，人工核對</span></td></tr>
+<tr><th>成交成本</th><td data-l="數值"><span>來回 8 點（80 元）／口</span></td><td data-l="判斷方式"><span>帳戶與系統均核准後一次扣除。拒單不影響權益或既有部位</span></td><td data-l="作用範圍"><span>損益計算</span></td><td data-l="觸發後處置"><span>本次淨點數＝（方向 × 平移後價差 − 8）× 本次出場口數</span></td></tr>
+<tr><th>成交時點</th><td data-l="數值"><span>訊號後下一根 5 分 K 開盤價</span></td><td data-l="判斷方式"><span>新倉至少等 0.5 秒，另驗 5 秒時效</span></td><td data-l="作用範圍"><span>進場與條件出場</span></td><td data-l="觸發後處置"><span>成交價取自台指期，損益每點 10 元</span></td></tr>
+</tbody></table>
+<p class="note">模擬帳戶起始權益 1,000,000 元，換算 100,000 點。以上都是模擬帳戶的規則，沒有連接真實下單。</p></div>
+<div class="sec"><h3><i>D</i>七帳如何核對<span>ACCOUNT CHECKS</span></h3>
+<p class="note"><b>資金</b>　主帳以 100 萬元起算，加上已實現與持倉浮動。六本獨立帳各自以 100 萬元起算，只作對照。來回成本進場扣一次。</p>
+<p class="note"><b>逐對核對</b>　主帳依策略與對應獨立帳核對進出、拒單、停損調整及持倉。各帳流水號分開。出場按換月後損益比對。一方停機前的同棒事件仍查，停機後允許分歧，其他組照查。</p>
+<p class="note"><b>不一致</b>　舊帳出場前核對進場紀錄。七帳於重播後整帳核對，失敗不更新檢查點。內部 A 仍驗四支原策略，分歧也會停算，不發布、不併資金。讀取快照再核對，異常不顯示績效。舊帳的總三淨二與日損一萬元不套用至七帳。</p></div>
+<div class="sec"><h3><i>E</i>雙口事件順序<span>B_V3</span></h3><table class="stack"><thead><tr><th>時點</th><th>執行</th><th>驗證</th></tr></thead><tbody><tr><th>開盤</th><td data-l="執行"><span>先看帳戶回撤，再處理條件出場，接著檢查跳空越過停損、目標或③減碼價。最後才受理新倉。</span></td><td data-l="驗證"><span>入口鎖不阻擋出場。長假禁止新倉，舊倉依策略續管。③已留一口不可補回。</span></td></tr><tr><th>棒內</th><td data-l="執行"><span>開 → 低 → 高 → 收。各段依先後觸價，15% 全停優先。③只減一次。日盤到期單在最後一棒走完後才用收盤價。</span></td><td data-l="驗證"><span>多單向上、空單向下達標，跳過觸價按開盤成交。交易價隨換月平移，價差不算獲利。</span></td></tr><tr><th>記帳</th><td data-l="執行"><span>進、出、調停損記 qty。出場另記 remaining。③減碼為出 1 留 1，最終出 1 留 0。未減碼則出 2 留 0。</span></td><td data-l="驗證"><span>每口來回 80 元，浮動已扣，轉已實現不重扣。出場次數與勝率按出場事件，分兩次出算兩次。</span></td></tr></tbody></table></div><div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p4">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>OPERATIONS</span>04 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>七帳驗帳與異常復原<span>MONITORING &amp; RECOVERY</span></h2><p>由封棒、錄製與官方逐筆重建七帳。20 天進度依每日驗帳結果計算。下列時間為台北時間。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+<div class="sec"><h3><i>A</i>每日獨立驗帳<span>DAILY CHECKS</span></h3><div class="flow five"><div class="card"><span class="tag">A1 / CLOSE</span><h4>保留當日末棒</h4><p>一般 13:40、結算日 13:25 的棒收完後封存，跨日追趕也逐日保存。</p></div><div class="card arrow"><span class="tag">A2 / REPLAY</span><h4>重建七本帳</h4><p>比對啟動版本、回執、開盤證據與封存摘要。另用獨立程式逐帳重算。</p></div><div class="card arrow"><span class="tag">A3 / SOURCE</span><h4>查成交與錄製</h4><p>核對 TXF 成交鍵、錄製、封棒與官方 TX。官方未到仍先做獨立驗算。</p></div><div class="card arrow"><span class="tag">A4 / VERIFY</span><h4>核對十二項</h4><p>官方行情重播與模擬帳核對。確認不符優先歸零。證據不足時按下表判定。</p></div><div class="card arrow done"><span class="tag">A5 / RESULT</span><h4>重算天數</h4><p>依交易日取最新輪。保存私有證據，後台只讀進度摘要。</p></div></div></div><div class="sec"><h3><i>B</i>20 天對帳<span>ACCEPTANCE</span></h3><table class="stack"><thead><tr><th>判定</th><th>何時適用</th><th>結果</th></tr></thead><tbody><tr><th>歸零</th><td data-l="何時適用"><span>行情邏輯盤中換版、系統拒單、確認不符、官方永久缺檔。</span></td><td data-l="結果"><span>當天不計。跨日行情換版經確認後，先歸零再判新版首日。七帳程式異動須另行處理。</span></td></tr><tr><th>跳過</th><td data-l="何時適用"><span>休市、核實僅部分時段起算，或漏量（含官方補棒）但十二項全同且無其他待核事項。</span></td><td data-l="結果"><span>不加天數，保留先前累計。正常結算日仍可計入。</span></td></tr><tr><th>暫停</th><td data-l="何時適用"><span>缺日、15:00 前缺口鎖未解、整日無封棒或實收棒全缺證據、全過期或兩者混合而無有效證據、回執或來源證據不足、官方延遲。</span></td><td data-l="結果"><span>停在第一個未核日。後續仍保存結果，補齊後依日期重算。</span></td></tr><tr><th>累計</th><td data-l="何時適用"><span>完整日、七帳獨立驗算與官方核對通過。部分棒缺開盤證據或過期但未擋到進場，仍可計。</span></td><td data-l="結果"><span>每日最多加一，記本段第 20 個合格日。繼續核對，不自動部署。</span></td></tr></tbody></table></div><p class="note"><b>核對範圍</b>　保留期交所全商品原始 ZIP，七帳只取官方 TX 近月。沒有微台檔仍可核對。台指錄製與帳本成交鍵未核清，或錄製與非補棒的封棒不符，列為待核。起算識別納入 ledger_read.py 與 six_report.py，固定為 TXF，不接續舊雙商品進度。</p><p class="note"><b>十二項</b>　訊號、委託、成交、停損、隔日持倉、權益、最高權益、日損基準、鎖倉、待執行委託、最後出場與換月價差。保留日損基準供驗算，不啟用日損全平。</p><p class="note"><b>缺口解鎖</b>　先查缺棒並比對券商 K 線。核准後於休市時將心跳的 gap_latch_seq 填入 feed.env 的 TMF_BOT_ACK_GAP_SUSPECT，重啟行情服務。確認代號變成 null 後移除設定。錯誤或舊代號不能解新鎖。15:00 前解除可照常判定，15:00 起才解除須另核對該日並申請人工結案。</p><p class="note"><b>補收盤棒</b>　當日有封棒時，從最後一根封棒往後按日曆逐根補到收盤。只讀核准的官方補棒，不開新倉。核對十二項全同且無其他待核才跳過，保留先前累計。</p><p class="note"><b>人工結案</b>　無法補齊的暫停日須先經核准，再用 --close-out 指定日期。官方重播十二項全同且其餘檢查通過才跳過，否則歸零。人工結案不增加天數，排程不會代為結案。</p><p class="note"><b>日曆接續</b>　當日停市 08:45 前可採用，08:45 起拒絕。新增休市須核准，以 --adopt-calendar 分段重播，檢查點一致才接續。從採用時刻起的第一根新棒生效，舊成交與部位保留。結算日集合或程式變更不得接續。</p><p class="note"><b>跨日驗帳</b>　依各版日曆核對夜盤成交鍵，依時段核對擋單。宜在 05:00 收盤後至 08:45 前同步更新。行情先換可能歸零，晚換可能暫停。停市公告前歸在原交易日的夜盤成交會漏列日結，累計損益仍保留。</p><div class="sec"><h3><i>C</i>舊帳停用與空倉起算<span>CUTOVER</span></h3><div class="flow five"><div class="card"><span class="tag">C1 / HOLD</span><h4>核對舊帳</h4><p>先查部位、待送、鎖及備份。預檢發現同名單元檔無法遮罩，停服務前即中止。</p></div><div class="card arrow"><span class="tag">C2 / RETIRE</span><h4>隔離舊服務</h4><p>經核准排除檔案衝突，再核對 15 個舊單元均已停止並遮罩。另人工核對舊旁註與 shadow-paper4 已停。</p></div><div class="card arrow"><span class="tag">C3 / FEED</span><h4>單一行情入口</h4><p>僅接大台並錄製，另存七帳開盤證據。舊策略停算，獨立套利保留。</p></div><div class="card arrow"><span class="tag">C4 / ARM</span><h4>空倉起算</h4><p>20,520 根暖機，起點前只準備一次。主帳 100 萬，六獨立帳另計。</p></div><div class="card arrow done"><span class="tag">C5 / FOLLOW</span><h4>跟隨新封棒</h4><p>先核帳再提交。重啟重播檢查點，不能再起算或沿用舊部位。</p></div></div></div><div class="sec"><h3><i>D</i>排程與故障處理<span>OPERATIONS</span></h3><table class="stack"><thead><tr><th>時間</th><th>處理</th><th>異常與復原</th></tr></thead><tbody><tr><th>約 3 秒</th><td data-l="處理"><span>跟隨封棒，更新 six.json。</span></td><td data-l="異常與復原"><span>缺回執或帳目不符保留檢查點，補證後重播。損壞時先保存現場，從一致備份另行還原。</span></td></tr><tr><th>約 10 秒</th><td data-l="處理"><span>本機後台讀七帳、行情心跳、對帳與套利。</span></td><td data-l="異常與復原"><span>七帳快照或核對時間落後超過 90 秒、超前超過 30 秒，或逾預計封棒 30 秒，隱藏帳目。驗帳摘要超過 18 小時不採信。</span></td></tr><tr><th>每 30 秒</th><td data-l="處理"><span>健康檢查分別核對舊服務、行情與七帳，彙整各組異常。七帳先查封棒再查通知。</span></td><td data-l="異常與復原"><span>心跳逾 90 秒或超前逾 5 秒告警。登入退避僅容許心跳缺失或遲到，等待時不報恢復。停滯須人工處理。程序異常退出依服務設定重啟。</span></td></tr><tr><th>05:30</th><td data-l="處理"><span>備份行情與七帳私有目錄，SQLite 使用快照。</span></td><td data-l="異常與復原"><span>每次全量，另存壓縮檔 SHA-256。無自動清理，須人工查容量。目錄重疊、必要檔缺失或備份時七帳檢查點改變即失敗。還原後須重播複核。</span></td></tr><tr><th>每 5 分鐘</th><td data-l="處理"><span>讀取獨立套利報表。</span></td><td data-l="異常與復原"><span>報表超過 10 分鐘隱藏金額，與七帳異常分開處理。</span></td></tr><tr><th>14:05 起</th><td data-l="處理"><span>交易日依執行中日曆核對主帳末棒後產生日結。跟隨器停機或補棒太晚，錯過當日收盤快照可能漏發，沒有自動補送。</span></td><td data-l="異常與復原"><span>預設預覽。核准實發須在起算前統一設定 SIX_SEND=1，中途不可切換。送達不明查回條。</span></td></tr><tr><th>14:10、17:45、19:45、22:45</th><td data-l="處理"><span>執行七帳驗算、官方核對和計數，缺日重新檢查。</span></td><td data-l="異常與復原"><span>同日重跑不重複計數。程序失敗觸發告警。暫停、歸零及達標由後台顯示。</span></td></tr></tbody></table></div><p class="note"><b>例行通知</b>　依台北日期查交易日曆，休市停發盤感早報、00981A 結算、日結與每日體檢。後台照常更新，每日體檢仍可輸出檔案。舊帳與獨立報表依資料目錄、日期及報種防重，送達不明須人工核對。七帳依事件或日結分段代號防重，跨日後不再補送前一天排隊中的日結。夜盤跨日成交與異常告警仍依各自設定通知。</p><p class="note"><b>健康判斷</b>　後台與監控共用心跳及七帳時效門檻。心跳 feed_contracts 須只列一個 TXF 合約，否則列為異常。舊部位或委託未核清、舊帳策略或通知未停、行情缺口鎖均列異常。後台另查帳目與磁碟，通知失敗仍顯示有效帳目。監控另核對服務與起點，起算滿 5 分 30 秒仍等首棒即告警。單純等待登入時略過七帳檢查，保留已發現的舊服務異常。</p><p class="note"><b>服務範圍</b>　健康檢查於異常原因改變或恢復時記錄。核准並設定 SIX_ALERT_SEND=1 及告警憑證才發送。狀態反覆切換未限流，watch.json 損壞須人工處理。完整後台僅限本機。GitHub 公開頁每 5 分鐘更新模擬損益與持倉摘要，超過 15 分鐘隱藏舊值。逐筆紀錄留在模擬主機。</p><details><summary>切換前排程（套利通知與結算保留，早報換源後才恢復）</summary><div class="sec"><h3><i>A</i>行情主程式與舊帳服務<span>NORMAL OPERATION</span></h3>
+<div class="flow five"><div class="card "><span class="tag">N1 / RUNTIME</span><h4>主程式</h4><p>處理行情、策略與模擬成交</p></div>
+<div class="card  arrow"><span class="tag">N2 / HEARTBEAT</span><h4>寫入心跳</h4><p>每 20 秒記錄時間、部位與鎖定原因</p></div>
+<div class="card  arrow"><span class="tag">N3 / WATCHDOG</span><h4>監控程式</h4><p>每 30 秒讀取一次心跳</p></div>
+<div class="card  arrow"><span class="tag">N4 / HEALTH</span><h4>健康判斷</h4><p>分成紅燈、黃燈、灰燈；後台與體檢共用同一套標準</p></div>
+<div class="card done arrow"><span class="tag">N5 / OUTPUT</span><h4>通知與紀錄</h4><ul><li>Telegram 發問題與成交</li><li>舊後台每 5 分鐘更新</li><li>日誌保存事件</li></ul></div></div></div><div class="sec"><h3><i>B</i>復原流程<span>RECOVERY</span></h3>
+<div class="flow five"><div class="card bad"><span class="tag">R1 / TIMEOUT</span><h4>超時判定</h4><p>心跳逾 90 秒、讀取失敗或時間異常</p></div>
+<div class="card  arrow"><span class="tag">R2 / RESTART</span><h4>自動重啟</h4><p>兩次嘗試至少間隔 180 秒，記錄成功、失敗或逾時</p><p>人工停止、等待登入時不重啟</p></div>
+<div class="card  arrow"><span class="tag">R3 / RESTORE</span><h4>狀態恢復</h4><ul><li>從帳本重建部位</li><li>接回未完成的 K 棒</li><li>補判已封棒但未判斷的 K 棒</li></ul></div>
+<div class="card  arrow"><span class="tag">R4 / VERIFY</span><h4>核對</h4><p>部位與帳本一致</p><p>歷史 K 棒連續</p></div>
+<div class="card done arrow"><span class="tag">R5 / RESUME</span><h4>恢復或維持鎖定</h4><p>心跳回來仍有紅燈會通知。僅暫時封鎖則等待</p><p>恢復檢查通過才通知失聯已解決</p></div></div></div><div class="sec"><h3><i>C</i>異常分級<span>SEVERITY</span></h3>
+<table class="stack"><thead><tr><th>等級與狀況</th><th>觸發條件</th><th>系統處置</th><th>是否允許交易</th><th>是否通知</th><th>恢復條件</th></tr></thead><tbody>
+<tr><th><span class="pill red">紅</span> 主程式未回報</th><td data-l="觸發條件"><span>心跳超過 90 秒</span></td><td data-l="系統處置"><span>檢查指令結果，逾時不宣告成功</span></td><td data-l="是否允許交易"><span>無法從舊心跳確認交易狀態</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>心跳恢復、部位核對、策略就緒且無紅燈或暫時封鎖</span></td></tr>
+<tr><th><span class="pill red">紅</span> 行情中斷</th><td data-l="觸發條件"><span>交易時段斷線；或日盤 60 秒、夜盤 180 秒既無訊息也未成功核對 TXF 成交清單</span></td><td data-l="系統處置"><span>重啟並重新連線</span></td><td data-l="是否允許交易"><span>進場鎖定；出場需等新報價</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>核對封棒後以當次代號解鎖</span></td></tr>
+<tr><th><span class="pill red">紅</span> 疑似漏行情</th><td data-l="觸發條件"><span>成交遲到、佇列滿 10,000 筆、時間超前 5 秒、台指期 5 分鐘無成交</span></td><td data-l="系統處置"><span>鎖定，重啟後仍有效</span></td><td data-l="是否允許交易"><span>進場鎖定；出場正常</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>補資料並核對後以當次代號解鎖</span></td></tr>
+<tr><th><span class="pill red">紅</span> 歷史 K 棒有缺口</th><td data-l="觸發條件"><span>啟動時歷史缺棒或新棒接不上前一根</span></td><td data-l="系統處置"><span>停止計算四支策略</span></td><td data-l="是否允許交易"><span><b>進出場都停算，既有部位不會自動平倉</b></span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>核對持倉、補齊後重啟。帳本待補區間須全部通過，視窗移動不會解除</span></td></tr>
+<tr><th><span class="pill red">紅</span> K 棒沒有更新</th><td data-l="觸發條件"><span>開盤中最後一根超過 12 分鐘</span></td><td data-l="系統處置"><span>發出警報，不自動重啟</span></td><td data-l="是否允許交易"><span>依當時鎖定狀態</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>新 K 棒產生</span></td></tr>
+<tr><th><span class="pill red">紅</span> 部位不一致</th><td data-l="觸發條件"><span>策略部位與帳本不同</span></td><td data-l="系統處置"><span>鎖定</span></td><td data-l="是否允許交易"><span>進場鎖定；只有進場紀錄相符的部位可出場</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>人工核對</span></td></tr>
+<tr><th><span class="pill red">紅</span> 帳戶回撤</th><td data-l="觸發條件"><span>自最高權益回落 15%</span></td><td data-l="系統處置"><span>全部平倉</span></td><td data-l="是否允許交易"><span>停止</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>僅舊帳人工檢查後重置。七帳無重置功能</span></td></tr>
+<tr><th><span class="pill amber">黃</span> 通知未送達</th><td data-l="觸發條件"><span>退回、無法確認送達，或等待 90 秒以上</span></td><td data-l="系統處置"><span>明確可重試才重送，送達不明先查核</span></td><td data-l="是否允許交易"><span>正常</span></td><td data-l="是否通知"><span>立即</span></td><td data-l="恢復條件"><span>通知送達</span></td></tr>
+<tr><th><span class="pill amber">黃</span> 連線或磁碟</th><td data-l="觸發條件"><span>連續斷線 ≥ 3 次；磁碟剩餘 &lt; 15%</span></td><td data-l="系統處置"><span>列入後台與每日體檢</span></td><td data-l="是否允許交易"><span>依鎖定狀態</span></td><td data-l="是否通知"><span>不即時通知</span></td><td data-l="恢復條件"><span>距最後斷線超過 5 分鐘；磁碟空間回升</span></td></tr>
+<tr><th><span class="pill ">灰</span> 暫時狀態</th><td data-l="觸發條件"><span>試撮、剛重啟（≤ 6 分鐘）、短暫無報價（≤ 2 分鐘）</span></td><td data-l="系統處置"><span>暫停開新倉，超時轉為紅燈</span></td><td data-l="是否允許交易"><span>進場暫停；出場正常</span></td><td data-l="是否通知"><span>無報價會通知，其他不通知</span></td><td data-l="恢復條件"><span>自動解除</span></td></tr>
+</tbody></table></div><div class="duo"><div class="sec"><h3><i>D</i>重試與通知頻率<span>INTERVALS</span></h3>
+<table class=""><thead><tr><th>項目</th><th>間隔</th></tr></thead><tbody>
+<tr><th>監控警報</th><td data-l="間隔"><span>發生時通知，未解決每 2 小時提醒，解除時通知。重啟失敗、逾時或恢復檢查未通過，另報狀態變化</span></td></tr>
+<tr><th>短暫無報價</th><td data-l="間隔"><span>日盤 30 秒、夜盤 120 秒通知；最多每 30 分鐘 1 則</span></td></tr>
+<tr><th>斷線重啟</th><td data-l="間隔"><span>等待 15 秒起，每次加倍，上限 300 秒</span></td></tr>
+<tr><th>行情停住重連</th><td data-l="間隔"><span>間隔 5、10、20 分鐘，之後每 30 分鐘</span></td></tr>
+<tr><th>登入失敗</th><td data-l="間隔"><span>30 秒、1、2、5、10、15 分鐘；連續第 2 次才通知</span></td></tr>
+<tr><th>排程失敗</th><td data-l="間隔"><span>同一服務最多每 30 分鐘 1 則；主程式 10 分鐘</span></td></tr>
+</tbody></table></div><div class="sec"><h3><i>E</i>舊帳每日排程<span>DAILY JOBS</span></h3>
+<table class=""><thead><tr><th>時間</th><th>工作</th></tr></thead><tbody>
+<tr><th>每 5 分鐘</th><td data-l="工作"><span>平行模擬排程讀取新封棒，獨立更新 A、C、D 帳。</span></td></tr>
+<tr><th>06:15</th><td data-l="工作"><span>僅整理舊目錄，新錄製另查容量</span></td></tr>
+<tr><th>08:20</th><td data-l="工作"><span>換源及連續性核對後恢復盤感早報（僅供參考）</span></td></tr>
+<tr><th>09:00–13:31</th><td data-l="工作"><span>保留排程 · 每 10 秒檢查套利成交通知</span></td></tr>
+<tr><th>13:50</th><td data-l="工作"><span>保留排程 · 00981A 結算</span></td></tr>
+<tr><th>13:53</th><td data-l="工作"><span>每日獨立驗算 A、C、D 三帳，異常時發 Telegram 通知</span></td></tr>
+<tr><th>每天 17:45、19:45、22:45</th><td data-l="工作">舊驗收，切換後停用</td></tr><tr><th>約每 60 秒</th><td data-l="工作">舊訊號旁註，切換時另核准停用</td></tr><tr><th>14:00</th><td data-l="工作"><span>舊 shadow-paper4，切換時另核准停用，與新版三本無關</span></td></tr>
+<tr><th>14:05</th><td data-l="工作"><span>Telegram 今日結算附平行模擬比較摘要</span></td></tr>
+<tr><th>14:10</th><td data-l="工作"><span>每日體檢：滑價、回測逐根比對</span></td></tr>
+</tbody></table>
+<p class="note">整理檔案和三帳驗帳每天執行，平行模擬每 5 分鐘執行，舊驗收每天三次，旁註依 timer，其餘週一至週五觸發。早報、00981A 結算、舊帳日結與每日體檢在休市日不發例行通知。Telegram 完全不通時，只能從後台查看。</p></div></div>
+<p class="note"><b>三帳獨立驗帳</b>　tmf-bot-audit-parallel.timer 每天 13:53 啟動 scripts/audit_parallel.py。唯讀 comparison.db 的暖機棒、起算點、交易與摘要。起算後先與主帳 live_bars_5m.csv 逐棒核對，再由 independent_check 重算六支訊號，另用 PortfolioBook 模擬三帳成交。逐筆比對進出時間、策略、方向、價格、成本後損益、拒單與風控事件，再核對持倉及權益。共用日曆與暖機行情，無法排除來源本身的錯誤。</p>
+<p class="note"><b>驗帳告警</b>　結果寫入 parallel/audit.json，後台顯示驗算時間、末棒及各帳累計進出和差異數。差異或無法驗算時通知 Telegram，正常不另發。通知失敗由系統服務告警。14:00 後仍無本日結果標示過期。只告警，不改帳、不停主程式。</p>
+<p class="note"><b>平行模擬的讀寫範圍</b>　tmf-bot-parallel.timer 啟動 scripts/run_parallel.py，比較帳保存在 data_new_paper/parallel/ 下的 comparison.db，依帳戶分列。重新計算時先比對既有事件，核對通過才追加。後台透過 status.json 讀取比較摘要。此排程與 14:00 影子帳分開，不回寫主帳。</p>
+</details><p class="note"><b>錄製</b>　依帳本成交鍵核對錄製，原檔與 gzip 去重。壞行跳過並計數，磁碟滿截回再重試。超過 30 天刪除須明確啟用。斷電前未寫出的資料仍可能遺失。</p>
+<p class="note"><b>影子異常隔離</b>　tmf-shadows.timer 每次結束約 30 秒再讀。核起點、封棒摘要、筆數、末棒。七帳未發布同棒時先保留前版。影子預列下一根時間，網站不讀休市檔。只慢一根顯示更新中，兩次查詢間換棒等下次。起點不同、超過 90 秒、時鐘超前逾 30 秒或錯位則隱藏三本。重啟依種子重算，不回寫七帳。</p><p class="note"><b>核對位置</b>　主帳進出與部分減碼由 six_notify.py 產生 Telegram 預覽，列本次口數、損益與餘口。影子不發、不參與 20 天。七帳的 six.json 與 shadow.json 由 site/serve.py 分別核對。每日重建由 six_daily.py 比對獨立 six_audit.py，對帳失敗保留原檔，不改帳、不自動重置。</p><h3>切換與復原檢查</h3><p class="note">舊 root 服務交接給 ubuntu，檢查 /opt/tmf-six/.venv、憑證讀權與套利舊檔。全新空行情目錄先建行情庫才登入，登入退避不得重建舊帳。起算失敗不發布假快照。結算改期同時套入獨立驗算。05:30 本機私有備份，與主機共用磁碟，不可防整碟故障。</p><table class="stack"><thead><tr><th>檢查</th><th>正常行為</th><th>異常處理</th></tr></thead><tbody><tr><th>封棒</th><td data-l="正常行為">依已驗前綴及追趕後末棒推算下一棒，重啟亦同。前綴完整，只差下一棒尚未封，收棒後 30 秒內保留原畫面及原時間，不推進檢查點。</td><td data-l="異常處理">已封未回執、中間缺棒或逾時即擋。查來源與封棒紀錄，不補造證據。</td></tr><tr><th>Telegram</th><td data-l="正常行為">首建通知庫提交後、外送前建立標記。找不到聊天室或群組遷移的 400，以及 401、403、404 冷卻 300 秒，429 依 retry_after，無有效值等 30 秒。</td><td data-l="異常處理">逾時、5xx 或無回執列 unknown，人工核對，不自動重送。已有標記卻失庫、空庫、缺表或本輪不符則停送。還原落後的通知庫會重送。</td></tr><tr><th>影子發布</th><td data-l="正常行為">tmf-shadows 只寫私有帳和公開目錄下的 shadows 子目錄。網站仍提供 /shadow.json。</td><td data-l="異常處理">無單獨失敗通知。同棒僅在行情、檢查點、影子程式及輸出摘要均相符才沿用。影子消失先查服務與時間差，並確認主帳仍正常。上線前要驗父目錄不可寫。</td></tr><tr><th>換源</th><td data-l="正常行為">morning、market、freeze 各套用 30-six-feed.conf，接 五分鐘行情檔。</td><td data-l="異常處理">舊即時棒先接入 seed.csv 歷史副本，逐棒查至新檔，缺棒不恢復。market 僅授予行情 CSV 讀權，換檔重驗。舊整理不含新行情，日查錄製與備份空間，不自動刪檔。</td></tr></tbody></table><div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p5">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARBITRAGE</span>05 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>期現貨套利架構<span>ARBITRAGE ENGINE</span></h2><p>買進 00981A 現貨、賣出同量 ETF 期貨，等價差收斂後兩邊都平倉。與台指期主帳及平行比較帳分開記帳。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+<div class="sec"><h3><i>A</i>處理流程<span>WORKFLOW</span></h3>
+<div class="flow"><div class="card "><span class="tag">01 / QUOTES</span><h4>雙邊報價</h4><p>現貨 00981A 最佳買賣價量</p><p>期貨 VXF 最佳買賣價量</p></div>
+<div class="card  arrow"><span class="tag">02 / SPREAD</span><h4>價差計算</h4><p>期貨買價 − 現貨賣價</p><p>任一側更新就重算</p></div>
+<div class="card  arrow"><span class="tag">03 / COST</span><h4>成本檢查</h4><p>手續費、稅、滑價緩衝</p><p>同時檢查買賣價差與掛單量</p></div>
+<div class="card  arrow"><span class="tag">04 / DECISION</span><h4>套利判斷</h4><p>價差 ≥ 50 bp，且預估淨利 ≥ 300 元</p><p>持倉未滿 5 組</p></div>
+<div class="turn"><i></i></div>
+<div class="card done arrow start"><span class="tag">05 / FILL</span><h4>先賣期貨、再買現貨</h4><p>每腿假設延遲 0.3 秒，送達時核對報價、限價與可用量</p><p>現貨買不齊：最多追 2 檔，不行就買回期貨</p></div>
+<div class="card  arrow"><span class="tag">06 / HOLD</span><h4>等待收斂</h4><p>每次報價更新重算出場價差</p><p>未平倉留到下一交易日</p></div>
+<div class="card done arrow"><span class="tag">07 / EXIT</span><h4>出場</h4><p>期貨賣價 − 現貨買價 ≤ 0.01 元</p><p>先買回期貨、再賣現貨，各延遲 0.3 秒</p></div>
+<div class="card  arrow"><span class="tag">08 / BOOK</span><h4>獨立記帳</h4><p>不併入主帳或比較帳的損益</p><p>交易日 13:50 發當日結算</p></div></div></div><div class="duo"><div class="sec"><h3><i>B</i>計算公式<span>FORMULA</span></h3>
+<dl class="formula"><dt>價差（元／受益權單位）</dt><dd>期貨買價 − 現貨賣價</dd>
+<dt>來回成本（元／組）</dt><dd>現貨手續費 × 2 ＋ 現貨證交稅 ＋ 期貨手續費 × 2 ＋ 期貨交易稅 × 2</dd>
+<dt>預估淨利（元／組）</dt><dd>（價差 − 4 × 0.01）× 10,000 − 來回成本</dd>
+<dt>價差（bp）</dt><dd>（期貨買價 − 現貨賣價）÷ 現貨賣價 × 10,000</dd><dt>進場條件</dt><dd>價差 ≥ 50 bp，且預估淨利 ≥ 300 元</dd><dt>出場條件</dt><dd>期貨賣價 − 現貨買價 ≤ 0.01 元</dd></dl>
+<p class="note">預估淨利假設出場時價差歸零。實際在剩 1 檔（0.01 元）時就可出場，平常日每組會再少最多 100 元。最後交易日容許 0.02 元，約少 200 元。</p></div><div class="sec"><h3><i>C</i>計算示意<span>WORKED EXAMPLE</span></h3>
+<table class="sum"><thead><tr><th>項目</th><th>計算</th><th>金額</th></tr></thead><tbody>
+<tr><td>報價</td><td>現貨賣價 25.00 元、期貨買價 25.13 元</td><td>價差 0.13 元（52 bp）</td></tr>
+<tr><td>價差收入</td><td>0.13 × 10,000</td><td>1,300 元</td></tr>
+<tr><td>滑價緩衝</td><td>4 腿 × 0.01 × 10,000</td><td>− 400 元</td></tr>
+<tr><td>現貨手續費</td><td>250,000 × 0.1425% × 0.28 × 2</td><td>− 199.5 元</td></tr>
+<tr><td>現貨證交稅</td><td>250,000 × 0.1%</td><td>− 250 元</td></tr>
+<tr><td>期貨手續費</td><td>20 × 2</td><td>− 40 元</td></tr>
+<tr><td>期貨交易稅</td><td>251,300 × 0.002% × 2</td><td>− 10.1 元</td></tr>
+<tr class="total"><td>預估淨利</td><td>≥ 300 元，且價差 ≥ 50 bp，達到進場門檻</td><td>400.4 元</td></tr></tbody></table>
+<p class="note">假設報價，非實際行情。依這組價位，價差至少要 0.13 元才達門檻：0.12 元只有 48 bp。滑價緩衝只用在進場前的估算，已實現損益不扣。若以現貨 25.20、期貨 25.21 出場，模擬淨利為 697.6 元。</p></div></div><div class="sec"><h3><i>D</i>理論機會與模擬成交<span>OPPORTUNITY VS FILL</span></h3>
+<div class="duo"><div class="fig"><div class="plot" data-chart="delay"></div></div><table class="stack"><thead><tr><th>比較</th><th>理論套利機會</th><th>模擬可成交機會</th></tr></thead><tbody>
+<tr><th>判斷時間</th><td data-l="理論套利機會"><span>報價出現當下</span></td><td data-l="模擬可成交機會"><span>期貨 0.3 秒後，現貨再 0.3 秒後</span></td></tr>
+<tr><th>使用報價</th><td data-l="理論套利機會"><span>當下最佳報價</span></td><td data-l="模擬可成交機會"><span>送達時的五檔掛單</span></td></tr>
+<tr><th>掛單用量</th><td data-l="理論套利機會"><span>不扣已用過的量</span></td><td data-l="模擬可成交機會"><span>同一張掛單只用一次</span></td></tr>
+<tr><th>持倉上限</th><td data-l="理論套利機會"><span>不考慮</span></td><td data-l="模擬可成交機會"><span>最多 5 組</span></td></tr>
+<tr><th>記錄</th><td data-l="理論套利機會"><span>只記時間、長度、最高淨利</span></td><td data-l="模擬可成交機會"><span>記入套利帳</span></td></tr>
+</tbody></table></div><p class="note">例如現貨漲價使整組價差在 0.18 秒消失，只要兩側報價仍有效，0.3 秒時期貨買價和餘量仍滿足賣單，期貨仍可成交。第一腿不重驗整組價差，可能只成交一邊。</p></div><div class="sec"><h3><i>E</i>參數<span>PARAMETERS</span></h3>
+<table class="stack"><thead><tr><th>項目</th><th>設定</th><th>說明</th></tr></thead><tbody>
+<tr><th>商品</th><td data-l="設定"><span>00981A 主動統一台股增長；ETF 期貨 VXF</span></td><td data-l="說明"><span>1 口期貨＝10,000 受益權單位＝現貨 10 張</span></td></tr>
+<tr><th>報價來源</th><td data-l="設定"><span>富邦即時五檔</span></td><td data-l="說明"><span>沒有備援來源；任一側斷線、報價超過 60 秒或資料不完整即停止比對</span></td></tr>
+<tr><th>買賣方向</th><td data-l="設定"><span>買現貨、賣期貨</span></td><td data-l="說明"><span>反向只在分鐘重播實作，預設關閉。即時模擬只接 ENTER_CC</span></td></tr>
+<tr><th>比對時段</th><td data-l="設定"><span>09:00–13:25</span></td><td data-l="說明"><span>13:24:55 後不送新單，13:25 起現貨為收盤集合競價，不以掛單價成交</span></td></tr>
+<tr><th>現貨成本</th><td data-l="設定"><span>手續費 0.1425% × 2.8 折，每次最低 20 元；賣出稅 0.1%</span></td><td data-l="說明"><span>買賣各收一次手續費</span></td></tr>
+<tr><th>期貨成本</th><td data-l="設定"><span>每邊手續費 20 元；交易稅 0.002%</span></td><td data-l="說明"><span>買賣各收一次</span></td></tr>
+<tr><th>滑價緩衝</th><td data-l="設定"><span>每腿 1 檔（0.01 元），來回四腿</span></td><td data-l="說明"><span>每組合計 400 元，只用在進場前的估算；2026/12/23 以前（含當天）的成交，損益也扣了這筆</span></td></tr>
+<tr><th>在途委託</th><td data-l="設定">每腿送達時，兩側原始報價均須在 60 秒內（含）</td><td data-l="說明">現貨或期貨斷線即撤報，與到達同時則撤報優先。單邊未平立即記錄，供後台及通知查詢。過期或斷線時取消未成交第一腿。期貨已成交則保留單邊曝險，待有效報價再處理，逾時不視為平倉</td></tr>
+<tr><th>收盤估算</th><td data-l="設定">13:25 仍未完成的單邊處理</td><td data-l="說明">同日同合約最後可用報價隨帳保存，重啟後只供估值，不得撮合。後台事件、交易列、Telegram 和日報均標示估算。無價時保留未平部位，標示未估、不計損益。完整配對部位可留到次日</td></tr>
+<tr><th>只成交一邊</th><td data-l="設定"><span>現貨最多加價 2 檔去追</span></td><td data-l="說明"><span>還是買不齊或追了會賠，就把期貨買回停損，並記錄次數</span></td></tr>
+<tr><th>報價條件</th><td data-l="設定"><span>現貨買賣價差 ≤ 3 檔；期貨 ≤ 5 檔</span></td><td data-l="說明"><span>現貨掛單 ≥ 10 張，期貨掛單 ≥ 1 口</span></td></tr>
+<tr><th>進出場門檻</th><td data-l="設定"><span>進場價差 ≥ 50 bp 且淨利 ≥ 300 元；出場價差 ≤ 0.01 元</span></td><td data-l="說明"><span>淨利已扣除手續費、稅與滑價緩衝；資金利息目前不算</span></td></tr>
+<tr><th>模擬延遲</th><td data-l="設定"><span>0.3 秒</span></td><td data-l="說明"><span><span class="pill amber">待確認</span> 假設值，尚未以真實委託量測</span></td></tr>
+<tr><th>最大組數</th><td data-l="設定"><span>同時 5 組</span></td><td data-l="說明"><span>每組現貨 10 張＋期貨 1 口</span></td></tr>
+<tr><th>掛單使用限制</th><td data-l="設定"><span>同一張掛單只用一次</span></td><td data-l="說明"><span>該價位消失後再出現才重新計算</span></td></tr>
+<tr><th>期貨最後交易日</th><td data-l="設定"><span>12:00 起不再進場，價差 ≤ 0.02 元或不賠就出場</span></td><td data-l="說明"><span>12:30 起現貨計畫分 5 次賣出，13:25 停止分批，另查單邊。13:30 結算標估算，未售餘量用末價或買價估值，無價不造價</span></td></tr>
+</tbody></table></div>
+<p class="note"><b>分腿成交</b>　第一腿送達不重驗整組價差。若現貨在成交前漲出限價，可能只成交期貨。已配對整組保留，僅處理未配部分。</p>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p6">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>RESEARCH</span>06 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>Fanny 盤感決策研究<span>DECISION RESEARCH</span></h2><p>把 Fanny 的公開貼文整理成可驗證的決策紀錄。到目前為止，沒有一項證明具有交易優勢。</p></div><div class="state amber">研究階段　｜　未接入交易</div></div>
+<div class="zone"><div class="zone-name"><span>離線研究範圍</span><span class="pill amber">未接入交易，不影響主帳或平行比較帳</span></div><div class="sec"><h3><i>A</i>研究流程<span>RESEARCH WORKFLOW</span></h3>
+<div class="flow five"><div class="card "><span class="tag">01 / SOURCE</span><h4>Threads 原始貼文</h4><p>公開貼文與回覆</p></div>
+<div class="card  arrow"><span class="tag">02 / ARCHIVE</span><h4>原文與時間保存</h4><p>發文時間以貼文編號核對</p></div>
+<div class="card  arrow"><span class="tag">03 / LABEL</span><h4>決策事件標註</h4><p>動作、方向、依據</p></div>
+<div class="card  arrow"><span class="tag">04 / ALIGN</span><h4>歷史行情對齊</h4><p>只讀發文前已收完的 K 棒</p></div>
+<div class="card  arrow"><span class="tag">05 / STRUCTURE</span><h4>波浪與結構分析</h4><p>級數、回檔、推進效率</p></div>
+<div class="turn"><i></i></div>
+<div class="card  arrow start"><span class="tag">06 / HYPOTHESIS</span><h4>研究假說</h4><p>先寫定條件再計算</p></div>
+<div class="card  arrow"><span class="tag">07 / BACKTEST</span><h4>歷史驗證</h4><p>與對照行情比較</p></div>
+<div class="card  arrow"><span class="tag">08 / REVIEW</span><h4>獨立審查</h4><p>第二人重標與稽核</p></div>
+<div class="card warn arrow"><span class="tag">09 / FORWARD</span><h4>前瞻驗證</h4><p>目標 100 筆，目前 0 筆</p></div>
+<div class="card warn arrow"><span class="tag">10 / DECISION</span><h4>採用評估</h4><p>尚未進行</p></div></div></div><div class="sec"><h3><i>B</i>主要證據<span>EVIDENCE</span></h3>
+<div class="facts">
+<div><b>44 筆</b><strong>即時進場線索</strong><small>重審後保留 19、存疑 8、排除 17</small></div>
+<div><b>q = 0.095</b><strong>校正後未通過</strong><small>原 +0.61 個寬度的說法已撤回</small></div>
+<div><b>60 筆</b><strong>獨立標註抽查</strong><small>由另一位標註者重標</small></div>
+<div><b>48.3%</b><strong>動作與方向完全一致</strong><small>29／60；動作 71.7%、方向 60.0%</small></div>
+<div><b>0／100</b><strong>前瞻合格樣本</strong><small>滿 100 筆前不看任何效果</small></div></div>
+<p class="note">一個寬度＝發文前 20 根 60 分 K 高低差的中位數。撤回原因：44 筆裡混入持倉、停損更新與回顧；423 個對照中只有 5 個真正同時刻，209 個起算於發文之後。更正日期 2026/12/23。</p></div><div class="sec"><h3><i>C</i>研究項目<span>RESEARCH MATRIX</span></h3>
+<table class="stack"><thead><tr><th>項目</th><th>狀態</th><th>目前結果</th><th>交易系統</th></tr></thead><tbody>
+<tr><th>波浪級數</th><td data-l="狀態"><span><span class="pill amber">尚未證實</span></span></td><td data-l="目前結果"><span>程式選出的級數與她的圖相符約 19／45，結果不穩定</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>母級波浪</th><td data-l="狀態"><span><span class="pill amber">尚未證實</span></span></td><td data-l="目前結果"><span>受阻跌破前低後，母級轉折 6／81，其他情況 5／62，沒有差別</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>雙起漲點</th><td data-l="狀態"><span><span class="pill amber">待確認</span></span></td><td data-l="目前結果"><span>只有個案紀錄，找不到獨立驗證文件</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>第二腳確認</th><td data-l="狀態"><span><span class="pill ">暫停研究</span></span></td><td data-l="目前結果"><span>第二腳墊高 215 次，與對照差 −0.03 個寬度（95% 區間 −0.41～+0.34）；定義過寬，暫緩</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>修正結束</th><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="目前結果"><span>三段修正進場測試未通過，不採用；原始報告位置待確認</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>上攻失敗</th><td data-l="狀態"><span><span class="pill amber">尚未證實</span></span></td><td data-l="目前結果"><span>假突破狀態之後的走勢，與一般行情分不出差別</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>推進效率</th><td data-l="狀態"><span><span class="pill amber">尚未證實</span></span></td><td data-l="目前結果"><span>突破後第 4～9 根才看得出差異，屬事後特徵，不能事前使用</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>波浪斜率</th><td data-l="狀態"><span><span class="pill blue">探索性發現</span></span></td><td data-l="目前結果"><span>個案可描述局部推動，沒有固定門檻</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>突破保留能力</th><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="目前結果"><span>扣除前段漲幅影響後剩 3.7 個百分點（95% 區間 −0.9～+8.3），不成立</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>進場及不交易決策</th><td data-l="狀態"><span><span class="pill amber">前瞻驗證：未開始</span></span></td><td data-l="目前結果"><span>規則已定稿，合格樣本 0／100；即時留存機制尚未具備</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+<tr><th>持倉與出場管理</th><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="目前結果"><span>沒有一種出場法可靠優於「賺一個寬度就全部出場」</span></td><td data-l="交易系統"><span>未接入</span></td></tr>
+</tbody></table></div><div class="sec"><h3><i>D</i>原研究紀錄（依表列日期）<span>VALIDATION STATUS</span></h3>
+<table class="stack"><thead><tr><th>階段</th><th>進度</th><th>狀態</th><th>說明</th><th>更新日期</th></tr></thead><tbody>
+<tr><th>決策事件整理</th><td data-l="進度"><span>497 筆</span></td><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="說明"><span>貼文、留言與圖片合計</span></td><td data-l="更新日期"><span>2026/12/23</span></td></tr>
+<tr><th>獨立標註抽查</th><td data-l="進度"><span>60／60 筆</span></td><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="說明"><span>31 筆分歧已逐筆分類；22 筆修改建議未套用</span></td><td data-l="更新日期"><span>2026/12/23</span></td></tr>
+<tr><th>即時進場線索重審</th><td data-l="進度"><span>44／44 筆</span></td><td data-l="狀態"><span><span class="pill teal">已完成研究</span></span></td><td data-l="說明"><span>只有 19 筆能單靠當篇文字保留</span></td><td data-l="更新日期"><span>2026/12/23</span></td></tr>
+<tr><th>分批進場（同風險）</th><td data-l="進度"><span>2,193 件</span></td><td data-l="狀態"><span><span class="pill red">已撤回</span></span></td><td data-l="說明"><span>口數計算用到進場後才知道的資料</span></td><td data-l="更新日期"><span>2026/12/23</span></td></tr>
+<tr><th>前瞻驗證 v1</th><td data-l="進度"><span>0／100 筆</span></td><td data-l="狀態"><span><span class="pill amber">前瞻驗證：未開始</span></span></td><td data-l="說明"><span>收件期間 2026/12/24–2032/12/31；5 分鐘內留存與判定尚無機制</span></td><td data-l="更新日期"><span>2026/12/23</span></td></tr>
+<tr><th>每日盲測</th><td data-l="進度"><span>滿 40 個定案日才檢討</span></td><td data-l="狀態"><span><span class="pill blue">前瞻驗證中</span></span></td><td data-l="說明"><span>開盤前鎖定劇本，收盤後模擬對帳</span></td><td data-l="更新日期"><span>2026/12/22</span></td></tr>
+</tbody></table>
+<p class="note">她明確寫出商品與成交的貼文極少：過去 4,156 則中，同時符合前瞻條件兩項文字要求的為 0 則。條件是否調整尚未決定。</p></div><div class="block-line"><hr><span class="pill amber">研究只讀行情，不回寫交易</span><hr></div></div>
+<p class="note">交易日 08:20 的盤感早報（切換後須先換源）與舊訊號旁註（切換時停用）是閱讀用文字，不改變任何訊號、口數或停損。</p>
+<p class="note"><b>第 23 輪</b>　每題在指定切點判斷一次。全新組排除已閱或重疊行情，背景組只許前段已閱，另行統計。核對封存雜湊後分開評方向與操作，不作交易訊號。</p>
+<div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li><li><i class="d"></i>研究範圍，未接入交易</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+<section class="sheet" id="p7">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>STRATEGY</span>07 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>核心策略規格與交易時序<span>STRATEGY SPECIFICATIONS</span></h2><p>主帳 B_V3 採③⑧①④②及 TOM_M3。⑤改為影子。口數與日盤規則見本頁末。</p></div><div class="state ">線上模擬　｜　不下實單</div></div>
+<div class="sec"><h3><i>A</i>四支核心策略比較<span>COMPARISON</span></h3>
+<table class="stack spec"><thead><tr><th>項目</th><th>③ 多空分界</th><th>⑧ 早盤缺口 V2</th><th>① 趨勢回檔</th><th>④ 時間窗 55 根</th></tr></thead><tbody>
+<tr><th>交易方向</th><td data-l="③ 多空分界"><span>多、空</span></td><td data-l="⑧ 早盤缺口 V2"><span>只做多</span></td><td data-l="① 趨勢回檔"><span>多、空</span></td><td data-l="④ 時間窗 55 根"><span>多、空</span></td></tr>
+<tr><th>訊號商品</th><td data-l="③ 多空分界"><span>台指期近月</span></td><td data-l="⑧ 早盤缺口 V2"><span>台指期近月</span></td><td data-l="① 趨勢回檔"><span>台指期近月</span></td><td data-l="④ 時間窗 55 根"><span>台指期近月</span></td></tr>
+<tr><th>模擬部位</th><td data-l="③ 多空分界"><span>微台 2 口</span></td><td data-l="⑧ 早盤缺口 V2"><span>微台 2 口</span></td><td data-l="① 趨勢回檔"><span>微台 2 口</span></td><td data-l="④ 時間窗 55 根"><span>微台 2 口</span></td></tr>
+<tr><th>K 棒週期</th><td data-l="③ 多空分界"><span>60 分</span></td><td data-l="⑧ 早盤缺口 V2"><span>5 分；R 用日盤高低差</span></td><td data-l="① 趨勢回檔"><span>60 分</span></td><td data-l="④ 時間窗 55 根"><span>60 分</span></td></tr>
+<tr><th>交易時段</th><td data-l="③ 多空分界"><span>日盤、夜盤</span></td><td data-l="⑧ 早盤缺口 V2"><span>09:00–11:00</span></td><td data-l="① 趨勢回檔"><span>日盤、夜盤</span></td><td data-l="④ 時間窗 55 根"><span>日盤、夜盤</span></td></tr>
+<tr><th>進場條件</th><td data-l="③ 多空分界"><span>收盤向上穿越多方線做多；向下穿越空方線做空</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:45 開盤 − 同日 04:55 那根收盤 &gt; 0.15R，且 R ≥ 100 點</span></td><td data-l="① 趨勢回檔"><span>母級方向相同，回檔 0.5～0.786</span></td><td data-l="④ 時間窗 55 根"><span>ZigZag 1.2% 轉折極值後剛好 55 根有效棒，價位未被突破</span></td></tr>
+<tr><th>確認條件</th><td data-l="③ 多空分界"><span>量 &gt; 前 20 根均量；實體 ≥ 全長 50%</span></td><td data-l="⑧ 早盤缺口 V2"><span>08:55 那根收盤 &gt; 08:45 開盤</span></td><td data-l="① 趨勢回檔"><span>回檔均量 &lt; 推動均量 × 0.9；出現觸發 K 棒</span></td><td data-l="④ 時間窗 55 根"><span>第 55 根有效棒收完</span></td></tr>
+<tr><th>停損</th><td data-l="③ 多空分界"><span>min（進場價 20%，1,000 點）</span></td><td data-l="⑧ 早盤缺口 V2"><span>0.25R，無條件進位到整數點；上限 1,000 點</span></td><td data-l="① 趨勢回檔"><span>回檔極值外 25 點；上限 1,000 點</span></td><td data-l="④ 時間窗 55 根"><span>min（進場價 20%，1,000 點）</span></td></tr>
+<tr><th>停利</th><td data-l="③ 多空分界"><span>順向 3% 減一口，另一口保留原停損</span></td><td data-l="⑧ 早盤缺口 V2"><span>無固定停利</span></td><td data-l="① 趨勢回檔"><span>回檔極值 ± 1.618 × 推動幅度</span></td><td data-l="④ 時間窗 55 根"><span>無固定停利</span></td></tr>
+<tr><th>出場</th><td data-l="③ 多空分界"><span>多單：收盤 &lt; 空方線。空單：收盤 &gt; 多方線</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00 開盤</span></td><td data-l="① 趨勢回檔"><span>目標、60 分 K 確認保本與 MA5、滿 6 根無進展、滿 200 根</span></td><td data-l="④ 時間窗 55 根"><span>有效棒收盤反穿轉折價，或持有滿 55 根（含低量棒）</span></td></tr>
+<tr><th>固定時間出場</th><td data-l="③ 多空分界"><span>無</span></td><td data-l="⑧ 早盤缺口 V2"><span>11:00</span></td><td data-l="① 趨勢回檔"><span>無</span></td><td data-l="④ 時間窗 55 根"><span>無</span></td></tr>
+<tr><th>重複進場</th><td data-l="③ 多空分界"><span>持倉中不加碼；平倉後須新訊號</span></td><td data-l="⑧ 早盤缺口 V2"><span>每日最多 1 次</span></td><td data-l="① 趨勢回檔"><span>持倉中不加碼；平倉後須新訊號</span></td><td data-l="④ 時間窗 55 根"><span>持倉中不加碼；同一轉折只判斷 1 次</span></td></tr>
+</tbody></table></div><div class="sec"><h3><i>B</i>交易時序（僅示意③⑧①④）<span>TRADING HOURS</span></h3>
+<div class="clock"><div class="track "><h4>交易時段<small>台北時間</small></h4><div class="rail"><div class="span day" style="--a:0;--b:5">日盤</div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span night" style="--a:6.25;--b:20.25">夜盤</div><div class="span no" style="--a:20.25;--b:24">休市</div></div></div><div class="track "><h4>⑧<small>早盤缺口</small></h4><div class="rail"><div class="span no slim" style="--a:0;--b:0.25"></div><div class="span hold" style="--a:0.25;--b:2.25">持倉</div><div class="span no" style="--a:2.25;--b:24">不進場</div><i class="dot go" style="--a:0.25"></i><i class="dot end" style="--a:2.25"></i></div></div><div class="track "><h4>③①④<small>訊號確認</small></h4><div class="rail"><i class="dot " style="--a:1"></i><i class="dot " style="--a:2"></i><i class="dot " style="--a:3"></i><i class="dot " style="--a:4"></i><i class="dot " style="--a:5"></i><i class="dot " style="--a:7.25"></i><i class="dot " style="--a:8.25"></i><i class="dot " style="--a:9.25"></i><i class="dot " style="--a:10.25"></i><i class="dot " style="--a:11.25"></i><i class="dot " style="--a:12.25"></i><i class="dot " style="--a:13.25"></i><i class="dot " style="--a:14.25"></i><i class="dot " style="--a:15.25"></i><i class="dot " style="--a:16.25"></i><i class="dot " style="--a:17.25"></i><i class="dot " style="--a:18.25"></i><i class="dot " style="--a:19.25"></i><i class="dot " style="--a:20.25"></i></div></div><div class="track "><h4>③①④<small>允許進場</small></h4><div class="rail"><div class="span can" style="--a:0;--b:5"></div><div class="span no slim" style="--a:5;--b:6.25"></div><div class="span can" style="--a:6.25;--b:20.25"></div><div class="span no" style="--a:20.25;--b:24">不進場</div><i class="dot go" style="--a:0"></i><i class="dot go" style="--a:1"></i><i class="dot go" style="--a:2"></i><i class="dot go" style="--a:3"></i><i class="dot go" style="--a:4"></i><i class="dot go" style="--a:6.25"></i><i class="dot go" style="--a:7.25"></i><i class="dot go" style="--a:8.25"></i><i class="dot go" style="--a:9.25"></i><i class="dot go" style="--a:10.25"></i><i class="dot go" style="--a:11.25"></i><i class="dot go" style="--a:12.25"></i><i class="dot go" style="--a:13.25"></i><i class="dot go" style="--a:14.25"></i><i class="dot go" style="--a:15.25"></i><i class="dot go" style="--a:16.25"></i><i class="dot go" style="--a:17.25"></i><i class="dot go" style="--a:18.25"></i><i class="dot go" style="--a:19.25"></i></div></div><div class="track "><h4>長假前<small>一般日 13:30</small></h4><div class="rail"><div class="span can" style="--a:0;--b:4.75">可進場</div><div class="span no" style="--a:4.75;--b:24">禁新倉，原單可續抱</div></div></div><div class="track "><h4>長假前<small>結算日 13:25</small></h4><div class="rail"><div class="span can" style="--a:0;--b:4.666667">可進場</div><div class="span no" style="--a:4.666667;--b:24">禁新倉，原單可續抱</div></div></div><div class="track hours"><h4><small></small></h4><div class="rail"><span class="hr" style="--a:0">08:45</span><span class="hr" style="--a:2.25">11:00</span><span class="hr" style="--a:5">13:45</span><span class="hr" style="--a:6.25">15:00</span><span class="hr" style="--a:9.25">18:00</span><span class="hr" style="--a:12.25">21:00</span><span class="hr" style="--a:15.25">00:00</span><span class="hr" style="--a:20.25">05:00</span><span class="hr" style="--a:24">08:45</span></div></div></div><ul class="keys"><li><i class="dot"></i>60 分 K 收盤，訊號確認</li><li><i class="dot go"></i>進場成交時點</li><li><i class="dot end"></i>⑧ 到時出場</li><li><i class="span can"></i>允許進場</li><li><i class="span no"></i>禁止進場或休市</li></ul>
+<p class="note">13:45 收盤確認的訊號在 15:00 夜盤開盤進場；05:00 確認的在 08:45 日盤開盤進場。結算日近月合約 13:30 收盤，最後一根提前確認。長假為休市至少 3 個日曆天。七帳六支策略一律從假前最後交易日 13:30 起禁開新倉，結算日提前至 13:25，以 5 分棒起點判斷。已有部位不因長假平倉，停損和策略出場照常。假後日盤 08:45 恢復進場。舊基準回測仍採假前平倉。缺棒停算例外見第 2 頁。</p></div><div class="sec"><h3><i>C</i>策略圖解<span>STRATEGY DETAIL</span></h3>
+<article class="strategy"><header><span class="tag">S3 / BREAKOUT LINE</span><h4>③ 多空分界</h4><span class="pill ">3% 減一口</span><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>多方線＝最近兩個已確認轉折高點中較低者；空方線＝最近兩個已確認轉折低點中較低者</li><li>做多：前一根收盤 ≤ 多方線，本根收盤 &gt; 多方線，且收盤 &gt; 開盤。<br>做空：前一根收盤 ≥ 空方線，本根收盤 &lt; 空方線，且收盤 &lt; 開盤</li><li>本根成交量 &gt; 前 20 根平均成交量</li><li>｜收盤 − 開盤｜ ≥ 0.5 ×（最高 − 最低）</li></ol><h5>出場：任一成立</h5><ul><li>多單：60 分收盤 &lt; 當時空方線，下一根開盤出</li><li>空單：60 分收盤 &gt; 當時多方線，下一根開盤出</li><li>觸及停損價</li></ul></div>
+<div class="view"><div class="plot" data-chart="s3"></div><ul class="marks"><li><i>A</i>訊號確認：收盤 38,400 &gt; 多方線 38,300，量 3,300 &gt; 均量 1,415</li><li><i>B</i>模擬進場：下一根開盤 38,400</li><li><i>C</i>出場確認：收盤 38,590 &lt; 空方線 38,620</li><li><i>D</i>模擬出場：下一根開盤 38,590，每口淨 +182 點，兩口共 +3,640 元</li></ul></div></div>
+<div class="params"><div><h5>參數</h5><p>ZigZag 1.2%；最近 301 根有效 60 分 K</p></div><div><h5>停損距離</h5><p>min（進場價 × 20%，1,000 點）。目前指數水準下固定為 1,000 點</p></div><div><h5>限制</h5><p>成交量 ≤ 5 口的 K 棒不列入計算</p></div><div><h5>訊號失效</h5><p>下一根開盤未通過風控即作廢，不補進</p></div></div></article><article class="strategy"><header><span class="tag">S8 / OPENING GAP</span><h4>⑧ 早盤缺口 V2</h4><span class="pill ">5 分 K</span><span class="pill ">只做多</span></header>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>R＝前 20 個日盤（最高 − 最低）的平均，且 R ≥ 100 點</li><li>08:45 開盤 − 同日 04:55 那根 5 分 K 收盤（週一或休市後若缺同日棒則不進） &gt; 0.15 × R</li><li>08:55 那根 5 分 K 收盤（09:00）&gt; 08:45 開盤</li><li>夜盤最後一根與日盤為同一合約，且 08:45 起三根 5 分 K 連續</li></ol><h5>出場：任一成立</h5><ul><li>11:00 開盤無條件出場</li><li>觸及停損價：進場價 − ⌈0.25 × R⌉</li></ul></div>
+<div class="view"><div class="plot" data-chart="s8"></div><ul class="marks"><li><i>A</i>夜盤最後一根收盤 38,000</li><li><i>B</i>日盤開盤 38,180：缺口 180 點 &gt; 0.15R＝90 點</li><li><i>C</i>訊號確認：09:00 收 38,232 &gt; 38,180</li><li><i>D</i>模擬進場：09:00 開盤 38,232</li><li><i>E</i>模擬出場：11:00 開盤 38,435，每口淨 +195 點，兩口共 +3,900 元</li></ul></div></div>
+<div class="params"><div><h5>參數</h5><p>R 取 20 日；缺口 0.15R；停損 0.25R</p></div><div><h5>示意假設</h5><p>R＝600 點，停損距離 150 點，停損價 38,082</p></div><div><h5>限制</h5><p>一天最多一次；價格不做換月調整</p></div><div><h5>訊號失效</h5><p>換月、夜盤缺最後一根、前三根不連續，當日不交易</p></div></div></article><article class="strategy"><header><span class="tag">S1 / PULLBACK</span><h4>① 趨勢回檔</h4><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>母級方向：ZigZag 3% 最後確認的轉折為低點只做多，為高點只做空</li><li>推動段 p1→p2 與回檔點 x 由 ZigZag 1% 判定，x 出現在最近 2 根內且未再被突破</li><li>回檔幅度 0.5 ≤ ｜p2 − x｜÷｜p2 − p1｜ ≤ 0.786</li><li>回檔段每根均量 &lt; 推動段每根均量 × 0.9</li><li>觸發（做多）：收紅且收盤 &gt; 前一根最高；或下影線 &gt; 1.5 × 實體且收盤 ≥ 開盤。做空相反</li><li>收盤尚未到 p2，且 0 &lt; 收盤到停損的距離 ≤ 0.5 × 推動幅度</li></ol><h5>出場：任一成立</h5><ul><li>目標：x ± 1.618 × 推動幅度</li><li>每根 5 分 K 累計持倉後最有利價格。觸及 p2 後仍沿用原停損，處理該根已收 60 分 K 時，才在下一根 60 分 K 的首根 5 分 K 開盤將停損移至進場價，仍扣成本</li><li>啟動保本當次起，若已收 60 分 K 多單收盤 &lt; MA5 或空單收盤 &gt; MA5，該次開盤即出場，不要求前後兩根穿越</li><li>未到 p2 且滿 6 根，獲利 &lt; 0.5 × 停損距離</li><li>持有滿 200 根，或觸及停損價</li></ul></div>
+<div class="view"><div class="plot" data-chart="s1"></div><ul class="marks"><li><i>A</i>p1＝37,000，推動起點</li><li><i>B</i>p2＝38,000，推動幅度 1,000 點</li><li><i>C</i>x＝37,400，回檔 0.6</li><li><i>D</i>訊號確認：收 37,650 &gt; 前一根最高 37,575；次根開盤 37,650 進場</li><li><i>E</i>觸及 p2，這根仍守 37,375。下一根 60 分 K 開盤才移到 37,650</li><li><i>F</i>前一根收盤跌破 MA5，本根開盤 38,200 出場，每口淨 +542 點，兩口共 +10,840 元</li></ul></div></div>
+<div class="params"><div><h5>參數</h5><p>推動級別 1%；母級 3%；MA5</p></div><div><h5>停損距離</h5><p>x 外 25 點起算，上限 1,000 點；示意為 275 點</p></div><div><h5>限制</h5><p>兩口同進同出</p></div><div><h5>訊號失效</h5><p>x 被突破、超過 2 根未觸發、收盤已達 p2，或開盤越過停損價</p></div></div></article><article class="strategy"><header><span class="tag">S4 / TIME WINDOW</span><h4>④ 時間窗 55 根</h4><span class="pill ">60 分 K</span><span class="pill ">多、空</span></header>
+<div class="in"><div class="rules"><h5>進場：全部成立</h5><ol><li>ZigZag 1.2% 已確認的轉折點，由極值棒後起算，剛好 55 根有效 60 分 K（量 &gt; 5 口），不從確認棒起算</li><li>轉折為低點：其後 55 根最低價都 ≥ 轉折價 → 做多。<br>轉折為高點：其後 55 根最高價都 ≤ 轉折價 → 做空</li></ol><h5>出場：任一成立</h5><ul><li>只看成交量 &gt; 5 口的 60 分 K。多單：收盤 &lt; 轉折價；空單：60 分收盤 &gt; 轉折價，下一根開盤出</li><li>持有滿 55 根已收 60 分 K（含量 ≤ 5 口），下一根開盤出</li><li>觸及停損價</li></ul></div>
+<div class="view"><div class="plot" data-chart="s4"></div><ul class="marks"><li><i>A</i>轉折低點 37,600</li><li><i>B</i>第 55 根有效棒收完，期間未跌破，訊號確認</li><li><i>C</i>模擬進場：下一根開盤 38,350</li><li><i>D</i>出場確認：收盤 37,560 &lt; 37,600</li><li><i>E</i>模擬出場：下一根開盤 37,560，每口淨 −798 點，兩口共 −15,960 元</li></ul></div></div>
+<div class="params"><div><h5>參數</h5><p>ZigZag 1.2%；55 根</p></div><div><h5>停損距離</h5><p>min（進場價 × 20%，1,000 點）。示意停損價 37,350</p></div><div><h5>限制</h5><p>低量棒不計入進場等待，也不觸發反穿出場，但計入持有期限</p></div><div><h5>訊號失效</h5><p>55 根有效棒內任一根突破轉折價；或未通過風控</p></div></div></article>
+<p class="note">圖中價格與成交量為示意資料，不是歷史行情，也不代表績效。圖解用來說明規則，不能取代逐棒驗算。空心 K 棒為收高，實心為收低；綠色三角為進場，紅色方塊為出場。</p></div>
+<div class="sec"><h3><i>D</i>主帳②與影子⑤的進出場<span>ADDITIONAL STRATEGIES</span></h3>
+<p class="note">策略編號沿用原始 12 支策略。以下兩支都能做多、做空，僅在 60 分 K 收完後判斷。下列時間為台北時間，帳戶限額與同棒進場順序見第 3 頁。</p>
+<article id="mod-S02" class="strategy"><header><span class="tag">S2 / VOLUME BREAKOUT</span><h4>② 帶量突破</h4><span class="pill">主帳與②獨立帳</span><span class="pill">60 分 K</span></header>
+<div class="in"><div class="rules"><h5>進場須全部成立</h5><ol>
+<li>依訊號棒起點加 60 分鐘判斷，限 09:00–13:00 或 21:00–次日 01:00，含端點。排除日盤 08:45 起始的第一根。</li>
+<li>最近 3 根含本根，至少一根布林帶寬度的百分位 ≤ 20%。</li>
+<li>收盤高於前 20 根最高價做多，低於前 20 根最低價做空。成交量須大於前 20 根均量的 1.5 倍。</li></ol></div>
+<div class="rules"><h5>初始停損與出場</h5><ul>
+<li>多單取訊號低點與成交價減 1.5 倍 ATR14 兩者較低值。空單取訊號高點與成交價加 1.5 倍 ATR14 兩者較高值。再套用千點上限。</li>
+<li>每根小時棒確認後，多單以持倉最高價減 2.5 倍最新 ATR14 收緊停損，空單用持倉最低價加 2.5 倍。下一根起生效，只收緊、不放寬。</li>
+<li>進場棒算第 1 根。第 8 根收盤虧損，且第 2 至 8 根多單未突破第 1 根高點、空單未跌破第 1 根低點，下一根開盤出場。</li>
+</ul></div></div>
+<div class="params"><div><h5>布林帶寬度</h5><p>20 根收盤價的母體標準差 × 4，除以 20 根收盤均價。</p></div><div><h5>百分位</h5><p>近 100 個有效寬度中，小於或等於本根寬度的占比，含本根。</p></div><div><h5>ATR14</h5><p>最近 14 根真實波幅的算術平均。</p></div><div><h5>前 20 根</h5><p>高低價與均量均排除訊號棒。</p></div></div></article>
+<article id="mod-S05" class="strategy"><header><span class="tag">S5 / GMMA</span><h4>⑤ 顧比複合均線</h4><span class="pill">僅⑤影子帳，兩口</span><span class="pill">60 分 K</span></header>
+<div class="in"><div class="rules"><h5>進場條件首次成立</h5><ol>
+<li>多單須短組最低線高於長組最高線，且 EMA60 高於 3 根有效棒前。</li>
+<li>空單須短組最高線低於長組最低線，且 EMA60 低於 3 根有效棒前。</li>
+<li>前一根有效棒未同時滿足該方向的兩個條件，本根同時滿足才觸發。</li></ol></div>
+<div class="rules"><h5>出場與保護</h5><ul>
+<li>多單收盤低於長組最低線，且短組最低線低於長組最高線，下一根開盤出。</li>
+<li>空單收盤高於長組最高線，且短組最高線高於長組最低線，下一根開盤出。</li>
+<li>初始停損距離取進場價的 20% 與 1,000 點兩者較小值。低量棒不判斷均線出場，盤中停損仍生效。</li></ul></div></div>
+<div class="params"><div><h5>短組 EMA</h5><p>3、5、8、10、12、15</p></div><div><h5>長組 EMA</h5><p>30、35、40、45、50、60</p></div><div><h5>有效棒</h5><p>成交量大於 5 口，依收盤價計算指數移動平均。</p></div><div><h5>初始觀察期</h5><p>前 61 根有效棒不發進場訊號。</p></div></div></article></div>
+<div class="sec"><h3><i>E</i>分批出場與日盤策略<span>POSITION RULES</span></h3><table class="stack"><thead><tr><th>帳戶</th><th>入場及口數</th><th>停損與出場</th></tr></thead><tbody><tr><th>③ 主帳與對照</th><td data-l="入場及口數"><span>原多空訊號各進 2 口。觸價距離為初次報價 × 3% 後無條件進位至整點，換月只移價，不重算距離。</span></td><td data-l="停損與出場"><span>同價先處理應全出的停損與目標，再處理③。達標只出 1 口。餘口原停損及分界出場不改。未達標前遇出場訊號兩口同出。</span></td></tr><tr><th>TOM_M3 主帳與對照</th><td data-l="入場及口數"><span>前一交易日與今日月份不同且已有 20 個日盤。08:45 做多 2 口。拒單不追。</span></td><td data-l="停損與出場"><span>開盤 − 3R，無千點上限。含進場日第 3 個日盤收盤出，夜盤仍檢查停損。</span></td></tr><tr><th>⑤ GMMA5 影子</th><td data-l="入場及口數"><span>依上方顧比多空條件進 2 口。</span></td><td data-l="停損與出場"><span>同進同出，方向改變或停損依⑤原規則。</span></td></tr><tr><th>TSMOM60_SHORT 影子</th><td data-l="入場及口數"><span>昨日調整收盤低於以今日為準往前第 60 個交易日的調整收盤，08:45 只放空 1 口，非減碼剩餘。</span></td><td data-l="停損與出場"><span>開盤 ＋ 2R，無千點上限。當日日盤收盤出場，不過夜。</span></td></tr><tr><th>S3_BE 影子</th><td data-l="入場及口數"><span>與③同訊號及首口減碼。每次 2 口。</span></td><td data-l="停損與出場"><span>減碼後立刻把餘口停損移至平移後進場價。同棒回碰可出，保本價未含成本，正常回碰仍扣 80 元。</span></td></tr></tbody></table></div><p class="note">R 是前 20 個完整日盤各自高減低的平均。TOM 與日盤空頭的 3R、2R 停損可能含小數，模擬不強制取整，實際報價最小單位為 1 點。③均量示意須用完整 20 根，僅憑圖中截段不能重算。日收取 13:40 棒收盤，結算取 13:25 棒收盤。三本影子各自計算 15% 回撤。保本影子提前出清後可以接下一個新訊號，交易筆數可能和③不同。</p><div class="foot"><ul><li><i class="a"></i>資料與訊號流向</li><li><i class="t"></i>執行、已完成</li><li><i class="w"></i>待確認、限制</li><li><i class="x"></i>異常</li></ul><div>六＋三 B_V3 R2 · 已切換模擬</div></div>
+</div></section>
+</main>
+<noscript><p style="padding:20px">時間軸與 K 棒示意圖需要開啟 JavaScript。</p></noscript>
+<script>
+function returnToFigure(){document.getElementById('backFig').href='architecture.html'+location.hash}
+returnToFigure();addEventListener('hashchange',returnToFigure);
+</script>
+<script>// 架構圖專用：K 棒示意圖、時間軸、泳道連線。依容器實際寬度重畫，手機上的字不會跟著縮小。
+// 四張策略示意圖的 K 棒是編出來的，但訊號、進場、停損和出場位置都用策略程式算過。
+const C = {navy: '#122c49', flow: '#2862a6', teal: '#00786f', sub: '#52677b', line: '#dfe8f0', red: '#a8322b', amber: '#8c570c', dash: '#879eae'};
+const el = (tag, at, inner = '') => '<' + tag + Object.entries(at).map(([k, v]) => ' ' + k + '="' + v + '"').join('') + '>' + inner + '</' + tag + '>';
+const txt = (x, y, s, o = {}) => el('text', {x, y, 'font-size': o.size || 13, fill: o.fill || C.sub, 'text-anchor': o.at || 'start',
+  stroke: '#fff', 'stroke-width': o.halo ?? 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round'}, s);
+const seg = (x1, y1, x2, y2, stroke, w = 1.5, dash = '') => el('line', {x1, y1, x2, y2, stroke, 'stroke-width': w, 'stroke-dasharray': dash || 'none'});
+const svg = (w, h, name, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" height="' + h + '" role="img" aria-label="' + name + '">' + body + '</svg>';
+
+// 每根 K 棒：[開, 高, 低, 收, 量]
+const K = {"s3":{"bars":[[38030,38075,38008,38040,1300],[38040,38172,38022,38150,1500],[38150,38308,38102,38260,1250],[38260,38400,38225,38350,1600],[38350,38368,38182,38210,1400],[38210,38245,38038,38060,1300],[38060,38082,37882,37900,1500],[37900,37948,37700,37760,1250],[37760,37868,37725,37840,1600],[37840,37998,37812,37980,1400],[37980,38145,37958,38110,1300],[38110,38300,38092,38240,1500],[38240,38288,38132,38180,1250],[38180,38208,38005,38040,1600],[38040,38058,37892,37920,1400],[37920,37955,37800,37850,1300],[37850,37982,37832,37960,1500],[37960,38138,37912,38090,1250],[38090,38248,38055,38220,1600],[38220,38430,38205,38400,3300],[38400,38555,38378,38520,1300],[38520,38712,38502,38690,1500],[38690,38928,38642,38880,1250],[38880,39150,38845,39070,1600],[39070,39088,38902,38930,1400],[38930,38965,38778,38800,1300],[38800,38822,38620,38680,1500],[38680,38868,38632,38820,1250],[38820,39018,38785,38990,1600],[38990,39198,38962,39180,1400],[39180,39395,39158,39360,1300],[39360,39500,39342,39450,1500],[39450,39498,39252,39300,1250],[39300,39328,39105,39140,1600],[39140,39158,38950,39010,1400],[39010,39195,38988,39160,1300],[39160,39352,39142,39330,1500],[39330,39560,39282,39480,1250],[39480,39508,39355,39390,1600],[39390,39408,39182,39210,1400],[39210,39245,38998,39020,1300],[39020,39042,38812,38830,1500],[38830,38878,38542,38590,1250],[38590,38618,38475,38510,1600]],"bull":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,38300,39150,39150,39150,39150,39150,39150,39500,39500,39500,39500],"bear":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,37700,37700,37700,37700,37700,37700,37700,37700,37700,37700,37700,37700,37700,37700,37800,37800,37800,37800,37800,37800,37800,37800,38620,38620,38620,38620,38620,38620,38620],"sig":19,"exit":42},"s1":{"bars":[[37330,37365,37218,37240,1400],[37240,37262,37102,37120,1300],[37120,37168,37000,37040,1500],[37040,37208,37005,37180,1900],[37180,37378,37152,37360,2100],[37360,37465,37338,37430,1800],[37430,37632,37412,37610,2200],[37610,37808,37562,37760,2000],[37760,37878,37725,37850,1900],[37850,38000,37822,37950,1700],[37950,37985,37848,37870,1200],[37870,37892,37742,37760,1100],[37760,37808,37592,37640,1250],[37640,37668,37525,37560,1050],[37560,37575,37400,37470,1150],[37470,37670,37455,37650,1600],[37650,37762,37632,37740,1500],[37740,37948,37692,37900,1700],[37900,38040,37865,38010,1800],[38010,38168,37982,38150,1600],[38150,38315,38128,38280,1500],[38280,38450,38262,38390,1550],[38390,38438,38292,38340,1200],[38340,38368,38265,38300,1250],[38300,38318,38172,38200,1500],[38200,38235,38128,38150,1300]],"ma":[37244.0,37258.0,37220.0,37182.0,37188.0,37226.0,37324.0,37468.0,37602.0,37720.0,37808.0,37838.0,37814.0,37756.0,37660.0,37616.0,37612.0,37664.0,37754.0,37890.0,38016.0,38146.0,38234.0,38292.0,38302.0,38276.0],"sig":15,"exit":24,"stop":37375,"p2":38000,"goal":39018},"s4":{"bars":[[37780,37935,37758,37900,1300],[37900,37922,37742,37760,1500],[37760,37808,37600,37640,1250],[37640,37788,37605,37760,1600],[37760,37868,37732,37850,1400],[37850,37995,37828,37960,1300],[37960,38042,37942,38020,1500],[38020,38148,37972,38100,1250],[38100,38128,37995,38030,1600],[38030,38048,37912,37940,1400],[37940,38035,37918,38000,1300],[38000,38092,37982,38070,1500],[38070,38168,38022,38120,1250],[38120,38148,38025,38060,1600],[38060,38078,37952,37980,1400],[37980,38015,37888,37910,1300],[37910,37982,37892,37960,1500],[37960,38068,37912,38020,1250],[38020,38128,37985,38100,1600],[38100,38188,38072,38170,1400],[38170,38205,38098,38120,1300],[38120,38142,38042,38060,1500],[38060,38148,38012,38100,1250],[38100,38178,38065,38150,1600],[38150,38168,38052,38080,1400],[38080,38115,37998,38020,1300],[38020,38042,37952,37970,1500],[37970,38078,37922,38030,1250],[38030,38128,37995,38100,1600],[38100,38158,38072,38140,1400],[38140,38235,38118,38200,1300],[38200,38222,38142,38160,1500],[38160,38208,38062,38110,1250],[38110,38168,38075,38140,1600],[38140,38218,38112,38200,1400],[38200,38285,38178,38250,1300],[38250,38272,38172,38190,1500],[38190,38238,38092,38140,1250],[38140,38168,38065,38100,1600],[38100,38178,38072,38160,1400],[38160,38245,38138,38210,1300],[38210,38272,38192,38250,1500],[38250,38348,38202,38300,1250],[38300,38328,38225,38260,1600],[38260,38278,38172,38200,1400],[38200,38285,38178,38250,1300],[38250,38312,38232,38290,1500],[38290,38338,38212,38260,1250],[38260,38338,38225,38310,1600],[38310,38328,38232,38260,1400],[38260,38355,38238,38320,1300],[38320,38342,38262,38280,1500],[38280,38358,38232,38310,1250],[38310,38378,38275,38350,1600],[38350,38368,38292,38320,1400],[38320,38375,38298,38340,1300],[38340,38392,38322,38370,1500],[38370,38418,38302,38350,1250],[38350,38418,38315,38390,1600],[38390,38468,38362,38450,1400],[38450,38485,38378,38400,1300],[38400,38492,38382,38470,1500],[38470,38518,38342,38390,1250],[38390,38418,38265,38300,1600],[38300,38318,38162,38190,1400],[38190,38225,38048,38070,1300],[38070,38092,37912,37930,1500],[37930,37978,37822,37870,1250],[37870,37898,37735,37770,1600],[37770,37788,37532,37560,1400],[37560,37595,37518,37540,1300]],"sig":57,"exit":69,"line":37600},"s8":{"night":[[37960,37984,37954,37975,420],[37975,37981,37960,37965,380],[37965,38002,37953,37990,400],[37990,38007,37981,38000,450]],"bars":[[38180,38229,38171,38215,2600],[38215,38224,38193,38200,1900],[38200,38250,38182,38232,1700],[38232,38261,38218,38250,1300],[38250,38282,38239,38275,1100],[38275,38289,38253,38262,900],[38262,38299,38255,38290,1000],[38290,38328,38272,38310,950],[38310,38321,38282,38296,2600],[38296,38332,38285,38325,1900],[38325,38359,38316,38345,1700],[38345,38354,38323,38330,1300],[38330,38348,38300,38318,1100],[38318,38351,38304,38340,900],[38340,38369,38329,38362,1000],[38362,38394,38353,38380,950],[38380,38389,38364,38371,2600],[38371,38410,38353,38392,1900],[38392,38403,38371,38385,1700],[38385,38409,38374,38402,1300],[38402,38434,38393,38420,1100],[38420,38429,38401,38408,900],[38408,38426,38378,38396,1000],[38396,38426,38382,38415,950],[38415,38437,38404,38430,2600],[38430,38444,38415,38424,1900],[38424,38444,38417,38435,1700],[38435,38453,38410,38428,1300],[38428,38451,38414,38440,1100]]}};
+const HOURS = ['08:45', '09:45', '10:45', '11:45', '12:45', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '01:00', '02:00', '03:00', '04:00'];
+const hours = (n, from) => Array.from({length: n}, (_, i) => HOURS[(from + i) % 19]);
+
+const CHARTS = {
+  s3: () => ({name: '多空分界做多示意：收盤向上穿越多方線後，下一根開盤進場，收盤跌破空方線後出場', bars: K.s3.bars, times: hours(44, 0), volume: true,
+    steps: [{v: K.s3.bull, stroke: C.flow, label: '多方線', shift: 8}, {v: K.s3.bear, stroke: C.amber, label: '空方線', shift: 0}],
+    levels: [{y: 37400, from: 20, to: 43, stroke: C.red, label: '停損 37,400', under: true}],
+    marks: [['A', 19, 38430, -26], ['B', 20, 38400, 34], ['C', 42, 38590, 30], ['D', 43, 38590, -40]], trades: [[20, 38400, 1], [43, 38590, 0]], lo: 37100, hi: 39750}),
+  s8: () => ({name: '早盤缺口示意：跳空開高且前十五分鐘收紅，09:00 進場，11:00 出場', bars: [...K.s8.night, ...K.s8.bars],
+    times: ['04:40', '04:45', '04:50', '04:55', ...Array.from({length: 29}, (_, i) => {const m = 525 + i * 5; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');})],
+    ticks: ['08:45', '09:00', '09:30', '10:00', '10:30', '11:00'], breaks: [4],
+    levels: [{y: 38000, from: 3, to: 6, stroke: C.dash, label: ''}, {y: 38180, from: 4, to: 9, stroke: C.flow, label: '日盤開盤 38,180', side: 1}, {y: 38082, from: 7, to: 31, stroke: C.red, label: '停損 38,082'}],
+    marks: [['A', 3, 38000, 34], ['B', 4, 38180, 40], ['C', 6, 38250, -30], ['D', 7, 38232, 46], ['E', 31, 38435, -34]], trades: [[7, 38232, 1], [31, 38435, 0]], lo: 37930, hi: 38500}),
+  s1: () => ({name: '趨勢回檔做多示意：推動後回檔 0.6，出現觸發 K 棒，下一根開盤進場，跌破五根均線出場', bars: K.s1.bars, times: hours(26, 3), volume: true,
+    band: {from: 9, to: 16, a: 37214, b: 37500, label: '回檔 0.5～0.786'}, lines: [{v: K.s1.ma, stroke: C.amber, label: 'MA5'}],
+    levels: [{y: 39018, from: 14, to: 25, stroke: C.teal, label: '目標 39,018'}, {y: 38000, from: 9, to: 19, stroke: C.flow, label: 'p2 38,000', side: -1}, {y: 37375, from: 16, to: 19, stroke: C.red, label: '停損 37,375', under: true}, {y: 37650, from: 19, to: 25, stroke: C.red, label: '保本 37,650', end: true, under: true}],
+    marks: [['A', 2, 37000, 24], ['B', 9, 38000, -24], ['C', 14, 37400, 40], ['D', 15, 37670, -26], ['E', 18, 38040, -30], ['F', 25, 38200, -44]], trades: [[16, 37650, 1], [25, 38200, 0]], lo: 36700, hi: 39150}),
+  s4: () => ({name: '時間窗示意：轉折低點後五十五根都沒跌破，下一根開盤進場，收盤跌破轉折價後出場', bars: K.s4.bars, times: hours(71, 2),
+    levels: [{y: 37600, from: 2, to: 70, stroke: C.flow, label: '轉折價 37,600', shift: 22}, {y: 37350, from: 58, to: 70, stroke: C.red, label: '停損 37,350', end: true, under: true}],
+    range: {from: 2, to: 57, y: 37300, label: '55 根有效 K 棒'},
+    marks: [['A', 2, 37600, 28], ['B', 57, 38390, -30], ['C', 58, 38350, 40], ['D', 69, 37560, -96], ['E', 70, 37560, 26]], trades: [[58, 38350, 1], [70, 37560, 0]], lo: 37130, hi: 38620})
+};
+
+function candles(box, s) {
+  const W = box.clientWidth, small = W < 560, H = small ? 330 : 400, vol = s.volume ? 52 : 0;
+  const L = 6, R = small ? 48 : 56, T = 12, B = 24 + vol, n = s.bars.length, pitch = (W - L - R) / n, bw = Math.max(2.4, Math.min(13, pitch * .64));
+  const x = i => L + pitch * (i + .5), y = p => T + (s.hi - p) / (s.hi - s.lo) * (H - T - B), base = H - B;
+  let o = '';
+  const step = [50, 100, 200, 250, 500].find(k => (s.hi - s.lo) / k <= 7);
+  for (let p = Math.ceil(s.lo / step) * step; p <= s.hi; p += step) o += seg(L, y(p), W - R, y(p), C.line, 1) + txt(W - R + 6, y(p) + 4, p.toLocaleString('en-US'), {size: 12, halo: 0});
+  const ticks = s.ticks || (small ? ['08:45'] : ['08:45', '15:00']);
+  let last = -99;
+  s.times.forEach((t, i) => {if (ticks.includes(t) && x(i) - last > 40) {last = x(i); o += seg(x(i), base, x(i), base + 4, C.dash, 1) + txt(Math.max(x(i), 18), base + 17, t, {size: 12, at: 'middle', halo: 0});}});
+  for (const b of s.breaks || []) o += seg(x(b) - pitch / 2, T, x(b) - pitch / 2, base, C.dash, 1.2, '3 4');
+  if (s.band) o += el('rect', {x: x(s.band.from), y: y(s.band.b), width: x(s.band.to) - x(s.band.from), height: y(s.band.a) - y(s.band.b), fill: '#2862a6', opacity: .11}) + txt(x(s.band.to - 2) - 13, y(s.band.a) + 15, s.band.label, {fill: C.flow, at: 'end', size: 12.5});
+  for (const l of s.steps || []) {
+    let d = '', prev = null;
+    l.v.forEach((v, i) => {if (v != null) {d += prev == null ? 'M' + (x(i) - pitch / 2) + ' ' + y(v) : 'V' + y(v); d += 'H' + (x(i) + pitch / 2); prev = v;}});
+    const at = l.v.findIndex(v => v != null);
+    o += el('path', {d, fill: 'none', stroke: l.stroke, 'stroke-width': 1.9}) + txt(x(at + l.shift) - pitch / 2, y(l.v[at]) + 17, l.label, {fill: l.stroke});
+  }
+  s.bars.forEach(([op, hi, lo, cl], i) => {
+    const up = cl >= op, top = y(Math.max(op, cl)), h = Math.max(1.4, y(Math.min(op, cl)) - top);
+    o += seg(x(i), y(hi), x(i), y(lo), C.navy, 1.2) + el('rect', {x: x(i) - bw / 2, y: top, width: bw, height: h, fill: up ? '#fff' : C.navy, stroke: C.navy, 'stroke-width': 1.2});
+  });
+  if (vol) {
+    const max = Math.max(...s.bars.map(b => b[4]));
+    s.bars.forEach((b, i) => {const h = b[4] / max * (vol - 14); o += el('rect', {x: x(i) - bw / 2, y: H - h, width: bw, height: h, fill: '#a9bccf'});});
+    o += txt(W - R + 6, H - 6, '成交量', {size: 12, halo: 0});
+  }
+  for (const l of s.lines || []) {
+    o += el('path', {d: l.v.map((v, i) => v == null ? '' : 'L' + x(i) + ' ' + y(v)).join('').replace('L', 'M'), fill: 'none', stroke: l.stroke, 'stroke-width': 1.7});
+    o += txt(x(1) - 2, y(l.v[1]) - 14, l.label, {fill: l.stroke});
+  }
+  for (const l of s.levels || []) o += seg(x(l.from) - pitch / 2, y(l.y), x(l.to) + pitch / 2, y(l.y), l.stroke, 1.7, '6 4') +
+    txt(l.side > 0 ? x(l.to) + pitch / 2 + 6 : l.end ? x(l.to) + pitch / 2 : x(l.from + (l.shift || 0)) - pitch / 2 - (l.side < 0 ? 6 : 0),
+      y(l.y) + (l.side ? 4 : l.under ? 16 : -6), l.label, {fill: l.stroke, at: l.end || l.side < 0 ? 'end' : 'start', size: 12.5});
+  if (s.range) {
+    const {from, to, label} = s.range, yy = y(s.range.y);
+    o += seg(x(from), yy, x(to), yy, C.sub, 1.4) + seg(x(from), yy - 6, x(from), yy + 6, C.sub, 1.4) + seg(x(to), yy - 6, x(to), yy + 6, C.sub, 1.4) + txt((x(from) + x(to)) / 2, yy - 7, label, {at: 'middle', fill: C.navy});
+  }
+  for (const [i, p, entry] of s.trades) {
+    const px = x(i) - bw / 2 - 1, py = y(p);
+    o += entry ? el('path', {d: 'M' + (px - 11) + ' ' + (py - 7) + 'L' + px + ' ' + py + 'L' + (px - 11) + ' ' + (py + 7) + 'Z', fill: C.teal, stroke: '#fff', 'stroke-width': 1}) :
+      el('rect', {x: px - 10, y: py - 5, width: 10, height: 10, fill: C.red, stroke: '#fff', 'stroke-width': 1});
+  }
+  for (const [t, i, p, d] of s.marks) {
+    const cy = y(p) + d;
+    o += seg(x(i), y(p) + Math.sign(d) * 4, x(i), cy, C.dash, 1) + el('circle', {cx: x(i), cy, r: 9, fill: C.navy, stroke: '#fff', 'stroke-width': 1.5}) + txt(x(i), cy + 4, t, {size: 11.5, fill: '#fff', at: 'middle', halo: 0});
+  }
+  box.innerHTML = svg(W, H, s.name, o);
+}
+
+// 02：09:45 到 11:00 的 5 分 K 與 60 分 K，現在是 10:47
+function clock60(box) {
+  const W = box.clientWidth, small = W < 700, L = small ? 4 : 116, top = small ? 24 : 0, x = m => L + m / 75 * (W - L - 4), row = small ? 78 : 62, H = small ? 292 : 250;
+  let o = '';
+  const cell = (a, b, y, h, kind, label = '', size = 13) => el('rect', {x: x(a) + 1, y, width: x(b) - x(a) - 2, height: h, rx: 3,
+    fill: {done: '#e0f3ef', now: '#fff4dd', next: '#fff', no: '#edf1f5'}[kind], stroke: {done: '#8cc9bf', now: '#c99a3b', next: '#ccdae6', no: '#ccdae6'}[kind], 'stroke-width': 1.4, 'stroke-dasharray': kind === 'done' || kind === 'no' ? 'none' : '5 3'}) +
+    (label ? txt((x(a) + x(b)) / 2, y + h / 2 + 5, label, {at: 'middle', size, halo: 0, fill: {done: C.teal, now: C.amber, next: C.sub, no: C.sub}[kind]}) : '');
+  const name = (r, s) => txt(small ? 4 : 0, small ? 46 + r * row + top - 8 : 71 + r * row, s, {fill: C.navy, size: small ? 14 : 15, halo: 0});
+  [[0, '09:45'], [30, '10:15'], [60, '10:45'], [75, '11:00']].forEach(([m, t]) => {o += txt(x(m), 16, t, {at: m === 0 ? 'start' : m === 75 ? 'end' : 'middle', size: 13, halo: 0});});
+  const y0 = r => (small ? 46 + top : 48) + r * row;
+  o += name(0, '5 分 K') + name(1, '60 分 K') + name(2, '策略可用資料');
+  for (let i = 0; i < 15; i++) o += cell(i * 5, i * 5 + 5, y0(0), 38, i < 12 ? 'done' : i === 12 ? 'now' : 'next', small ? '' : String(i < 12 ? i + 1 : i - 11));
+  o += cell(0, 60, y0(1), 38, 'done', small ? '09:45–10:45 已完成' : '09:45–10:45　已完成：開＝第 1 根開盤，收＝第 12 根收盤');
+  o += cell(60, 75, y0(1), 38, 'now', small ? '未完成' : '10:45–11:45 未完成');
+  o += cell(0, 60, y0(2), 38, 'done', small ? '只讀已封棒的 K 棒' : '只讀已封棒的 5 分 K 與 60 分 K') + cell(60, 75, y0(2), 38, 'no', small ? '不可讀' : '未封棒，不可讀');
+  o += seg(x(60), 22, x(60), H - 28, C.flow, 2) + seg(x(62), 22, x(62), H - 28, C.red, 1.6, '4 3');
+  o += txt(x(60) - 6, H - 8, '10:45 收棒，寬限 1 秒', {at: 'end', fill: C.flow, halo: 0}) + txt(small ? W : x(62) + 4, H - 8, '現在 10:47', {fill: C.red, halo: 0, at: small ? 'end' : 'start'});
+  box.innerHTML = svg(W, H, '每十二根五分 K 合成一根六十分 K，策略只讀已封棒的 K 棒', o);
+}
+
+// 05：期貨限價內可用量隨時間變化。上圖成立，下圖在送達前消失
+function delay(box) {
+  const W = box.clientWidth, H = 226, L = 4, x = t => L + t * (W - L - 8), o = [];
+  const row = (y, a, b, ok, label, result) => {
+    o.push(txt(L, y - 10, label, {fill: C.navy, size: 14, halo: 0}), seg(L, y + 30, W - 4, y + 30, '#ccdae6', 1.4),
+      el('rect', {x: x(a), y, width: x(b) - x(a), height: 30, fill: ok ? '#e0f3ef' : '#fff4dd', stroke: ok ? '#8cc9bf' : '#c99a3b', 'stroke-width': 1.4}),
+      txt(ok ? x(b) + 8 : x(.46) + 8, y + 20, result, {fill: ok ? C.teal : C.amber, size: 13.5, halo: 0}));
+  };
+  row(34, .06, .62, true, '期貨限價內有足量掛單  0.42 秒', W < 480 ? '期貨成交' : '送達時仍在：期貨成交');
+  row(122, .06, .3, false, '期貨限價內有足量掛單  0.18 秒', W < 480 ? '不成交' : '送達前已消失：不成交');
+  for (const y of [34, 122]) o.push(seg(x(.06), y - 6, x(.06), y + 38, C.flow, 2), seg(x(.46), y - 6, x(.46), y + 38, C.red, 1.8, '4 3'));
+  o.push(txt(x(.06), 186, '出現（0 秒）', {fill: C.flow, halo: 0}), txt(x(.46), 186, '送達（0.3 秒）', {fill: C.red, at: 'middle', halo: 0}), txt(L, 214, '橫軸為時間；0.3 秒是假設值，尚未以真實委託量測', {size: 12.5, halo: 0}));
+  box.innerHTML = svg(W, H, '期貨送達時檢查有效報價、限價與餘量，不重驗整組價差', o.join(''));
+}
+
+// 03：依節點實際位置畫連線，線只走欄與欄之間的空隙
+function wires(box) {
+  const old = box.querySelector('.wires');
+  if (old) old.remove();
+  if (matchMedia('(max-width:1000px)').matches) return;
+  const at = box.getBoundingClientRect(), pos = id => {const r = box.querySelector('[data-id="' + id + '"]').getBoundingClientRect(); return {l: r.left - at.left, r: r.right - at.left, y: (r.top + r.bottom) / 2 - at.top};};
+  let o = '';
+  box.querySelectorAll('[data-to]').forEach(n => n.dataset.to.split(' ').reverse().forEach(to => {
+    const no = to.startsWith('!'), a = pos(n.dataset.id), b = pos(to.replace('!', '')), mid = b.l - 20, cls = no ? ' class="no"' : '';
+    o += '<path' + cls + ' d="M' + a.r + ' ' + a.y + (Math.abs(a.y - b.y) < 2 ? '' : 'H' + mid + 'V' + b.y) + 'H' + (b.l - 11) + '"/><polygon' + cls + ' points="' + (b.l - 12) + ',' + (b.y - 6.5) + ' ' + (b.l - 1) + ',' + b.y + ' ' + (b.l - 12) + ',' + (b.y + 6.5) + '"/>';
+  }));
+  box.insertAdjacentHTML('beforeend', '<svg class="wires" aria-hidden="true">' + o + '</svg>');
+}
+
+function draw() {
+  document.querySelectorAll('[data-chart]').forEach(b => {
+    const k = b.dataset.chart;
+    k === 'clock60' ? clock60(b) : k === 'delay' ? delay(b) : candles(b, CHARTS[k]());
+  });
+  document.querySelectorAll('.lanes').forEach(wires);
+}
+
+
+let width = 0;
+new ResizeObserver(() => {if (innerWidth !== width) {width = innerWidth; draw();}}).observe(document.body);
+draw();
+document.fonts?.ready.then(draw);
+
+// 捲到哪一頁，導覽就標哪一頁
+const jumps = [...document.querySelectorAll('.jump a')];
+const seen = new IntersectionObserver(list => list.forEach(e => {
+  if (e.isIntersecting) jumps.forEach(a => {const on = a.hash === '#' + e.target.id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');});
+}), {rootMargin: '-30% 0px -65% 0px'});
+document.querySelectorAll('.sheet').forEach(s => seen.observe(s));
+</script>
+</body>
+</html>
