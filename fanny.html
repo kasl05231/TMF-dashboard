@@ -12,6 +12,9 @@
 #app .past select{padding:7px 12px;color:#dce9fc}
 #app p{overflow-wrap:anywhere}#app .rule{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
 @media(max-width:680px){#app .paired{grid-template-columns:1fr}#journalNav button{font-size:13px}}
+#app .postRef{display:flex;gap:14px;align-items:center;min-height:48px;border-top:1px solid var(--line);text-decoration:none;color:#cee2ff;font-size:15px;font-variant-numeric:tabular-nums}
+#app .postRef span:last-child{margin-left:auto;color:#85c1ff}
+@media(max-width:520px){#journalNav{display:grid;grid-template-columns:1fr 1fr}#journalNav button{font-size:14px}}
 </style><header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M21 12A9 9 0 1 1 12 3"/><path stroke="#55d9b0" d="M8 11L12 15L21 5"/></svg>盤感日誌</div><div id="stamp" aria-live="polite"></div></div></header>
 <nav><div id="tabs"></div></nav><main><div id="journalNav"></div><div id="app"></div></main>
 <script src="live.js"></script>
@@ -56,7 +59,7 @@ function view() {
 
 
 let journal=null,active=0,selected='',busy=false;
-const sections=['每日對照','Claude 原版','每週檢討'];
+const sections=['每日對照','Claude 原版','每週檢討','Fanny 圖文'];
 function line(label,text){return '<div class="entry"><b>'+label+'</b><p>'+esc(text)+'</p></div>'}
 const clock=t=>t?esc(t.slice(11,16))+' 鎖稿':'沒有鎖稿時間';
 const rate=(m,k)=>m.n?m[k]+' / '+m.n:'—';
@@ -68,6 +71,29 @@ function weeks(){
  '<p class="rule">兩版不同調 '+w.split+' 天。'+(w.breaks?'Gemini 有 '+w.breaks+' 天收出區間，其中 '+w.faded+' 天的第一次突破方向和日盤結果不同。':'還沒有收出區間的配對日。')+'</p>'+(w.followup?line('下一週繼續追蹤',w.followup):''),
  '已檢討 '+w.days+' 天，未配對 '+(w.days-w.paired)+' 天。分母只算有依據的天數。')).join('');
 }
+let sourceDay='';
+function sourcePanel(){
+ const a=journal?.archive;
+ if(!a?.days?.length)return box('Fanny 圖文','尚未收到可公開的盤後資料。');
+ const x=a.days.find(v=>v.date===sourceDay)||a.days[0];
+ const rec=journal.days.find(v=>v.date===x.date);
+ const n=x.links.length,expected=x.links.reduce((s,v)=>s+v.expected,0),saved=x.links.reduce((s,v)=>s+v.n,0);
+ const head='<div class="past"><b>Fanny 圖文對照</b><select id="sourceDay" aria-label="貼文日期">'+a.days.map(v=>'<option '+(v===x?'selected':'')+'>'+esc(v.date)+'</option>').join('')+'</select></div>';
+ const latest=a.batches[0]?.slice(0,10);
+ const times=[8,14,23].map(h=>{
+   const hit=a.batches.find(t=>t.slice(0,10)===latest&&Math.abs(Number(t.slice(11,13))*60+Number(t.slice(14,16))-60*h)<=30);
+   return [String(h).padStart(2,'0')+':00 班',hit?esc(hit.slice(11,16)):'未確認'];
+ });
+ const sync=box('Muse 最近一次更新　'+short(a.batches[0]),facts(times),'平日三班，顯示最近更新日各班前後半小時內的提交時間。圖檔檢查 '+short(a.checked)+'。');
+ const summary=box(day(x.date)+' 的貼文與回覆',facts([['篇數',n],['已存／應有圖片',saved+' / '+expected],['不同圖片',x.unique]])+
+ '<p class="rule">'+(x.issues||saved!==expected?'資料待查，請先保留判斷。':'索引內的圖檔都能開啟。')+'</p>',
+ '同一張圖出現在不同貼文，會分別計入已存張數。');
+ const note=rec?.insight?line(x.reviewed?'圖文已複核 · 15:00 前':'既有盤後檢討 · 未核圖',rec.insight)+line('下次驗證',rec.next):'<p>這天還沒有圖文檢討。</p>';
+ const review=box('兩版怎麼看',rec?facts([['Claude',esc(rec.claude)],['Gemini',esc(rec.gemini?.bias||'未鎖稿')],['Fanny',esc(rec.person||'未確認')]])+note:note,'只用開盤前明確表態的方向做比較。');
+ const links=x.links.map(v=>/^[A-Za-z0-9_-]{5,24}$/.test(v.id)?'<a class="postRef" target="_blank" rel="noopener noreferrer" href="https://www.threads.com/@fanny55520/post/'+v.id+'"><b>'+esc(v.time)+'</b><span>'+(v.reply?'回覆':'貼文')+(v.n?' · '+esc(v.n)+' 張圖':'')+'</span><span>看原文 ↗</span></a>':'').join('');
+ return head+summary+review+box('原文連結',links,'在 Threads 開啟，部分內容可能需要登入。')+sync;
+}
+
 function daily(){
  const dates=[...new Set([...data.days.map(x=>x.date),...(journal?.days||[]).map(x=>x.date)])].sort().reverse();
  if(!dates.length)return box('等候第一份盤後紀錄','');
@@ -94,10 +120,10 @@ function render(){
  $('tabs').innerHTML=liveNav(3);
  $('journalNav').innerHTML=sections.map((title,i)=>'<button aria-pressed="'+(active===i)+'" data-page="'+i+'">'+title+'</button>').join('');
  $('stamp').innerHTML=data?'<b class="'+(failed?'down':'mut')+'">'+(failed?'暫無法更新':'收盤後更新')+'</b><br>原版 '+short(data.at):'';
- $('app').innerHTML=(data?[daily,view,weeks][active]():box(failed?'讀不到原始資料':'載入中…',''))+'<footer>盤前封存，收盤後公開。研究用，不連動交易。</footer>';
+ $('app').innerHTML=(data?[daily,view,weeks,sourcePanel][active]():box(failed?'讀不到原始資料':'載入中…',''))+'<footer>盤前封存，收盤後公開。研究用，不連動交易。</footer>';
 }
 $('journalNav').onclick=e=>{if(e.target.dataset.page!=null){active=+e.target.dataset.page;render()}};
-$('app').onchange=e=>{if(e.target.id==='when'){selected=e.target.value;render()}};
+$('app').onchange=e=>{if(e.target.id==='sourceDay'){sourceDay=e.target.value;render()}if(e.target.id==='when'){selected=e.target.value;render()}};
 async function get(file){
  if(file==='journal.json'&&location.hostname==='kasl05231.github.io')file='https://raw.githubusercontent.com/kasl05231/TMF-dashboard/fanny-journal/journal.json';
  const r=await fetch(file+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(8000)});
