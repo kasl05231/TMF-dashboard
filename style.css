@@ -10,4 +10,8 @@ nav a{font-weight:650;display:flex;align-items:center;justify-content:center;gap
 nav a:hover{color:white;background:#202938}nav a.sel{border-color:var(--blue);color:var(--blue)}
 .fold{background:var(--panel);border:1px solid #1e2631;border-radius:14px;padding:0 18px;margin:8px 0}.fold summary{padding:14px 0;font-weight:600;color:#c3cede}.fold[open]{padding-bottom:16px}.fold[open]>summary{margin:0}h3{font-size:14px;color:var(--mut);font-weight:500;margin:26px 4px 8px}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}.facts b{font-size:19px}.fold .facts b{font-size:15px}.facts small{font-size:12px}
-@media(max-width:650px){nav a{flex:1;height:64px;flex-direction:column;gap:2px;border:0;font-size:13px;padding:8px 4px}.facts{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){nav a{flex:1;white-space:nowrap;height:64px;flex-direction:column;gap:2px;border:0;font-size:13px;padding:8px 4px}.facts{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+ nav>div{display:grid;grid-template-columns:1fr 1.45fr 1fr 1fr}
+ main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+}
