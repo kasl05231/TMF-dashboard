@@ -27,6 +27,7 @@
  "weeks": [
   {
    "week": "2026-12-21",
+   "mode": "原版",
    "days": 1,
    "paired": 0,
    "split": 0,
@@ -42,7 +43,75 @@
    },
    "followup": "下次遇到相同壓力，分開記第一次五分棒突破、下一根能否守住，以及小時棒有沒有確認。",
    "faded": 0,
-   "breaks": 0
+   "breaks": 0,
+   "axes": [
+    {
+     "axis": "波浪級數",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    },
+    {
+     "axis": "主備劇本",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    },
+    {
+     "axis": "支撐、壓力與失效",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    },
+    {
+     "axis": "試單、加減碼與停損",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    },
+    {
+     "axis": "改判時機",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    },
+    {
+     "axis": "誰較早發現看錯",
+     "claude": {
+      "n": 0,
+      "hit": 0
+     },
+     "gemini": {
+      "n": 0,
+      "hit": 0
+     }
+    }
+   ]
   }
  ],
  "archive": {
