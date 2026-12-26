@@ -126,19 +126,32 @@ function progress(rows){
 }
 
 let sourceDay='';
+function batchPanel(a){
+ const times=['08:00','09:00','09:30','10:00','11:00','12:00','13:00','14:00','18:00','23:00'];
+ const stamp=new Date(Date.now()+8*3600000);
+ while([0,6].includes(stamp.getUTCDay()))stamp.setUTCDate(stamp.getUTCDate()-1);
+ const date=stamp.toISOString().slice(0,10);
+ const first='2026-12-28';
+ const dateKey=date<first?first:date;
+ const slots=times.map(h=>{
+   const key=dateKey+'T'+h;
+   const row=a.checks?.find(x=>x.slot.slice(0,16)===key);
+   const waiting=Date.now()<Date.parse(key+':00+08:00')+30*60000;
+   const label=!row?(waiting?'待檢查':'未收到檢查') : !row.ok?'檢查異常':row.commit?'圖檔已核對':'未見提交';
+   return [h+' 班',esc(label)+(row?'<small>提交 '+esc(row.commit?.slice(11,16)||'—')+' · 檢查 '+esc(row.checked.slice(11,16))+'</small>':'')];
+ });
+ return box('Muse 平日十班 · '+day(dateKey),facts(slots),
+ '台北時間，每班約 28 分鐘後檢查。提交時間為推估配對，沒看到提交不代表漏文。收盤前不公開當天貼文。')+
+ '<p class="mut">最近圖檔檢查 '+(a.checked?short(a.checked):'未確認')+' · 最近提交 '+(a.batches?.length?short(a.batches[0]):'未確認')+'</p>';
+}
 function sourcePanel(){
  const a=journal?.archive;
- if(!a?.days?.length)return box('Fanny 圖文','尚未收到可公開的盤後資料。');
+ if(!a?.days?.length)return batchPanel(a||{checked:null})+box('Fanny 圖文','尚未收到可公開的盤後資料。');
  const x=a.days.find(v=>v.date===sourceDay)||a.days[0];
  const rec=journal.days.find(v=>v.date===x.date);
  const n=x.links.length,expected=x.links.reduce((s,v)=>s+v.expected,0),saved=x.links.reduce((s,v)=>s+v.n,0);
  const head='<div class="past"><b>Fanny 圖文對照</b><select id="sourceDay" aria-label="貼文日期">'+a.days.map(v=>'<option '+(v===x?'selected':'')+'>'+esc(v.date)+'</option>').join('')+'</select></div>';
- const latest=a.batches[0]?.slice(0,10);
- const times=[8,14,23].map(h=>{
-   const hit=a.batches.find(t=>t.slice(0,10)===latest&&Math.abs(Number(t.slice(11,13))*60+Number(t.slice(14,16))-60*h)<=30);
-   return [String(h).padStart(2,'0')+':00 班',hit?esc(hit.slice(11,16)):'未確認'];
- });
- const sync=box('Muse 最近一次更新　'+short(a.batches[0]),facts(times),'平日三班，顯示最近更新日各班前後半小時內的提交時間。圖檔檢查 '+short(a.checked)+'。');
+ const sync=batchPanel(a);
  const summary=box(day(x.date)+' 的貼文與回覆',facts([['篇數',n],['已存／應有圖片',saved+' / '+expected],['不同圖片',x.unique]])+
  '<p class="rule">'+(x.issues||saved!==expected?'資料待查，請先保留判斷。':'索引內的圖檔都能開啟。')+'</p>',
  '同一張圖出現在不同貼文，會分別計入已存張數。');
