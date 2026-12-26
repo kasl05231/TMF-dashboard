@@ -64,8 +64,9 @@ function line(label,text){return '<div class="entry"><b>'+label+'</b><p>'+esc(te
 const clock=t=>t?esc(t.slice(11,16))+' 鎖稿':'沒有鎖稿時間';
 const rate=(m,k)=>m.n?m[k]+' / '+m.n:'—';
 function weeks(){
- const tip=box('兩個問題，分開看','<p>猜對收盤方向，跟看法接近 Fanny，是兩件事。</p>','星期一到星期日，只算同一天兩版都有鎖稿的紀錄。沒有明確貼文就不算一致率。');
- if(!journal?.weeks.length)return tip+box('尚無週報','等第一次盤後檢討。');
+ const tip=progress(journal?.days||[])+box('兩個問題，分開看','<p>猜對收盤方向，跟看法接近 Fanny，是兩件事。</p>','星期一到星期日，只算同一天兩版都有鎖稿的紀錄。沒有明確貼文就不算一致率。');
+ if(!journal)return box('暫時讀不到盤感日誌','請稍後再試。');
+ if(!journal.weeks.length)return tip+box('尚無週報','等第一次盤後檢討。');
  return tip+journal.weeks.map(w=>box(day(w.week)+' 起 · '+esc(w.mode||'原版')+'　配對 '+w.paired+' 天',
  facts([['Claude 看對日盤',rate(w.market,'claude')],['Gemini 看對日盤',rate(w.market,'gemini')],['Claude 跟 Fanny 同向',rate(w.person,'claude')],['Gemini 跟 Fanny 同向',rate(w.person,'gemini')]])+
  '<p class="rule">兩版不同調 '+w.split+' 天。'+(w.breaks?'Gemini 有 '+w.breaks+' 天收出區間，其中 '+w.faded+' 天的第一次突破方向和日盤結果不同。':'還沒有收出區間的配對日。')+'</p>'+weeklyAxes(w)+(w.followup?line('下一週繼續追蹤',w.followup):''),
@@ -80,10 +81,12 @@ function pairCard(name,x){
 function comparisons(r){
  const p=r.pair;
  if(!p.complete)return box('未配對','其中一版缺稿，不計入比較。');
+ const check=r.self_check;
+ const status=check?line('盤後自評',['claude','gemini'].map(k=>(k==='claude'?'Claude':'Gemini')+(check[k]?' 已完成':' 缺回覆')).join(' · ')+'。Codex 已複核。'):'';
  return box('六項對照 · Fanny 與兩版事前計畫',dimensions.map((label,i)=>{
   const a=r.comparison?.[i];
   return line(label,a?'Claude '+a.claude+' ｜ Gemini '+a.gemini+'。'+a.why:'待盤後圖文複核');
- }).join('')+(r.learn?line('帶到下一次的心得',r.learn):''),'早晚看事前條件首次成立的時間，沒有明確改判證據就不評。');
+ }).join('')+status+(r.learn?line('帶到下一次的心得',r.learn):''),'早晚看事前條件首次成立的時間，沒有明確改判證據就不評。');
 }
 function pairedDay(r){
  const p=r.pair;
@@ -94,6 +97,31 @@ function pairedDay(r){
 function weeklyAxes(w){
  return w.axes?.length?fold('六項對照統計',w.axes.map((a,i)=>line(a.axis,'Claude '+(a.claude.n?a.claude.hit+' / '+a.claude.n:'—')+' ｜ Gemini '+(a.gemini.n?a.gemini.hit+' / '+a.gemini.n:'—'))).join(''),'前五項列完全一致次數，最後一項列較早發現次數。分母只計各自能判定的天數。'):'';
 }
+
+function progress(rows){
+ const days=rows.filter(r=>r.pair?.complete && r.pair.method==='wave1')
+   .sort((a,b)=>a.date.localeCompare(b.date));
+ const reviewed=days.filter(r=>r.comparison?.length===6);
+ function trend(title,rs,hit){
+   const n=rs.length, prev=rs.slice(-10,-5), last=rs.slice(-5);
+   const score=g=>g.filter(hit).length;
+   const value=score(last)+' / '+last.length;
+   if(n<10)return line(title,n?'最近 '+value+'，還差 '+(10-n)+' 天才能比較。':'還沒有可比較的紀錄。');
+   const diff=score(last)-score(prev);
+   return line(title,'前五天 '+score(prev)+' / 5 → 最近五天 '+value+'，'+(diff===0?'持平':(diff>0?'多':'少')+Math.abs(diff)+' 天。'));
+ }
+ const common=reviewed.filter(r=>r.comparison.slice(0,5).every(a=>['claude','gemini'].every(k=>a[k]!=='無法判定')));
+ const cards=['claude','gemini'].map(k=>box(k==='claude'?'Claude':'Gemini',
+   trend('看對日盤',days,r=>r.pair[k].plan.bias===r.market)+
+   trend('和 Fanny 同方向',reviewed.filter(r=>r.person),r=>r.pair[k].plan.bias===r.person)+
+   trend('至少四項完全一致',common,r=>r.comparison.slice(0,5).filter(a=>a[k]==='一致').length>=4),
+   '完成自評 '+reviewed.filter(r=>r.self_check?.[k]).length+' / '+reviewed.length+' 天。')).join('');
+ return box('最近有進步嗎？','<p>同題盲測 '+days.length+' 天，已核對圖文 '+reviewed.length+' 天。</p>',
+ '各項分開算，累積十個可比較的交易日才比前後五天。原版和演練不算。短期變化不代表已經學會。')+
+ '<div class="paired">'+cards+'</div>'+
+ fold('怎麼算？','<p>兩邊盤前都鎖稿才列入。日盤看開盤到收盤，漲跌在 0.1% 以內算中性。只有她明確說方向才比同向。</p><p>波浪、劇本、點位、操作、改判五項都能核對，才看有幾項完全一致。誰先發現看錯另列在週報。</p>');
+}
+
 let sourceDay='';
 function sourcePanel(){
  const a=journal?.archive;
