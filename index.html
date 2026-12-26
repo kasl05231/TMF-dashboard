@@ -1,40 +1,80 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>六＋四模擬後台</title>
-<link rel="stylesheet" href="style.css"><header><div><div class="logo"><svg viewBox="0 0 32 32"><path fill="#70aeff" d="M3 28V5Q3 3 5 3H30L25 10H10V28Z"/><path fill="#55d9b0" d="M13 13H24L19 20H13Z"/></svg>微台</div><div class="row"><div id="stamp" aria-live="polite"></div></div></div></header><nav><div id="tabs"></div></nav><main><div class="row wrap" style="margin:20px 0;justify-content:space-between"><b>六＋四模擬</b><a href="history.html" style="color:#70aeff;font-weight:600">2017–2026 連續回測 ↗</a></div><div id="app"></div></main>
+<link rel="stylesheet" href="style.css"><header><div><div class="logo" role="heading" aria-level="1"><svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#70aeff" d="M3 28V5Q3 3 5 3H30L25 10H10V28Z"/><path fill="#55d9b0" d="M13 13H24L19 20H13Z"/></svg>微台</div><div id="stamp" aria-live="polite"></div></div></header>
+<nav aria-label="主選單"><div id="tabs"></div></nav>
+<main id="tmf">
+<div class="overview-title"><strong>六＋四模擬</strong><small>大台訊號 · 微台損益</small></div>
+<div id="app"></div></main>
 <script src="live.js"></script>
 <script>
+const ids=['1','2','3','4','8','11'];
+const start='2026-12-28 08:45';
+const firstDeadline=Date.parse('2026-12-28T08:52:00+08:00');
 let summary=null,notice='載入中…';
 function liveRender(){
  document.getElementById('stamp').innerHTML=paperStamp();
  document.getElementById('app').innerHTML=paperView()+'<footer>紙上交易，沒有真實下單。</footer>';
 }
-document.getElementById('tabs').innerHTML=liveNav(0);
-liveRender();
 function paperStamp(){return summary?short(summary.at)+' 更新':esc(notice)}
 function paperView(){
- const names=['① 趨勢回檔','② 帶量突破','③ 多空分界','④ 時間窗 55 根','⑧ 早盤缺口 V2','⑪ 月初做多 TOM_M3'], ids=['1','2','3','4','8','11'];
+ const names=['① 趨勢回檔','② 帶量突破','③ 多空分界','④ 時間窗 55 根','⑧ 早盤缺口 V2','⑪ 月初做多 TOM_M3'];
  const a=summary?.accounts,m=a?.main,b4=summary?.one4;
  const held=q=>q==null?'—':q===0?'空手':(q>0?'多單 ':'空單 ')+num2(Math.abs(q))+' 口';
  const row=(name,b,q)=>item(name,b?twd(b.net+b.floating)+' 元':'—',b?.halted?'已全停':held(q));
- return box('賺賠（模擬）',m?facts([['主帳總權益',twd(m.equity)],['累計損益',twd(m.net+m.floating)],['已平倉',twd(m.net)],['未平倉',twd(m.floating)]])+'<p>最近一根 5 分 K 開始時間　'+esc(summary.through)+'</p>':'<p>'+esc(notice)+'</p>','六支策略共用 100 萬元。以大台行情模擬，每口每點 10 元。')+
+ return box('主帳損益',m?facts([['主帳總權益',num2(m.equity)+' 元'],['累計損益',twd(m.net+m.floating)],['已平倉',twd(m.net)],['未平倉',twd(m.floating)]])+'<p>末根 5 分 K 起點　'+esc(summary.through)+'</p>':'<p>'+esc(notice)+'</p>','本金 100 萬元，12/28 空倉起算。每口每點 10 元。')+
  box('主帳持倉',!m?'—':m.halted?'已全停':list(ids.flatMap((id,i)=>m.pos[id]?[item(names[i],held(m.pos[id]),'')]:[]),'目前空手。'))+
- box('六支策略分開看',ids.map((id,i)=>row(names[i],a?.[id],a?a[id].pos[id]??0:null)).join(''),'各自模擬，損益含未平倉。')+
- box('影子帳',m&&!summary.shadow?'影子帳還沒更新。':['⑤ 顧比均線','日盤放空 TSMOM60_SHORT','③ 第二口移保本'].map((name,i)=>row(name,summary?.shadow?.[i],summary?.shadow?.[i]?.qty)).join(''),'另外觀察，不計入主帳。日盤放空一口，另外兩支各兩口。')+
+ box('六本獨立帳',ids.map((id,i)=>row(names[i],a?.[id],a?a[id].pos[id]??0:null)).join(''),'各帳獨立計算，損益含未平倉。各自回撤達 15% 時，該帳全平並停止進場。')+
+ box('三本策略影子帳',m&&!summary.shadow?'影子帳還沒更新。':['⑤ 顧比均線','日盤放空 TSMOM60_SHORT','③ 第二口移保本'].map((name,i)=>row(name,summary?.shadow?.[i],summary?.shadow?.[i]?.qty)).join(''),'另外觀察，不計入主帳。日盤放空一口，另外兩支各兩口。')+
  box('組合影子帳｜④ 只做一口',!m?'—':!b4?'等待同一根 K 棒的資料。':
  facts([['累計損益',twd(b4.net+b4.floating)],['比主帳多／少',twd(b4.diff)],['已平倉',twd(b4.net)],['未平倉',twd(b4.floating)]])+
  (b4.halted?'<p>已全停</p>':list(ids.flatMap((id,i)=>b4.pos[id]?[item(names[i],held(b4.pos[id]),'')]:[]),'目前空手。')),
  '獨立 100 萬元。六支一起跑，只有④改一口，③照常減碼。差額含未平倉損益，不計入主帳。')
 }
-async function refreshPaper(){
- try{
- const r=await fetch('https://raw.githubusercontent.com/kasl05231/TMF-dashboard/public-six/summary.json?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(10000)});
- if(!r.ok)throw Error();
- const data=await r.json(),age=Date.now()-Date.parse(data.at);
- summary=null;
- if(data.state==='waiting'&&age>=-60000&&age<=900000&&Date.now()<Date.parse('2026-12-28T08:52:00+08:00'))notice='等待 12/28 開盤';
- else if(data.state==='ok'&&age>=-60000&&age<=900000){summary=data;paperView()}
- else notice='資料沒更新，已隱藏舊數字';
- }catch{summary=null;notice='讀不到最新資料'}
- liveRender();
+function validMoney(b){
+ return b && typeof b.halted==='boolean' && Number.isFinite(b.net) && Number.isFinite(b.floating);
 }
+function validPositions(b,key){
+ if(!validMoney(b)||!b.pos||typeof b.pos!=='object'||Array.isArray(b.pos))return false;
+ const positions=Object.entries(b.pos);
+ if((!positions.length&&b.floating!==0)||(b.halted&&positions.length))return false;
+ return positions.every(([id,qty])=>{
+  const size=Math.abs(qty), half=key==='one4'&&id==='4';
+  return ids.includes(id)&&(key==='main'||key==='one4'||key===id)&&Number.isInteger(qty)&&
+    (id!=='11'||qty>0)&&(half?size===1:size===2||id==='3'&&size===1);
+ });
+}
+function showNotice(message){
+ summary=null;notice=message;liveRender();
+}
+const feed=location.hostname.endsWith('github.io') ?
+ 'https://raw.githubusercontent.com/kasl05231/TMF-dashboard/public-six/summary.json' : './summary.json';
+const refreshPaper=publicRefresh(feed,(data,stamp)=>{
+ const now=Date.now();
+ // 待機摘要的時間只精確到小時，不能用它推算封棒時間。
+ if(data.state==='waiting'&&now<firstDeadline&&now<stamp+4500000){
+  showNotice('等待 12/28 開盤');
+  return Math.min(firstDeadline,stamp+4500000);
+ }
+ if(data.state!=='ok'||now>=stamp+900000){
+  showNotice('資料沒更新，已隱藏舊數字');
+  return 0;
+ }
+ const a=data.accounts,bar=data.through;
+ // through 是台北時間的棒首。既不能超過發佈時點，也不能比本機時鐘先封棒。
+ // 休市可以沿用前一盤最後一棒，不以距現在的分鐘數判斷。
+ if(typeof bar!=='string'||!validDate(bar.slice(0,10))||bar<start||
+    !/^.{10} (?:[01]\d|2[0-3]):[0-5][05]$/.test(bar)||
+    Date.parse(bar.replace(' ','T')+'+08:00')+300000>Math.min(now,stamp)||
+    !a||Object.keys(a).length!==7||!['main',...ids].every(k=>validPositions(a[k],k)&&Number.isFinite(a[k].equity)))throw Error();
+ const shadows=data.shadow;
+ if(!Array.isArray(shadows)||shadows.length!==3||!shadows.every((b,i)=>
+    validMoney(b)&&[[0,2,-2],[0,-1],[0,-2,-1,1,2]][i].includes(b.qty)&&
+    (!b.halted||b.qty===0)&&(b.qty!==0||b.floating===0)))data.shadow=null;
+ if(!validPositions(data.one4,'one4')||!Number.isFinite(data.one4.diff))data.one4=null;
+ summary=data;
+ liveRender();
+ return stamp+900000;
+},showNotice);
+document.getElementById('tabs').innerHTML=liveNav(0);
+liveRender();
 refreshPaper();setInterval(refreshPaper,60000);
 </script></html>

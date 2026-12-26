@@ -1,46 +1,10 @@
 # TMF-dashboard
 
-台指期策略的歷史回測與模擬測試儀表板。歷史資料截至 2026-12-08。
+[微台](https://kasl05231.github.io/TMF-dashboard/) · [00981A 套利](https://kasl05231.github.io/TMF-dashboard/00981A.html) · [盤感](https://kasl05231.github.io/TMF-dashboard/fanny.html) · [架構圖](https://kasl05231.github.io/TMF-dashboard/architecture.html) · [回測](https://kasl05231.github.io/TMF-dashboard/history.html)
 
-[開啟公開儀表板](https://kasl05231.github.io/TMF-dashboard/)
+這是唯讀的模擬儀表板。六支微台策略共用主帳，另有六本獨立帳和四本影子帳。期現套利獨立計算。盤感只比較 Claude 與 Gemini 同題且兩方都已鎖稿的結果。
 
-A public dashboard for Taiwan index futures (TMF micro futures)
-quantitative strategy research: historical backtests and a forward
-paper-trading simulation ledger, published with transparent per-trade
-records and explicit data-quality flags.
-
-## What it shows
-
-- **Forward simulation (front page):** current paper-trading status of
-  12 independent strategies plus a core portfolio account — positions,
-  closed trades, daily P&L, and system-health indicators.
-- **Historical backtests:** per-strategy results with trade counts,
-  net points, and profit factor, with unit warnings where adjusted
-  prices make naive point-to-currency conversion invalid.
-- **Data-quality labelling:** periods affected by feed delays or
-  corrections are marked as contaminated / pending review and excluded
-  from official performance, instead of being silently rewritten.
-- **Risk monitors:** execution-quality markout records and a P&L CUSUM
-  alarm, plus the pre-registered gates a strategy must pass before any
-  real-money consideration.
-
-## Strategies tracked
-
-60-minute strategies: trend pullback, volume breakout, bull/bear
-dividing line, 55-bar time window, GMMA, bear-market rebound fade,
-sharp-rally fade. 5-minute strategies: opening-gap continuation,
-bear second wave, gap + VWAP pullback, false-breakout second wave,
-climax-volume gap fill.
-
-## How it works
-
-This repository is a static site (`index.html`) plus a published
-simulation snapshot (`simulation.json`), served via GitHub Pages.
-The live pages (`index.html`, `00981A.html`) read `status.json` from the `data` branch, which the
-paper-trading host replaces every five minutes.
-The trading simulation itself runs elsewhere; this repo is the public,
-auditable record. Open `index.html` in a browser, or visit the live
-dashboard linked above.
+歷史回測涵蓋 2017/06/01 至 2026/12/23。主帳和 ONE4 使用相同行情、獨立資金。ONE4 只改變④的口數。分帳損益不可加總成主帳績效。
 
 ## Disclaimer
 

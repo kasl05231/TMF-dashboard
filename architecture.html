@@ -1,230 +1,625 @@
-<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>六＋四｜系統圖</title><link rel="stylesheet" href="style.css"><style>
-*{box-sizing:border-box}main a{color:var(--blue);text-decoration:none}main a:hover{text-decoration:underline}.top{width:96%;margin:auto}
-.chapters{position:sticky;top:0;z-index:2;background:white;border-bottom:1px solid #d2dee8}.top,.jump,.intro,figcaption,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}.top{padding:17px 0;flex-wrap:wrap}.top>a{font-weight:bold}.top span{font-weight:400;color:#577087}.jump{flex-wrap:wrap;gap:5px}.jump a{padding:7px 11px;border-radius:6px;color:#344f69}.jump a[aria-current]{color:white;background:#163b5d}small{font:12px monospace;opacity:.8}
-section{scroll-margin-top:132px}
-.num{font-size:13px;font-weight:bold;color:#49728d;letter-spacing:.09em}h1{margin:3px 0;line-height:1.4;text-wrap:balance}p{color:#445e76;margin:5px 0}.more{white-space:nowrap;font-size:15px;border-bottom:1px solid #8eb7ce}
-figure{margin:24px 0 0}.wide,.narrow{width:100%;height:auto;display:block}.narrow{display:none}figcaption{border-top:1px solid #dfe7ef;padding:10px 0;font-size:13px;color:#58728b}
-aside{border-left:3px solid #70a6b8;padding:6px 18px;margin-top:10px;background:#f5f9fb}aside p{font-size:15px}footer{margin-top:17px}footer a:last-child{margin-left:auto}
-@media(min-width:741px) and (max-width:1070px){.wide{min-width:0}figure{overflow:auto}figcaption{position:sticky;left:0}}
-@media(max-width:740px){.top{gap:9px;padding:10px 0}.top{width:96%}.top>a{padding-left:6px}.top span{font-size:13px}.jump{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:0}.jump a{font-size:14px;text-align:center;padding:4px 0}small{display:block;font-size:11px}.wide{display:none}.narrow{display:block;max-width:346px;margin:auto}.intro{display:block}.intro p{font-size:15px}.more{display:inline-block;margin-top:6px}figure{margin-top:10px}figcaption{gap:6px}figcaption span:last-child{display:none}aside{padding:10px}footer{font-size:14px}}
-@media print{.chapters,footer,.more,.narrow{display:none}section[hidden],.wide{display:block}section{break-after:page;border:none;padding:0;margin:0}main{width:100%}@page{size:A4 landscape;margin:10mm}}
- .flowKey,.bottom{display:flex;align-items:center;justify-content:center;gap:18px}.bottom{margin:12px auto 36px}.top{padding:9px 0}.chapters{box-shadow:0 2px 12px #11223708}.jump a{text-decoration:none}.jump a:hover:not([aria-current]){background:#edf4fa}
-.scroll{overflow:auto}.wide{display:block;min-width:1100px}.narrow{display:none}figure{overflow:visible}figure.large .wide{min-width:1256px}figure.large .scroll{border:1px solid #dfebf0}figcaption button{background:white;color:#194f79;border:1px solid #8caabe;border-radius:6px;font:inherit;padding:6px 10px;cursor:pointer}figcaption{flex-wrap:wrap;gap:10px} .flowKey{flex-wrap:wrap;gap:9px} .flowKey i{display:inline-block;width:12px;height:12px;border:1px solid;border-radius:3px;margin-right:4px;vertical-align:-1px}
-@media(max-width:1020px){.top{display:grid;grid-template-columns:100%;gap:8px}.jump{width:100%;display:grid;grid-template-columns:repeat(7,1fr);gap:1px}.jump a{padding:5px 0;font-size:14px;text-align:center}.jump small{display:block;font-size:11px}.bottom{width:96%}figcaption{position:static;display:flex}figcaption>span:last-child{display:none} .flowKey{width:100%;justify-content:flex-start;font-size:13px}.top{width:98%}figure:not(.large) .narrow{display:block;margin:18px auto 0;max-width:346px}.scroll{margin-bottom:6px}figure{display:flex;flex-direction:column}figcaption{order:1}figure:not(.large) .scroll{display:none}.narrow{order:2}}
-figcaption  .flowKey span:last-child{display:inline!important}@media print{.bottom,button,.narrow{display:none!important}.wide{min-width:0!important}}
-
-.arbTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px;border-top:1px solid #cddbe7;padding-top:18px;}
-.arbTitle a,.routeLink{font-size:15px;color:#175c92;text-decoration:underline;text-underline-offset:4px}
-.routeLink{display:inline-block;margin-top:10px}
-.route{display:flex;align-items:center;gap:8px;margin:12px 0 22px}
-.route>div{flex:1;display:grid;gap:12px}
-.route article{background:var(--bg);border:1px solid var(--line);border-radius:9px;text-align:center;padding:13px 6px;color:#203b53;font-size:15px}
-.route b{color:var(--ink);font-size:16px;display:block;margin-bottom:4px}
-.route i{font:24px system-ui;color:#455d72}
-.route .blue{--bg:#f0f6ff;--line:#a2bfdf;--ink:#215894}
-.route .green{--bg:#effaf5;--line:#97cebb;--ink:#15654e}
-.route .purple{--bg:#f7f2fc;--line:#c7addf;--ink:#634192}
-.route .gold{--bg:#fff8e8;--line:#e8c680;--ink:#8a520d}
-.route .red{--bg:#fff3ef;--line:#efb3a3;--ink:#953f2d}
-@media(max-width:990px){.route{flex-direction:column;gap:4px}.route>div{width:100%;gap:6px}.route i{transform:rotate(90deg);line-height:1}.route article{padding:10px}.route .pair{grid-template-columns:1fr 1fr}.route .pair article{font-size:15px}.route .pair b{font-size:15px}}
-
-main{padding-bottom:0;max-width:1420px}
-.chapters{position:static;background:var(--bg);border:0}
-.top,.bottom{max-width:1060px;justify-content:center}
-.jump a{color:var(--mut);text-decoration:none}
-.jump a[aria-current]{background:#203754;color:#b7d7ff}
-.jump a:hover:not([aria-current]){background:#202938;color:white}
-section{background:var(--panel);border-color:var(--line)}
-.num,figcaption,p,.intro p{color:#b6c5d9}
-aside{background:#192331;border-color:#517ba7}
-.arbTitle,figcaption{border-color:var(--line)}
-.arbTitle a,.routeLink,.route a{color:#89bcff}
-.route i{color:#99b9d9}
-.route article{background:color-mix(in srgb,var(--ink) 22%,#12171f);color:#e0ebf9;border-color:color-mix(in srgb,var(--line) 48%,#12171f)}
-.route b{color:var(--line)}
-.scroll{background:#fff;border-radius:8px;padding:6px}
-figcaption button{background:#1c2b3f;color:#b7d7ff;border-color:#476688}
-figure{container-type:inline-size}
-.narrow text[font-size="14"]{font-size:clamp(15px,calc(30px - 4.34cqw),19px)}
-.narrow text[font-size="16"]{font-size:clamp(16px,calc(32px - 4.62cqw),20px)}
-@media(max-width:650px){.bottom{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.top{padding-bottom:0}.jump a{font-size:14px}.scroll{padding:2px}}
-@media print{header,nav{display:none}section,aside,.route article{background:white;color:black}p,.num,.route b,.intro p{color:black}}
-@media print{figure:not(.large) .scroll{display:block}}
-</style></head><body>
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <symbol id="quotes" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M7 5v30h36"/>
-        <path d="M5 11h2M5 19h2M5 27h2M14 35v2M22 35v2M30 35v2M38 35v2" stroke-width=".9"/>
-        <path d="M10 11h32M10 19h32M10 27h32" stroke-width=".6" stroke-dasharray="1 2.5" opacity=".55"/>
-        <path d="M11 28h5v-5h5v3h5V16h5v4h5v-9h5"/>
-        <g fill="currentColor" fill-opacity=".16">
-          <circle cx="11" cy="28" r="1.6"/><circle cx="16" cy="23" r="2.3"/><circle cx="21" cy="26" r="1.5"/><circle cx="26" cy="16" r="2.8"/><circle cx="31" cy="20" r="1.7"/><circle cx="36" cy="11" r="2.3"/>
-        </g>
-        <circle cx="41" cy="11" r="1.5" fill="currentColor"/>
-        <path d="M11 43v-2M13.5 43v-3M16 43v-1.5M21 43v-3M22.8 43v-2M26 43v-4M27.8 43v-3M31 43v-1.5M36 43v-3M38 43v-2M41 43v-4" stroke-width="1"/>
-      </g>
-    </symbol>
-
-    <symbol id="bars" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M6 5v36h37"/>
-        <path d="M4 12h2M4 20h2M4 28h2M4 36h2M13 41v2M21 41v2M29 41v2M37 41v2" stroke-width=".9"/>
-        <path d="M9 12h33M9 20h33M9 28h33" stroke-width=".6" stroke-dasharray="1 2.5" opacity=".5"/>
-        <path d="M13 21v4M13 34v3M21 15v4M21 29v4M29 17v3M29 27v5M37 7v4M37 22v4"/>
-        <rect x="10.5" y="25" width="5" height="9" fill="currentColor" fill-opacity=".12"/>
-        <rect x="18.5" y="19" width="5" height="10" fill="currentColor" fill-opacity=".12"/>
-        <rect x="26.5" y="20" width="5" height="7" fill="currentColor" fill-opacity=".45"/>
-        <rect x="34.5" y="11" width="5" height="11" fill="currentColor" fill-opacity=".12"/>
-      </g>
-    </symbol>
-
-    <symbol id="check" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 6h12l4 4v25H5z" fill="currentColor" fill-opacity=".07"/>
-        <path d="M17 6v4h4"/>
-        <path d="M43 22V10l-4-4H27v29h2" />
-        <path d="M39 6v4h4"/>
-        <path d="M9 15h8M9 20h6M9 25h8M9 30h5M31 15h8M31 20h5" stroke-width="1"/>
-        <path d="M22.5 15h3M22.5 20h3M22.5 25h3" stroke-width=".9" stroke-dasharray="1 1"/>
-        <circle cx="36" cy="33" r="8.5" fill="currentColor" fill-opacity=".12"/>
-        <path d="M32 33.2l3 3 5.3-6.2" stroke-width="1.8"/>
-      </g>
-    </symbol>
-
-    <symbol id="logic" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M4 12h15" stroke-width=".9" stroke-dasharray="2 2"/>
-        <path d="M4 18c3 0 3-4 6-3s3-7 9-8"/>
-        <circle cx="12.8" cy="12" r="1.5" fill="currentColor"/>
-        <path d="M22 9h3v6"/>
-        <path d="M23.4 13.2L25 15l1.6-1.8"/>
-        <path d="M25 15l9 9-9 9-9-9z" fill="currentColor" fill-opacity=".12"/>
-        <path d="M22 26l2-2 2 1 2.5-3.5"/>
-        <path d="M34 24h6v8M38.4 30.2L40 32l1.6-1.8M16 24H8v8M6.4 30.2L8 32l1.6-1.8M25 33v5M23.4 36.2L25 38l1.6-1.8"/>
-        <rect x="3.5" y="32" width="9" height="8" rx="1"/>
-        <rect x="35.5" y="32" width="9" height="8" rx="1"/>
-        <path d="M8 38v-4M6.5 35.4L8 34l1.5 1.4M40 34v4M38.5 36.6L40 38l1.5-1.4" stroke-width="1"/>
-        <circle cx="25" cy="41" r="3"/>
-        <path d="M23.7 41h2.6" stroke-width="1"/>
-      </g>
-    </symbol>
-
-    <symbol id="book" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M24 11c-4-3-11-4-18-3v28c7-1 14 0 18 3z" fill="currentColor" fill-opacity=".1"/>
-        <path d="M24 11c4-3 11-4 18-3v28c-7-1-14 0-18 3z"/>
-        <path d="M4 11v28c8-1 15 0 20 3 5-3 12-4 20-3V11"/>
-        <path d="M9.5 14c4-.3 8 .2 11 1.6M9.5 19c4-.3 8 .2 11 1.6M9.5 24c4-.3 8 .2 11 1.6M9.5 29c4-.3 8 .2 11 1.6" stroke-width=".9"/>
-        <path d="M38.5 14c-4-.3-8 .2-11 1.6M38.5 19c-4-.3-8 .2-11 1.6M38.5 24c-4-.3-8 .2-11 1.6M38.5 29c-4-.3-8 .2-11 1.6" stroke-width=".9"/>
-        <path d="M16 11.5v20M33 11.3v20" stroke-width=".7" opacity=".65"/>
-      </g>
-    </symbol>
-
-    <symbol id="alert" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M24 9c-6.500 0-10 4.800-10 11v7c0 3-1.500 5-4 7h28c-2.500-2-4-4-4-7v-7c0-6.200-3.500-11-10-11z" fill="currentColor" fill-opacity=".12"/>
-        <path d="M22 9V7a2 2 0 0 1 4 0v2"/>
-        <path d="M14 27h20" stroke-width=".9"/>
-        <path d="M18 23v-3c0-3.500 1.500-6 4-6.800" stroke-width=".9"/>
-        <path d="M20 34a4 4 0 0 0 8 0"/>
-        <path d="M9.500 21c0-4 1.300-7.500 3.700-10M5.500 21c0-5.500 1.800-10 5-13.500M38.500 21c0-4-1.300-7.500-3.700-10M42.500 21c0-5.500-1.800-10-5-13.500" stroke-width="1"/>
-        <path d="M15 43h18" stroke-width=".8" stroke-dasharray="1 2.500"/>
-      </g>
-    </symbol>
-
-    <symbol id="web" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="4" y="7" width="40" height="34" rx="2"/>
-        <path d="M4 14V9a2 2 0 0 1 2-2h36a2 2 0 0 1 2 2v5z" fill="currentColor" fill-opacity=".14"/>
-        <circle cx="8" cy="10.500" r=".7"/><circle cx="11" cy="10.500" r=".7"/><circle cx="14" cy="10.500" r=".7"/>
-        <path d="M19 10.500h20" stroke-width=".9"/>
-        <rect x="8" y="18" width="32" height="7" fill="currentColor" fill-opacity=".1" stroke-width="1"/>
-        <path d="M11 21.500h7M23 21.500h4M32 21.500h4" stroke-width="1"/>
-        <path d="M8 29h14M8 33h14M8 37h14M17 27.500v11" stroke-width=".9"/>
-        <path d="M26 28v9h14" stroke-width=".9"/>
-        <path d="M28 34.500l3-2.500 3 1.500 5-5"/>
-        <circle cx="39" cy="28.500" r="1" fill="currentColor"/>
-      </g>
-    </symbol>
-
-    <symbol id="archive" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M13 22V5h16l5 5v12"/>
-        <path d="M29 5v5h5"/>
-        <path d="M17 19v-4M21 19v-7M25 19v-5M29 19v-3" stroke-width="1"/>
-        <path d="M17 8.500h8" stroke-width=".9"/>
-        <path d="M5 22h38v6H5z" fill="currentColor" fill-opacity=".14"/>
-        <path d="M7 28h34v15H7z" fill="currentColor" fill-opacity=".05"/>
-        <rect x="12" y="32" width="13" height="7" stroke-width="1"/>
-        <path d="M14.500 34.500h8M14.500 36.800h5" stroke-width=".8"/>
-        <circle cx="34" cy="35.500" r="4"/>
-        <path d="M34 33v2.500l1.800 1.200" stroke-width="1"/>
-      </g>
-    </symbol>
-  <marker id="arrow0" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#245c9a"/></marker><marker id="arrow1" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#146752"/></marker><marker id="arrow2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#68448f"/></marker><marker id="arrow3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8b5615"/></marker><marker id="arrow4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#99483d"/></marker></defs>
-</svg><header><div><div class="logo"><svg viewBox="0 0 28 28" fill="none" stroke="#75afff" stroke-width="2"><path d="M14 10v5H5v3m9-3h9v3"/><rect x="10" y="2" width="8" height="8" rx="2"/><rect x="1" y="18" width="8" height="8" rx="2"/><rect x="19" y="18" width="8" height="8" rx="2"/></svg>架構圖</div></div></header>
-<nav aria-label="主選單"><div id="tabs"></div></nav>
-<script src="live.js"></script>
-<script>document.getElementById('tabs').innerHTML=liveNav(2);document.querySelector('#tabs .sel').setAttribute('aria-current','page');</script>
-<div class="chapters"><div class="top"><div class="jump" role="navigation" aria-label="架構圖主題"><a href="#p1"><small>01</small> 總覽</a><a href="#p2"><small>02</small> 行情</a><a href="#p3"><small>03</small> 成交</a><a href="#p4"><small>04</small> 監控</a><a href="#p5"><small>05</small> 套利</a><a href="#p6"><small>06</small> 研究</a><a href="#p7"><small>07</small> 策略</a></div></div></div>
-<main><section id="p1" >
- <div class="intro"><div><span class="num">圖 01　／　07</span><h1>一筆行情，怎麼變成帳上的損益？</h1><p>微台與 00981A 套利分開記帳。影子帳只做比較。<br><a class="routeLink" href="#p5">看 00981A 套利流程 →</a></p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="大台近月 TXF → 整理成 K 棒。大台近月 TXF → 核對成交。整理成 K 棒、核對成交 → 六支主力策略。整理成 K 棒、核對成交 → 四組影子模擬。六支主力策略 → 共用主帳。六支主力策略 → 六本分帳。四組影子模擬 → 四本影子帳。共用主帳 → Telegram。共用主帳、六本分帳 → 收盤驗帳。共用主帳、六本分帳、四本影子帳 → 網頁後台" viewBox="0 0 1256 576"><path d="M219 310 C242 310 239 235.0 262 235.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 310 C242 310 239 385.0 262 385.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 235H498V385H477" fill="none" stroke="#146752" stroke-width="1.7"/><circle cx="498" cy="310" r="3.7" fill="#146752"/><path d="M498 310 Q498 235 520 235" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M498 310 Q498 385 520 385" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 235 C758 235 755 160.0 778 160.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 235 C758 235 755 310.0 778 310.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 385 C758 385 755 460.0 778 460.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 160 C1016 160 1013 160.0 1036 160.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 172 H1009 V310 H993" fill="none" stroke="#8b5615" stroke-width="1.7"/><path d="M1009 310 H1036" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><circle cx="1009" cy="310" r="3.5" fill="#8b5615"/><path d="M1009 310 V447 H1036" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 465 H1036" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   行情來源</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="231" width="210" height="158" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="245" width="192" height="130" rx="7" fill="white" stroke="#9dbde1" /><use href="#quotes" x="88" y="251" width="48" height="48" color="#245c9a"/><text x="112" y="314" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">大台近月 TXF</text><text x="112" y="339" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">逐筆成交</text><text x="112" y="360" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">時間・序號・價量</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   資料整理</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="156" width="210" height="308" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="170" width="192" height="130" rx="7" fill="white" stroke="#94c8b3" /><use href="#bars" x="346" y="176" width="48" height="48" color="#146752"/><text x="370" y="239" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">整理成 K 棒</text><text x="370" y="264" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">過濾試撮與重複</text><text x="370" y="285" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">收完 5 分鐘才定稿</text><rect x="274" y="320" width="192" height="130" rx="7" fill="white" stroke="#94c8b3" /><use href="#check" x="346" y="326" width="48" height="48" color="#146752"/><text x="370" y="389" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">核對成交</text><text x="370" y="414" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">比對成交清單</text><text x="370" y="435" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">缺口未清先擋新倉</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   策略判斷</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="156" width="210" height="308" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="170" width="192" height="130" rx="7" fill="white" stroke="#bca6d7" /><use href="#logic" x="604" y="176" width="48" height="48" color="#68448f"/><text x="628" y="239" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">六支主力策略</text><text x="628" y="264" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">① ② ③ ④ ⑧ ⑪</text><text x="628" y="285" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">檢查部位與風控</text><rect x="532" y="320" width="192" height="130" rx="7" fill="white" stroke="#bca6d7" /><use href="#logic" x="604" y="326" width="48" height="48" color="#68448f"/><text x="628" y="389" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">四組影子模擬</text><text x="628" y="414" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑤・日盤放空</text><text x="628" y="435" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">③保本・④一口組合</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   模擬記帳</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="81" width="210" height="458" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="95" width="192" height="130" rx="7" fill="white" stroke="#e2be83" /><use href="#book" x="862" y="101" width="48" height="48" color="#8b5615"/><text x="886" y="164" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">共用主帳</text><text x="886" y="189" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">六支共用 100 萬</text><text x="886" y="210" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">按微台口數算賺賠</text><rect x="790" y="245" width="192" height="130" rx="7" fill="white" stroke="#e2be83" /><use href="#book" x="862" y="251" width="48" height="48" color="#8b5615"/><text x="886" y="314" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">六本分帳</text><text x="886" y="339" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">每支各算各的</text><text x="886" y="360" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不重複加入主帳</text><rect x="790" y="395" width="192" height="130" rx="7" fill="white" stroke="#e2be83" /><use href="#book" x="862" y="401" width="48" height="48" color="#8b5615"/><text x="886" y="464" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">四本影子帳</text><text x="886" y="489" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">依已核對資料重算</text><text x="886" y="510" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">獨立觀察</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   看結果</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="81" width="210" height="458" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="95" width="192" height="130" rx="7" fill="white" stroke="#dba396" /><use href="#alert" x="1120" y="101" width="48" height="48" color="#99483d"/><text x="1144" y="164" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">Telegram</text><text x="1144" y="189" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">主帳交易與日結</text><text x="1144" y="210" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">另有健康告警</text><rect x="1048" y="245" width="192" height="130" rx="7" fill="white" stroke="#dba396" /><use href="#archive" x="1120" y="251" width="48" height="48" color="#99483d"/><text x="1144" y="314" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">收盤驗帳</text><text x="1144" y="339" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">重算主帳和分帳</text><text x="1144" y="360" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">影子不計入 20 天</text><rect x="1048" y="395" width="192" height="130" rx="7" fill="white" stroke="#dba396" /><use href="#web" x="1120" y="401" width="48" height="48" color="#99483d"/><text x="1144" y="464" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">網頁後台</text><text x="1144" y="489" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">顯示損益及持倉</text><text x="1144" y="510" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不公開逐筆帳本</text></svg></div><svg class="narrow" role="img" aria-label="大台近月 TXF → 整理成 K 棒。大台近月 TXF → 核對成交。整理成 K 棒、核對成交 → 六支主力策略。整理成 K 棒、核對成交 → 四組影子模擬。六支主力策略 → 共用主帳。六支主力策略 → 六本分帳。四組影子模擬 → 四本影子帳。共用主帳 → Telegram。共用主帳、六本分帳 → 收盤驗帳。共用主帳、六本分帳、四本影子帳 → 網頁後台" viewBox="0 0 346 1237"><rect x="5" y="8" width="336" height="125" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   行情來源</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#quotes" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">大台近月 TXF</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">逐筆成交</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">時間・序號・價量</text><path d="M173 140v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="157" width="336" height="209" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="182" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   資料整理</text><rect x="15" y="191" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#bars" x="24" y="207" width="44" height="44" color="#146752"/><text x="84" y="213" fill="#146752" font-size="16" font-weight="700" text-anchor="start">整理成 K 棒</text><text x="84" y="235" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">過濾試撮與重複</text><text x="84" y="254" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">收完 5 分鐘才定稿</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#check" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">核對成交</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">比對成交清單</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">缺口未清先擋新倉</text><path d="M173 373v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="390" width="336" height="209" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="415" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   策略判斷</text><rect x="15" y="424" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#logic" x="24" y="440" width="44" height="44" color="#68448f"/><text x="84" y="446" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">六支主力策略</text><text x="84" y="468" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">① ② ③ ④ ⑧ ⑪</text><text x="84" y="487" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">檢查部位與風控</text><rect x="15" y="508" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#logic" x="24" y="524" width="44" height="44" color="#68448f"/><text x="84" y="530" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">四組影子模擬</text><text x="84" y="552" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑤・日盤放空</text><text x="84" y="571" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">③保本・④一口組合</text><path d="M173 606v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="623" width="336" height="293" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="648" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   模擬記帳</text><rect x="15" y="657" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#book" x="24" y="673" width="44" height="44" color="#8b5615"/><text x="84" y="679" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">共用主帳</text><text x="84" y="701" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">六支共用 100 萬</text><text x="84" y="720" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">按微台口數算賺賠</text><rect x="15" y="741" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#book" x="24" y="757" width="44" height="44" color="#8b5615"/><text x="84" y="763" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">六本分帳</text><text x="84" y="785" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">每支各算各的</text><text x="84" y="804" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不重複加入主帳</text><rect x="15" y="825" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#book" x="24" y="841" width="44" height="44" color="#8b5615"/><text x="84" y="847" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">四本影子帳</text><text x="84" y="869" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">依已核對資料重算</text><text x="84" y="888" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">獨立觀察</text><path d="M173 923v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="940" width="336" height="293" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="965" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   看結果</text><rect x="15" y="974" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#alert" x="24" y="990" width="44" height="44" color="#99483d"/><text x="84" y="996" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">Telegram</text><text x="84" y="1018" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">主帳交易與日結</text><text x="84" y="1037" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">另有健康告警</text><rect x="15" y="1058" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#archive" x="24" y="1074" width="44" height="44" color="#99483d"/><text x="84" y="1080" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">收盤驗帳</text><text x="84" y="1102" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">重算主帳和分帳</text><text x="84" y="1121" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">影子不計入 20 天</text><rect x="15" y="1142" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#web" x="24" y="1158" width="44" height="44" color="#99483d"/><text x="84" y="1164" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">網頁後台</text><text x="84" y="1186" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">顯示損益及持倉</text><text x="84" y="1205" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不公開逐筆帳本</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 01　總覽　／　模擬系統</span></figcaption></figure>
- <h2 class="arbTitle">00981A 期現套利<a href="#p5">看進出場與異常處理 →</a></h2><div class="route"><div class="blue pair"><article><b>00981A 現貨</b>看賣價與張數</article><article><b>VXF 期貨</b>看買價與口數</article></div><i aria-hidden="true">→</i><div class="green"><article><b>比較兩邊報價</b>期貨買價減現貨賣價<br>檢查價差、成本和數量</article></div><i aria-hidden="true">→</i><div class="purple"><article><b>模擬進場</b>先賣期貨 1 口<br>再買現貨 10 張</article></div><i aria-hidden="true">→</i><div class="gold"><article><b>套利獨立帳</b>最多持有 5 組<br>不占用微台主帳資金</article></div><i aria-hidden="true">→</i><div class="red"><article><b>平倉或到期結算</b>計算每組損益<br><a href="00981A.html">看套利後台 ↗</a></article></div></div><aside><b>帳戶與研究範圍</b><p>00981A 期現套利獨立記帳。Fanny 研究只做離線驗證，兩者都不會把訊號送進六支策略。</p><p>大台提供價格，微台決定金額。每口每點 10 元，來回成本每口 8 點。</p></aside>
- <footer><a href="#p0" hidden>← 上一張</a><a href="#p2" >下一張 →</a></footer></section><section id="p2" hidden>
- <div class="intro"><div><span class="num">圖 02　／　07</span><h1>哪些成交會算進 K 棒？</h1><p>大台近月的即時成交用來組成 K 棒。成交清單用來核對有沒有漏接，不能把同一批成交算兩次。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="即時成交 → 過濾與去重。即時成交、成交清單 → 查漏與衝突。過濾與去重 → 定稿與保存。查漏與衝突 → 核對未完成。定稿與保存 → 60 分 K。定稿與保存 → 日盤與 5 分 K。60 分 K → 小時策略。日盤與 5 分 K → 日盤策略" viewBox="0 0 1256 470"><path d="M219 171 C242 171 239 171.0 262 171.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 171 C242 171 239 334.0 262 334.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 343 C242 343 239 352.0 262 352.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 171 C500 171 497 171.0 520 171.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M477 343 C500 343 497 343.0 520 343.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 171 C758 171 755 171.0 778 171.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 171 C758 171 755 343.0 778 343.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 171 C1016 171 1013 171.0 1036 171.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 343 C1016 343 1013 343.0 1036 343.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   資料來源</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="81" width="210" height="352" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="95" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#quotes" x="88" y="101" width="48" height="48" color="#245c9a"/><text x="112" y="175" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">即時成交</text><text x="112" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">大台近月</text><text x="112" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">逐筆收到先排隊</text><rect x="16" y="267" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#archive" x="88" y="273" width="48" height="48" color="#245c9a"/><text x="112" y="347" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">成交清單</text><text x="112" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">查詢同一商品</text><text x="112" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">用來核對漏接</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   整理與比對</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="81" width="210" height="352" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="95" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#check" x="346" y="101" width="48" height="48" color="#146752"/><text x="370" y="175" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">過濾與去重</text><text x="370" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">排除試撮、盤外</text><text x="370" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">同一筆只算一次</text><rect x="274" y="267" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#check" x="346" y="273" width="48" height="48" color="#146752"/><text x="370" y="347" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">查漏與衝突</text><text x="370" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">比對序號與價量</text><text x="370" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">暫時查不到先重查</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   五分鐘收棒</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="81" width="210" height="352" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="95" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#bars" x="604" y="101" width="48" height="48" color="#68448f"/><text x="628" y="175" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">定稿與保存</text><text x="628" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">第一筆開、末筆收</text><text x="628" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保存後交給策略</text><rect x="532" y="267" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#alert" x="604" y="273" width="48" height="48" color="#68448f"/><text x="628" y="347" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">核對未完成</text><text x="628" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">先暫擋進場</text><text x="628" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">確認缺口則鎖住</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   策略讀取</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="81" width="210" height="352" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="95" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#bars" x="862" y="101" width="48" height="48" color="#8b5615"/><text x="886" y="175" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">60 分 K</text><text x="886" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">一般合併 12 根</text><text x="886" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">只讀已收完的棒</text><rect x="790" y="267" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#bars" x="862" y="273" width="48" height="48" color="#8b5615"/><text x="886" y="347" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">日盤與 5 分 K</text><text x="886" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">取日盤高低與收盤</text><text x="886" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保留 5 分鐘時序</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   使用方式</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="81" width="210" height="352" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="95" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#logic" x="1120" y="101" width="48" height="48" color="#99483d"/><text x="1144" y="175" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">小時策略</text><text x="1144" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">① ② ③ ④</text><text x="1144" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑤ 與③保本版</text><rect x="1048" y="267" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#logic" x="1120" y="273" width="48" height="48" color="#99483d"/><text x="1144" y="347" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">日盤策略</text><text x="1144" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑧ 看早盤缺口</text><text x="1144" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑪ 月初、影子放空</text></svg></div><svg class="narrow" role="img" aria-label="即時成交 → 過濾與去重。即時成交、成交清單 → 查漏與衝突。過濾與去重 → 定稿與保存。查漏與衝突 → 核對未完成。定稿與保存 → 60 分 K。定稿與保存 → 日盤與 5 分 K。60 分 K → 小時策略。日盤與 5 分 K → 日盤策略" viewBox="0 0 346 1153"><rect x="5" y="8" width="336" height="209" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   資料來源</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#quotes" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">即時成交</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">大台近月</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">逐筆收到先排隊</text><rect x="15" y="126" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#archive" x="24" y="142" width="44" height="44" color="#245c9a"/><text x="84" y="148" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">成交清單</text><text x="84" y="170" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">查詢同一商品</text><text x="84" y="189" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">用來核對漏接</text><path d="M173 224v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="241" width="336" height="209" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="266" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   整理與比對</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#check" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">過濾與去重</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">排除試撮、盤外</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">同一筆只算一次</text><rect x="15" y="359" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#check" x="24" y="375" width="44" height="44" color="#146752"/><text x="84" y="381" fill="#146752" font-size="16" font-weight="700" text-anchor="start">查漏與衝突</text><text x="84" y="403" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">比對序號與價量</text><text x="84" y="422" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">暫時查不到先重查</text><path d="M173 457v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="474" width="336" height="209" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="499" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   五分鐘收棒</text><rect x="15" y="508" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#bars" x="24" y="524" width="44" height="44" color="#68448f"/><text x="84" y="530" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">定稿與保存</text><text x="84" y="552" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">第一筆開、末筆收</text><text x="84" y="571" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保存後交給策略</text><rect x="15" y="592" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#alert" x="24" y="608" width="44" height="44" color="#68448f"/><text x="84" y="614" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">核對未完成</text><text x="84" y="636" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">先暫擋進場</text><text x="84" y="655" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">確認缺口則鎖住</text><path d="M173 690v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="707" width="336" height="209" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="732" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   策略讀取</text><rect x="15" y="741" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#bars" x="24" y="757" width="44" height="44" color="#8b5615"/><text x="84" y="763" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">60 分 K</text><text x="84" y="785" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">一般合併 12 根</text><text x="84" y="804" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">只讀已收完的棒</text><rect x="15" y="825" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#bars" x="24" y="841" width="44" height="44" color="#8b5615"/><text x="84" y="847" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">日盤與 5 分 K</text><text x="84" y="869" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">取日盤高低與收盤</text><text x="84" y="888" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保留 5 分鐘時序</text><path d="M173 923v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="940" width="336" height="209" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="965" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   使用方式</text><rect x="15" y="974" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#logic" x="24" y="990" width="44" height="44" color="#99483d"/><text x="84" y="996" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">小時策略</text><text x="84" y="1018" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">① ② ③ ④</text><text x="84" y="1037" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑤ 與③保本版</text><rect x="15" y="1058" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#logic" x="24" y="1074" width="44" height="44" color="#99483d"/><text x="84" y="1080" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">日盤策略</text><text x="84" y="1102" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑧ 看早盤缺口</text><text x="84" y="1121" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑪ 月初、影子放空</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 02　行情　／　模擬系統</span></figcaption></figure>
- <aside><b>遇到缺口</b><p>行情不完整時先擋新倉。缺棒導致停算時，也不會憑空產生新的出場訊號。</p><p>日盤從 08:45 開始，夜盤從 15:00 開始。結算日近月提早收盤，最後一根小時棒可能不足 60 分鐘。</p></aside>
- <footer><a href="#p1" >← 上一張</a><a href="#p3" >下一張 →</a></footer></section><section id="p3" hidden>
- <div class="intro"><div><span class="num">圖 03　／　07</span><h1>有了訊號，為什麼還不一定進場？</h1><p>先處理到期出場與回撤，再依序檢查 ③、⑧、①、④、②、⑪。以下以新倉為主。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="策略提出進場 → 能不能開倉。能不能開倉 → 檢查能否進場。能不能開倉 → 帳戶未通過。檢查能否進場 → 模擬成交。檢查能否進場、帳戶未通過 → 任一未通過。模擬成交 → 持倉管理。模擬成交、任一未通過 → 主帳通知" viewBox="0 0 1256 470"><path d="M219 257 C242 257 239 257.0 262 257.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 257 C500 257 497 171.0 520 171.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M477 257 C500 257 497 343.0 520 343.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 171 C758 171 755 171.0 778 171.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 171 C758 171 755 334.0 778 334.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 343 C758 343 755 352.0 778 352.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 171 C1016 171 1013 171.0 1036 171.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 171 C1016 171 1013 334.0 1036 334.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 343 C1016 343 1013 352.0 1036 352.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   訊號</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="167" width="210" height="180" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="181" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#logic" x="88" y="187" width="48" height="48" color="#245c9a"/><text x="112" y="261" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">策略提出進場</text><text x="112" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">只用已收完的資料</text><text x="112" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">依各支規則選方向</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   帳戶條件</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="167" width="210" height="180" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="181" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#check" x="346" y="187" width="48" height="48" color="#146752"/><text x="370" y="261" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">能不能開倉</text><text x="370" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">已持有、長假限制</text><text x="370" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">回撤及停損位置</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   通過或拒絕</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="81" width="210" height="352" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="95" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#check" x="604" y="101" width="48" height="48" color="#68448f"/><text x="628" y="175" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">檢查能否進場</text><text x="628" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">行情與部位相符</text><text x="628" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">開盤證據未過期</text><rect x="532" y="267" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#alert" x="604" y="273" width="48" height="48" color="#68448f"/><text x="628" y="347" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">帳戶未通過</text><text x="628" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">記下拒絕原因</text><text x="628" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不扣成交成本</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   模擬結果</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="81" width="210" height="352" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="95" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#book" x="862" y="101" width="48" height="48" color="#8b5615"/><text x="886" y="175" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">模擬成交</text><text x="886" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">按規則取開盤價</text><text x="886" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">主帳每次兩口</text><rect x="790" y="267" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#archive" x="862" y="273" width="48" height="48" color="#8b5615"/><text x="886" y="347" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">任一未通過</text><text x="886" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不開新倉並記錄</text><text x="886" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不追價補進</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   持倉與紀錄</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="81" width="210" height="352" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="95" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#logic" x="1120" y="101" width="48" height="48" color="#99483d"/><text x="1144" y="175" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">持倉管理</text><text x="1144" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">停損、到期或訊號</text><text x="1144" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">③ 可先平一口</text><rect x="1048" y="267" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#alert" x="1120" y="273" width="48" height="48" color="#99483d"/><text x="1144" y="347" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">主帳通知</text><text x="1144" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">成交及拒單紀錄</text><text x="1144" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">送達不明先核對</text></svg></div><svg class="narrow" role="img" aria-label="策略提出進場 → 能不能開倉。能不能開倉 → 檢查能否進場。能不能開倉 → 帳戶未通過。檢查能否進場 → 模擬成交。檢查能否進場、帳戶未通過 → 任一未通過。模擬成交 → 持倉管理。模擬成交、任一未通過 → 主帳通知" viewBox="0 0 346 985"><rect x="5" y="8" width="336" height="125" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   訊號</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#logic" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">策略提出進場</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">只用已收完的資料</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">依各支規則選方向</text><path d="M173 140v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="157" width="336" height="125" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="182" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   帳戶條件</text><rect x="15" y="191" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#check" x="24" y="207" width="44" height="44" color="#146752"/><text x="84" y="213" fill="#146752" font-size="16" font-weight="700" text-anchor="start">能不能開倉</text><text x="84" y="235" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">已持有、長假限制</text><text x="84" y="254" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">回撤及停損位置</text><path d="M173 289v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="306" width="336" height="209" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="331" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   通過或拒絕</text><rect x="15" y="340" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#check" x="24" y="356" width="44" height="44" color="#68448f"/><text x="84" y="362" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">檢查能否進場</text><text x="84" y="384" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">行情與部位相符</text><text x="84" y="403" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">開盤證據未過期</text><rect x="15" y="424" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#alert" x="24" y="440" width="44" height="44" color="#68448f"/><text x="84" y="446" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">帳戶未通過</text><text x="84" y="468" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">記下拒絕原因</text><text x="84" y="487" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不扣成交成本</text><path d="M173 522v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="539" width="336" height="209" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="564" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   模擬結果</text><rect x="15" y="573" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#book" x="24" y="589" width="44" height="44" color="#8b5615"/><text x="84" y="595" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">模擬成交</text><text x="84" y="617" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">按規則取開盤價</text><text x="84" y="636" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">主帳每次兩口</text><rect x="15" y="657" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#archive" x="24" y="673" width="44" height="44" color="#8b5615"/><text x="84" y="679" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">任一未通過</text><text x="84" y="701" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不開新倉並記錄</text><text x="84" y="720" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不追價補進</text><path d="M173 755v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="772" width="336" height="209" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="797" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   持倉與紀錄</text><rect x="15" y="806" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#logic" x="24" y="822" width="44" height="44" color="#99483d"/><text x="84" y="828" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">持倉管理</text><text x="84" y="850" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">停損、到期或訊號</text><text x="84" y="869" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">③ 可先平一口</text><rect x="15" y="890" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#alert" x="24" y="906" width="44" height="44" color="#99483d"/><text x="84" y="912" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">主帳通知</text><text x="84" y="934" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">成交及拒單紀錄</text><text x="84" y="953" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">送達不明先核對</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 03　成交　／　模擬系統</span></figcaption></figure>
- <aside><b>開盤證據</b><p>開盤價格至少等 0.5 秒再確認，進場證據限 5 秒。擋新倉不會擋已經產生的出場。</p><p>③ 順向走到進場價的 3%，距離向上取到整點後先出一口。主帳剩下一口維持原停損。</p></aside>
- <footer><a href="#p2" >← 上一張</a><a href="#p4" >下一張 →</a></footer></section><section id="p4" hidden>
- <div class="intro"><div><span class="num">圖 04　／　07</span><h1>今天能不能算進 20 天？</h1><p>收盤後，同時核對封存的模擬結果與行情紀錄。只要有一邊缺證據，就不能直接算通過。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="模擬帳戶 → 獨立重算。成交資料 → 重建 K 棒。獨立重算、重建 K 棒 → 每日判定。每日判定 → 累計或跳過。每日判定 → 暫停或歸零。累計或跳過、暫停或歸零 → 保存進度" viewBox="0 0 1256 470"><path d="M219 171 C242 171 239 171.0 262 171.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 343 C242 343 239 343.0 262 343.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 171 C500 171 497 248.0 520 248.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M477 343 C500 343 497 266.0 520 266.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 257 C758 257 755 171.0 778 171.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 257 C758 257 755 343.0 778 343.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 171 C1016 171 1013 248.0 1036 248.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 343 C1016 343 1013 266.0 1036 266.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   核對來源</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="81" width="210" height="352" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="95" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#book" x="88" y="101" width="48" height="48" color="#245c9a"/><text x="112" y="175" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">模擬帳戶</text><text x="112" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">收盤封存與回執</text><text x="112" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">開盤證據</text><rect x="16" y="267" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#archive" x="88" y="273" width="48" height="48" color="#245c9a"/><text x="112" y="347" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">成交資料</text><text x="112" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">錄製和成交鍵</text><text x="112" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">官方逐筆資料</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   重建過程</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="81" width="210" height="352" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="95" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#logic" x="346" y="101" width="48" height="48" color="#146752"/><text x="370" y="175" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">獨立重算</text><text x="370" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">逐支重算交易</text><text x="370" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">確認主帳與分帳</text><rect x="274" y="267" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#bars" x="346" y="273" width="48" height="48" color="#146752"/><text x="370" y="347" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">重建 K 棒</text><text x="370" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">檢查漏量與衝突</text><text x="370" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">比對官方行情</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   合併核對</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="167" width="210" height="180" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="181" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#check" x="604" y="187" width="48" height="48" color="#68448f"/><text x="628" y="261" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">每日判定</text><text x="628" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">核對十二項結果</text><text x="628" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">檢查系統拒單</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   四種結果</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="81" width="210" height="352" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="95" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#check" x="862" y="101" width="48" height="48" color="#8b5615"/><text x="886" y="175" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">累計或跳過</text><text x="886" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">合格完整日加一</text><text x="886" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">符合跳過則不加</text><rect x="790" y="267" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#alert" x="862" y="273" width="48" height="48" color="#8b5615"/><text x="886" y="347" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">暫停或歸零</text><text x="886" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">證據不夠先暫停</text><text x="886" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">確定不符則歸零</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   後續處理</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="167" width="210" height="180" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="181" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#archive" x="1120" y="187" width="48" height="48" color="#99483d"/><text x="1144" y="261" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">保存進度</text><text x="1144" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保留證據及理由</text><text x="1144" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">滿 20 天不開實單</text></svg></div><svg class="narrow" role="img" aria-label="模擬帳戶 → 獨立重算。成交資料 → 重建 K 棒。獨立重算、重建 K 棒 → 每日判定。每日判定 → 累計或跳過。每日判定 → 暫停或歸零。累計或跳過、暫停或歸零 → 保存進度" viewBox="0 0 346 985"><rect x="5" y="8" width="336" height="209" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   核對來源</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#book" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">模擬帳戶</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">收盤封存與回執</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">開盤證據</text><rect x="15" y="126" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#archive" x="24" y="142" width="44" height="44" color="#245c9a"/><text x="84" y="148" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">成交資料</text><text x="84" y="170" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">錄製和成交鍵</text><text x="84" y="189" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">官方逐筆資料</text><path d="M173 224v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="241" width="336" height="209" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="266" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   重建過程</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#logic" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">獨立重算</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">逐支重算交易</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">確認主帳與分帳</text><rect x="15" y="359" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#bars" x="24" y="375" width="44" height="44" color="#146752"/><text x="84" y="381" fill="#146752" font-size="16" font-weight="700" text-anchor="start">重建 K 棒</text><text x="84" y="403" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">檢查漏量與衝突</text><text x="84" y="422" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">比對官方行情</text><path d="M173 457v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="474" width="336" height="125" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="499" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   合併核對</text><rect x="15" y="508" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#check" x="24" y="524" width="44" height="44" color="#68448f"/><text x="84" y="530" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">每日判定</text><text x="84" y="552" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">核對十二項結果</text><text x="84" y="571" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">檢查系統拒單</text><path d="M173 606v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="623" width="336" height="209" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="648" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   四種結果</text><rect x="15" y="657" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#check" x="24" y="673" width="44" height="44" color="#8b5615"/><text x="84" y="679" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">累計或跳過</text><text x="84" y="701" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">合格完整日加一</text><text x="84" y="720" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">符合跳過則不加</text><rect x="15" y="741" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#alert" x="24" y="757" width="44" height="44" color="#8b5615"/><text x="84" y="763" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">暫停或歸零</text><text x="84" y="785" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">證據不夠先暫停</text><text x="84" y="804" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">確定不符則歸零</text><path d="M173 839v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="856" width="336" height="125" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="881" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   後續處理</text><rect x="15" y="890" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#archive" x="24" y="906" width="44" height="44" color="#99483d"/><text x="84" y="912" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">保存進度</text><text x="84" y="934" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保留證據及理由</text><text x="84" y="953" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">滿 20 天不開實單</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 04　驗帳　／　模擬系統</span></figcaption></figure>
- <aside><b>何時再查</b><p>14:10 首次檢查，17:45、19:45、22:45 再核對。官方資料還沒到時，仍可先做獨立驗算。</p><p>只跑部分時段的交易日，核實後跳過。官方補棒後若只差漏量、十二項相同且無其他待查事項，也跳過。</p></aside>
- <footer><a href="#p3" >← 上一張</a><a href="#p5" >下一張 →</a></footer></section><section id="p5" hidden>
- <div class="intro"><div><span class="num">圖 05　／　07</span><h1>00981A 期現套利</h1><p>每組買 10 張現貨、賣 1 口 VXF 期貨。只模擬，不送實單。兩邊都要有可用的買賣報價，不會從六支策略的主帳扣款。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="00981A 現貨、VXF 期貨 → 比較價差。比較價差 → 扣除成本。扣除成本 → 先賣期貨。先賣期貨 → 再買現貨" viewBox="0 0 1256 470"><path d="M219 171 C242 171 239 248.0 262 248.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 343 C242 343 239 266.0 262 266.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 257 C500 257 497 257.0 520 257.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 257 C758 257 755 257.0 778 257.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 257 C1016 257 1013 257.0 1036 257.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   兩邊報價</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="81" width="210" height="352" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="95" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#quotes" x="88" y="101" width="48" height="48" color="#245c9a"/><text x="112" y="175" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">00981A 現貨</text><text x="112" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">觀察最佳賣價</text><text x="112" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">及可買數量</text><rect x="16" y="267" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#quotes" x="88" y="273" width="48" height="48" color="#245c9a"/><text x="112" y="347" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">VXF 期貨</text><text x="112" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">觀察最佳買價</text><text x="112" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">及可賣數量</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   價差</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="167" width="210" height="180" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="181" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#logic" x="346" y="187" width="48" height="48" color="#146752"/><text x="370" y="261" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">比較價差</text><text x="370" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">期貨買價減現貨賣價</text><text x="370" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">任一側變動就重算</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   進場條件</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="167" width="210" height="180" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="181" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#check" x="604" y="187" width="48" height="48" color="#68448f"/><text x="628" y="261" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">扣除成本</text><text x="628" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">手續費、稅與滑價</text><text x="628" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">核對掛單量和價差</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   兩邊成交</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="167" width="210" height="180" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="181" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#logic" x="862" y="187" width="48" height="48" color="#8b5615"/><text x="886" y="261" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">先賣期貨</text><text x="886" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">模擬延遲 0.3 秒</text><text x="886" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">再核對報價與量</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   獨立帳戶</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="167" width="210" height="180" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="181" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#book" x="1120" y="187" width="48" height="48" color="#99483d"/><text x="1144" y="261" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">再買現貨</text><text x="1144" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">兩邊配成一組</text><text x="1144" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">獨立計算損益</text></svg></div><svg class="narrow" role="img" aria-label="00981A 現貨、VXF 期貨 → 比較價差。比較價差 → 扣除成本。扣除成本 → 先賣期貨。先賣期貨 → 再買現貨" viewBox="0 0 346 817"><rect x="5" y="8" width="336" height="209" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   兩邊報價</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#quotes" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">00981A 現貨</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">觀察最佳賣價</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">及可買數量</text><rect x="15" y="126" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#quotes" x="24" y="142" width="44" height="44" color="#245c9a"/><text x="84" y="148" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">VXF 期貨</text><text x="84" y="170" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">觀察最佳買價</text><text x="84" y="189" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">及可賣數量</text><path d="M173 224v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="241" width="336" height="125" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="266" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   價差</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#logic" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">比較價差</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">期貨買價減現貨賣價</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">任一側變動就重算</text><path d="M173 373v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="390" width="336" height="125" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="415" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   進場條件</text><rect x="15" y="424" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#check" x="24" y="440" width="44" height="44" color="#68448f"/><text x="84" y="446" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">扣除成本</text><text x="84" y="468" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">手續費、稅與滑價</text><text x="84" y="487" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">核對掛單量和價差</text><path d="M173 522v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="539" width="336" height="125" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="564" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   兩邊成交</text><rect x="15" y="573" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#logic" x="24" y="589" width="44" height="44" color="#8b5615"/><text x="84" y="595" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">先賣期貨</text><text x="84" y="617" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">模擬延遲 0.3 秒</text><text x="84" y="636" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">再核對報價與量</text><path d="M173 671v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="688" width="336" height="125" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="713" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   獨立帳戶</text><rect x="15" y="722" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#book" x="24" y="738" width="44" height="44" color="#99483d"/><text x="84" y="744" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">再買現貨</text><text x="84" y="766" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">兩邊配成一組</text><text x="84" y="785" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">獨立計算損益</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 05　套利　／　模擬系統</span></figcaption></figure>
- <aside><b>進場門檻</b><p>價差至少 0.5%，預估淨利至少 300 元，且手上還不到 5 組。報價和數量也要符合要求。</p><p>兩邊分開模擬成交，第一邊成交不保證第二邊也能成交。每次先檢查能不能平倉，再找新機會。</p></aside>
- <h2 class="arbTitle">期貨已成交，現貨沒買齊怎麼辦？</h2><div class="route"><div class="blue"><article><b>檢查現貨成交量</b>每口期貨要配 10 張現貨</article></div><i aria-hidden="true">→</i><div class="purple"><article><b>還沒買齊</b>記錄單邊風險<br>重新估算追價後的淨利</article></div><i aria-hidden="true">→</i><div class="gold"><article><b>仍有利潤且未超過上限</b>現貨最多追 2 檔</article><article><b>估計淨利不再為正或超過上限</b>停止追價，處理未配對部位</article></div></div><h2 class="arbTitle">已配對的部位怎麼出場？</h2><div class="route"><div class="blue"><article><b>平倉價差</b>期貨賣價減現貨買價<br>和進場看的報價相反</article></div><i aria-hidden="true">→</i><div class="green"><article><b>一般時段</b>價差 ≤ 0.01 元</article><article><b>最後交易日 12:00 至 12:30 前</b>價差 ≤ 0.02 元<br>或估計平倉後不虧損</article></div><i aria-hidden="true">→</i><div class="purple"><article><b>符合條件且數量足夠</b>先買回期貨，再賣現貨<br>依可成交量逐組平倉</article></div><i aria-hidden="true">→</i><div class="gold"><article><b>套利帳本</b>扣除成本後記錄損益<br>不併入六支策略</article></div></div><h2 class="arbTitle">最後交易日還有部位</h2><div class="route"><div class="blue"><article><b>12:00 起</b>停止開新組合</article></div><i aria-hidden="true">→</i><div class="green"><article><b>12:30 起</b>剩餘部位進入結算流程</article></div><i aria-hidden="true">→</i><div class="purple"><article><b>現貨分批賣出</b>預定分 5 次處理</article></div><i aria-hidden="true">→</i><div class="gold"><article><b>期貨到期結算</b>結算時間 13:30</article></div></div><footer><a href="#p4" >← 上一張</a><a href="#p6" >下一張 →</a></footer></section><section id="p6" hidden>
- <div class="intro"><div><span class="num">圖 06　／　07</span><h1>如何驗證 Fanny 的判斷？</h1><p>只用發文當時已知的行情。先記下推論，再揭開後面的行情，避免看到結果才倒推理由。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="原始貼文 → 標註決策。原始貼文、歷史行情 → 對齊行情。標註決策、對齊行情 → 波浪與結構。波浪與結構 → 歷史驗證。波浪與結構 → 獨立複核。歷史驗證、獨立複核 → 評估證據" viewBox="0 0 1256 470"><path d="M219 171 C242 171 239 171.0 262 171.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 171 C242 171 239 334.0 262 334.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 343 C242 343 239 352.0 262 352.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 171 C500 171 497 248.0 520 248.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M477 343 C500 343 497 266.0 520 266.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 257 C758 257 755 171.0 778 171.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 257 C758 257 755 343.0 778 343.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 171 C1016 171 1013 248.0 1036 248.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 343 C1016 343 1013 266.0 1036 266.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   研究材料</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="81" width="210" height="352" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="95" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#archive" x="88" y="101" width="48" height="48" color="#245c9a"/><text x="112" y="175" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">原始貼文</text><text x="112" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">發文時間與內容</text><text x="112" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保留出處</text><rect x="16" y="267" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#bars" x="88" y="273" width="48" height="48" color="#245c9a"/><text x="112" y="347" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">歷史行情</text><text x="112" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">依時間排列</text><text x="112" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">只取已收完的棒</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   整理證據</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="81" width="210" height="352" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="95" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#book" x="346" y="101" width="48" height="48" color="#146752"/><text x="370" y="175" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">標註決策</text><text x="370" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">方向、動作、依據</text><text x="370" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">分清預判和回顧</text><rect x="274" y="267" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#check" x="346" y="273" width="48" height="48" color="#146752"/><text x="370" y="347" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">對齊行情</text><text x="370" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">以發文時間為界</text><text x="370" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不偷看後面的價格</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   先定條件</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="167" width="210" height="180" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="181" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#logic" x="604" y="187" width="48" height="48" color="#68448f"/><text x="628" y="261" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">波浪與結構</text><text x="628" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">主要及備用劇本</text><text x="628" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">先列出失效條件</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   交叉檢查</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="81" width="210" height="352" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="95" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#bars" x="862" y="101" width="48" height="48" color="#8b5615"/><text x="886" y="175" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">歷史驗證</text><text x="886" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">與對照行情比較</text><text x="886" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">觀察判斷差異</text><rect x="790" y="267" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#check" x="862" y="273" width="48" height="48" color="#8b5615"/><text x="886" y="347" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">獨立複核</text><text x="886" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">第二人重新標註</text><text x="886" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">核對判斷是否一致</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   保留研究</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="167" width="210" height="180" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="181" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#archive" x="1120" y="187" width="48" height="48" color="#99483d"/><text x="1144" y="261" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">評估證據</text><text x="1144" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保留反例和限制</text><text x="1144" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">不連到模擬主帳</text></svg></div><svg class="narrow" role="img" aria-label="原始貼文 → 標註決策。原始貼文、歷史行情 → 對齊行情。標註決策、對齊行情 → 波浪與結構。波浪與結構 → 歷史驗證。波浪與結構 → 獨立複核。歷史驗證、獨立複核 → 評估證據" viewBox="0 0 346 985"><rect x="5" y="8" width="336" height="209" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   研究材料</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#archive" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">原始貼文</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">發文時間與內容</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保留出處</text><rect x="15" y="126" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#bars" x="24" y="142" width="44" height="44" color="#245c9a"/><text x="84" y="148" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">歷史行情</text><text x="84" y="170" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">依時間排列</text><text x="84" y="189" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">只取已收完的棒</text><path d="M173 224v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="241" width="336" height="209" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="266" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   整理證據</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#book" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">標註決策</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">方向、動作、依據</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">分清預判和回顧</text><rect x="15" y="359" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#check" x="24" y="375" width="44" height="44" color="#146752"/><text x="84" y="381" fill="#146752" font-size="16" font-weight="700" text-anchor="start">對齊行情</text><text x="84" y="403" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">以發文時間為界</text><text x="84" y="422" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不偷看後面的價格</text><path d="M173 457v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="474" width="336" height="125" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="499" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   先定條件</text><rect x="15" y="508" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#logic" x="24" y="524" width="44" height="44" color="#68448f"/><text x="84" y="530" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">波浪與結構</text><text x="84" y="552" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">主要及備用劇本</text><text x="84" y="571" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">先列出失效條件</text><path d="M173 606v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="623" width="336" height="209" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="648" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   交叉檢查</text><rect x="15" y="657" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#bars" x="24" y="673" width="44" height="44" color="#8b5615"/><text x="84" y="679" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">歷史驗證</text><text x="84" y="701" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">與對照行情比較</text><text x="84" y="720" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">觀察判斷差異</text><rect x="15" y="741" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#check" x="24" y="757" width="44" height="44" color="#8b5615"/><text x="84" y="763" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">獨立複核</text><text x="84" y="785" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">第二人重新標註</text><text x="84" y="804" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">核對判斷是否一致</text><path d="M173 839v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="856" width="336" height="125" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="881" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   保留研究</text><rect x="15" y="890" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#archive" x="24" y="906" width="44" height="44" color="#99483d"/><text x="84" y="912" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">評估證據</text><text x="84" y="934" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保留反例和限制</text><text x="84" y="953" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">不連到模擬主帳</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 06　研究　／　模擬系統</span></figcaption></figure>
- <aside><b>研究界線</b><p>看法相似和交易能賺錢是兩件事。研究結果不會自動改變策略、持倉或停損。</p><p>此圖呈現研究方式，不代表已通過驗證。各輪樣本與限制見原始研究規格。</p></aside>
- <footer><a href="#p5" >← 上一張</a><a href="#p7" >下一張 →</a></footer></section><section id="p7" hidden>
- <div class="intro"><div><span class="num">圖 07　／　07</span><h1>六支主策略與四組影子怎麼看？</h1><p>六支進主帳。另有三支策略和一組口數對照，只做觀察。下圖依主力策略的主要訊號週期分組，所有成交仍照各支的時間規則。</p></div>
- </div>
- <figure><div class="scroll"><svg class="wide" role="img" aria-label="大台近月 → 60 分 K。大台近月 → 早盤與日線。60 分 K → 小時策略。早盤與日線 → 日盤策略。小時策略、日盤策略 → 主帳與分帳。主帳與分帳 → ③ 多空分界。主帳與分帳 → 其他五支" viewBox="0 0 1256 470"><path d="M219 257 C242 257 239 171.0 262 171.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M219 257 C242 257 239 343.0 262 343.0" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><path d="M477 171 C500 171 497 171.0 520 171.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M477 343 C500 343 497 343.0 520 343.0" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><path d="M735 171 C758 171 755 248.0 778 248.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M735 343 C758 343 755 266.0 778 266.0" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><path d="M993 257 C1016 257 1013 171.0 1036 171.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><path d="M993 257 C1016 257 1013 343.0 1036 343.0" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><text x="112" y="27" fill="#245c9a" font-size="18" font-weight="700" text-anchor="middle">01   行情底稿</text><path d="M12 43h200" stroke="#9dbde1" stroke-width="2"/><rect x="7" y="167" width="210" height="180" rx="13" fill="#edf5ff" stroke="#9dbde1" /><rect x="16" y="181" width="192" height="152" rx="7" fill="white" stroke="#9dbde1" /><use href="#bars" x="88" y="187" width="48" height="48" color="#245c9a"/><text x="112" y="261" fill="#245c9a" font-size="17" font-weight="700" text-anchor="middle">大台近月</text><text x="112" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">逐筆組成 5 分 K</text><text x="112" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">保留日夜盤順序</text><text x="370" y="27" fill="#146752" font-size="18" font-weight="700" text-anchor="middle">02   訊號週期</text><path d="M270 43h200" stroke="#94c8b3" stroke-width="2"/><rect x="265" y="81" width="210" height="352" rx="13" fill="#ebf8ef" stroke="#94c8b3" /><rect x="274" y="95" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#bars" x="346" y="101" width="48" height="48" color="#146752"/><text x="370" y="175" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">60 分 K</text><text x="370" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">看方向和突破</text><text x="370" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">收完才判斷</text><rect x="274" y="267" width="192" height="152" rx="7" fill="white" stroke="#94c8b3" /><use href="#bars" x="346" y="273" width="48" height="48" color="#146752"/><text x="370" y="347" fill="#146752" font-size="17" font-weight="700" text-anchor="middle">早盤與日線</text><text x="370" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">比對缺口與日期</text><text x="370" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">參考過去日盤</text><text x="628" y="27" fill="#68448f" font-size="18" font-weight="700" text-anchor="middle">03   策略分組</text><path d="M528 43h200" stroke="#bca6d7" stroke-width="2"/><rect x="523" y="81" width="210" height="352" rx="13" fill="#f5effb" stroke="#bca6d7" /><rect x="532" y="95" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#logic" x="604" y="101" width="48" height="48" color="#68448f"/><text x="628" y="175" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">小時策略</text><text x="628" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">① 趨勢、② 帶量</text><text x="628" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">③ 分界、④ 時間窗</text><rect x="532" y="267" width="192" height="152" rx="7" fill="white" stroke="#bca6d7" /><use href="#logic" x="604" y="273" width="48" height="48" color="#68448f"/><text x="628" y="347" fill="#68448f" font-size="17" font-weight="700" text-anchor="middle">日盤策略</text><text x="628" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑧ 早盤缺口</text><text x="628" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">⑪ 月初做多</text><text x="886" y="27" fill="#8b5615" font-size="18" font-weight="700" text-anchor="middle">04   模擬執行</text><path d="M786 43h200" stroke="#e2be83" stroke-width="2"/><rect x="781" y="167" width="210" height="180" rx="13" fill="#fff6df" stroke="#e2be83" /><rect x="790" y="181" width="192" height="152" rx="7" fill="white" stroke="#e2be83" /><use href="#check" x="862" y="187" width="48" height="48" color="#8b5615"/><text x="886" y="261" fill="#8b5615" font-size="17" font-weight="700" text-anchor="middle">主帳與分帳</text><text x="886" y="286" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">各自檢查風控</text><text x="886" y="307" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">每次進場兩口</text><text x="1144" y="27" fill="#99483d" font-size="18" font-weight="700" text-anchor="middle">05   出場方式</text><path d="M1044 43h200" stroke="#dba396" stroke-width="2"/><rect x="1039" y="81" width="210" height="352" rx="13" fill="#fff1ec" stroke="#dba396" /><rect x="1048" y="95" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#book" x="1120" y="101" width="48" height="48" color="#99483d"/><text x="1144" y="175" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">③ 多空分界</text><text x="1144" y="200" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">順向 3% 平一口</text><text x="1144" y="221" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">餘口保留原停損</text><rect x="1048" y="267" width="192" height="152" rx="7" fill="white" stroke="#dba396" /><use href="#book" x="1120" y="273" width="48" height="48" color="#99483d"/><text x="1144" y="347" fill="#99483d" font-size="17" font-weight="700" text-anchor="middle">其他五支</text><text x="1144" y="372" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">兩口一起進出</text><text x="1144" y="393" fill="#2d425a" font-size="15" font-weight="400" text-anchor="middle">依各支條件退場</text></svg></div><svg class="narrow" role="img" aria-label="大台近月 → 60 分 K。大台近月 → 早盤與日線。60 分 K → 小時策略。早盤與日線 → 日盤策略。小時策略、日盤策略 → 主帳與分帳。主帳與分帳 → ③ 多空分界。主帳與分帳 → 其他五支" viewBox="0 0 346 985"><rect x="5" y="8" width="336" height="125" rx="10" fill="#edf5ff" stroke="#9dbde1" /><text x="19" y="33" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">01   行情底稿</text><rect x="15" y="42" width="316" height="77" rx="6" fill="white" stroke="#9dbde1" /><use href="#bars" x="24" y="58" width="44" height="44" color="#245c9a"/><text x="84" y="64" fill="#245c9a" font-size="16" font-weight="700" text-anchor="start">大台近月</text><text x="84" y="86" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">逐筆組成 5 分 K</text><text x="84" y="105" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">保留日夜盤順序</text><path d="M173 140v14" fill="none" stroke="#245c9a" stroke-width="1.7" marker-end="url(#arrow0)"/><rect x="5" y="157" width="336" height="209" rx="10" fill="#ebf8ef" stroke="#94c8b3" /><text x="19" y="182" fill="#146752" font-size="16" font-weight="700" text-anchor="start">02   訊號週期</text><rect x="15" y="191" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#bars" x="24" y="207" width="44" height="44" color="#146752"/><text x="84" y="213" fill="#146752" font-size="16" font-weight="700" text-anchor="start">60 分 K</text><text x="84" y="235" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">看方向和突破</text><text x="84" y="254" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">收完才判斷</text><rect x="15" y="275" width="316" height="77" rx="6" fill="white" stroke="#94c8b3" /><use href="#bars" x="24" y="291" width="44" height="44" color="#146752"/><text x="84" y="297" fill="#146752" font-size="16" font-weight="700" text-anchor="start">早盤與日線</text><text x="84" y="319" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">比對缺口與日期</text><text x="84" y="338" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">參考過去日盤</text><path d="M173 373v14" fill="none" stroke="#146752" stroke-width="1.7" marker-end="url(#arrow1)"/><rect x="5" y="390" width="336" height="209" rx="10" fill="#f5effb" stroke="#bca6d7" /><text x="19" y="415" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">03   策略分組</text><rect x="15" y="424" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#logic" x="24" y="440" width="44" height="44" color="#68448f"/><text x="84" y="446" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">小時策略</text><text x="84" y="468" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">① 趨勢、② 帶量</text><text x="84" y="487" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">③ 分界、④ 時間窗</text><rect x="15" y="508" width="316" height="77" rx="6" fill="white" stroke="#bca6d7" /><use href="#logic" x="24" y="524" width="44" height="44" color="#68448f"/><text x="84" y="530" fill="#68448f" font-size="16" font-weight="700" text-anchor="start">日盤策略</text><text x="84" y="552" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑧ 早盤缺口</text><text x="84" y="571" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">⑪ 月初做多</text><path d="M173 606v14" fill="none" stroke="#68448f" stroke-width="1.7" marker-end="url(#arrow2)"/><rect x="5" y="623" width="336" height="125" rx="10" fill="#fff6df" stroke="#e2be83" /><text x="19" y="648" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">04   模擬執行</text><rect x="15" y="657" width="316" height="77" rx="6" fill="white" stroke="#e2be83" /><use href="#check" x="24" y="673" width="44" height="44" color="#8b5615"/><text x="84" y="679" fill="#8b5615" font-size="16" font-weight="700" text-anchor="start">主帳與分帳</text><text x="84" y="701" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">各自檢查風控</text><text x="84" y="720" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">每次進場兩口</text><path d="M173 755v14" fill="none" stroke="#8b5615" stroke-width="1.7" marker-end="url(#arrow3)"/><rect x="5" y="772" width="336" height="209" rx="10" fill="#fff1ec" stroke="#dba396" /><text x="19" y="797" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">05   出場方式</text><rect x="15" y="806" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#book" x="24" y="822" width="44" height="44" color="#99483d"/><text x="84" y="828" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">③ 多空分界</text><text x="84" y="850" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">順向 3% 平一口</text><text x="84" y="869" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">餘口保留原停損</text><rect x="15" y="890" width="316" height="77" rx="6" fill="white" stroke="#dba396" /><use href="#book" x="24" y="906" width="44" height="44" color="#99483d"/><text x="84" y="912" fill="#99483d" font-size="16" font-weight="700" text-anchor="start">其他五支</text><text x="84" y="934" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">兩口一起進出</text><text x="84" y="953" fill="#2d425a" font-size="14" font-weight="400" text-anchor="start">依各支條件退場</text></svg><figcaption><button type="button" aria-pressed="false">查看橫圖</button><span class="flowKey"><b>⟶　資料流向</b><span>同色為同一階段</span></span><span>圖 07　策略　／　模擬系統</span></figcaption></figure>
- <aside><b>組合影子帳｜④ 只做一口</b><p>六支合用獨立的 100 萬元，只有④進一口，其餘五支進兩口。③達 3% 減一口，不移保本。依同一份行情重播，獨立計算 15% 回撤全停。差額用同一根棒的影子損益減主帳損益，含未平倉。不發交易通知，不列入 20 天對帳。</p><b>另外三本影子帳</b><p>⑤ 顧比均線兩口、日盤放空一口、③ 移保本兩口。影子版③ 減碼後將停損移至進場價，仍須扣成本。</p><p>⑧ 只做早盤。⑪ 最長持有三個交易日。日盤放空當天結束就平倉，不留到夜盤。</p></aside>
- <footer><a href="#p6" >← 上一張</a><a href="#p8" hidden>下一張 →</a></footer></section></main><div class="bottom"><div class="jump" role="navigation" aria-label="切換架構圖"><a href="#p1"><small>01</small> 總覽</a><a href="#p2"><small>02</small> 行情</a><a href="#p3"><small>03</small> 成交</a><a href="#p4"><small>04</small> 監控</a><a href="#p5"><small>05</small> 套利</a><a href="#p6"><small>06</small> 研究</a><a href="#p7"><small>07</small> 策略</a></div></div>
-<script>
-document.querySelectorAll('figure').forEach(f=>{
- const legend=f.querySelector('.flowKey'),btn=f.querySelector('button');
- legend.lastElementChild.remove();
- f.querySelectorAll('.wide text').forEach(t=>{
- if(!/^0[1-5]\s/.test(t.textContent))return;
- const tag=document.createElement('span'),key=document.createElement('i');
- key.style.color=t.getAttribute('fill');key.style.background=key.style.color;
- tag.append(key,t.textContent.slice(2).trim());legend.append(tag);
- });
- const label=()=>btn.textContent=matchMedia('(max-width:1020px)').matches?(f.classList.contains('large')?'返回直圖':'查看橫圖'):(f.classList.contains('large')?'縮回全圖':'放大橫圖');label();matchMedia('(max-width:1020px)').addEventListener('change',label);
- btn.onclick=()=>{const big=f.classList.toggle('large');label();btn.setAttribute('aria-pressed',String(big));f.querySelector('.scroll').scrollLeft=0};
-});
-function show(){
- const id=/^#p[1-7]$/.test(location.hash)?location.hash:'#p1';
- document.querySelectorAll('section').forEach(s=>s.hidden='#'+s.id!==id);
- document.querySelectorAll('.jump a').forEach(a=>a.hash===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- document.title='六＋四｜'+document.querySelector('.jump a[aria-current]').textContent.trim()+'架構圖';
- window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>架構圖｜TMF 交易系統技術文件</title>
+<meta name="description" content="TMF 模擬交易系統的七頁技術架構圖">
+<style>/* 架構圖專用。七頁共用同一組變數與元件，不影響其他頁。 */
+:root{
+  --navy:#142637;--flow:#155dd1;--teal:#006b59;--sub:#495b6e;--bg:#ffffff;--line:#dae2e9;--card:#fff;--watch:#f1f6fc;--watch-line:#cbdbea;
+  --mint:#42d2ba;--teal-bg:#e0f3ef;--teal-line:#b7ded7;--amber:#8c570c;--amber-bg:#fff4dd;--amber-line:#ecd7a4;
+  --red:#a8322b;--red-bg:#fcebea;--red-line:#efc6c2;--grey-bg:#edf1f5;--dash:#879eae;
+  --gap:56px;--r:12px;--en:Arial,"Helvetica Neue",sans-serif;--nav:60px
 }
-addEventListener('hashchange',show);addEventListener('load',show);show();
-</script></body></html>
+*{box-sizing:border-box}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{margin:0;background:#e5ebef;color:var(--navy);font:400 16px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+p,li,td,small{overflow-wrap:anywhere}b,strong{font-weight:700}svg{display:block}
+
+/* 導覽 */
+.site{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.site>div{max-width:1440px;margin:auto;padding:0 56px;height:var(--nav);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.site a{color:var(--sub);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+#tabs,.jump{display:flex;align-items:center;gap:6px}
+#tabs a{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:5px}#tabs a.sel{color:var(--flow);background:var(--watch)}
+#tabs svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.jump a{padding:6px 9px;border-radius:5px;font-size:14px}.jump a i{font:700 12px var(--en);color:var(--flow);margin-right:5px}
+.site a:hover{color:var(--flow);background:var(--watch)}
+.site a:focus-visible{outline:2px solid var(--flow);outline-offset:1px}
+
+/* 每一頁 */
+.sheet{max-width:1440px;margin:0 auto 28px;background:var(--bg);scroll-margin-top:var(--nav)}
+.bar{height:56px;padding:0 56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand,.pageno{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--sub);font-size:13px;letter-spacing:.06em}
+.brand svg{display:none}.brand b,.pageno span{font:700 13px var(--en)}
+.pageno{gap:20px;white-space:nowrap}
+.body{padding:32px 56px 26px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px}
+.head h1,.head h2{font-size:40px;line-height:1.2;font-weight:700;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 56px}
+.head h2 span{font:700 15px var(--en);letter-spacing:2px;color:var(--sub)}
+.head p{font-size:20px;color:var(--sub);margin-top:12px;line-height:1.55}
+.state{flex:none;border:1px solid var(--teal-line);background:var(--teal-bg);color:var(--teal);font-weight:700;font-size:17px;border-radius:5px;padding:8px 20px;white-space:nowrap}
+.state.amber{background:var(--amber-bg);border-color:var(--amber-line);color:var(--amber)}
+
+/* 小節 */
+.sec{margin-top:36px}
+.sec>h3,.col>h3{font-size:19px;line-height:1.4;margin-bottom:14px;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 14px}
+.sec>h3 i,.col>h3 i{font:700 16px var(--en);letter-spacing:2px;color:var(--flow)}
+.sec>h3 span{font:700 12px var(--en);letter-spacing:2px;color:var(--sub)}
+.note{color:var(--sub);font-size:15px;margin-top:12px;line-height:1.7}
+.note b{color:var(--navy)}
+
+/* 模組 */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px 18px;min-width:0}
+.tag{display:block;font:700 13px/1.5 var(--en);letter-spacing:2px;color:var(--flow);margin-bottom:6px}
+.card h4{font-size:21px;line-height:1.35;font-weight:700}
+.card p,.card li{font-size:16px;color:var(--sub);line-height:1.65}.card h4+p,.card h4+ul{margin-top:6px}
+.card li{position:relative;padding-left:14px}.card li::before{content:"";position:absolute;left:0;top:.72em;width:5px;height:5px;background:var(--dash)}
+.card.done .tag{color:var(--teal)}
+.card.warn{background:var(--amber-bg);border-color:var(--amber-line)}.card.warn .tag,.card.warn p{color:var(--amber)}
+.card.bad{background:var(--red-bg);border-color:var(--red-line)}.card.bad .tag{color:var(--red)}
+
+/* 流程：箭頭固定走在間距內，不會壓到字 */
+.flow{--n:4;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:var(--gap);row-gap:24px}
+.arrow.start::before,.arrow.start::after{display:none}
+.flow.five{--n:5;--gap:44px}
+.arrow::after,.arrow::before{content:"";position:absolute;pointer-events:none}
+.arrow::before{right:100%;top:50%;width:calc(var(--gap) - 12px);margin-right:11px;border-top:1.5px solid var(--flow);transform:translateY(-50%)}
+.arrow::after{right:100%;top:50%;margin-right:2px;border:5px solid transparent;border-left:10px solid var(--flow);border-right:0;transform:translateY(-50%)}
+.turn{grid-column:1/-1;height:48px;margin:-24px 0;position:relative}
+.turn::before{content:"";position:absolute;top:2px;bottom:20px;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);right:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);border:2.3px solid var(--flow);border-top:0;border-left:0}
+.turn::after{content:"";position:absolute;bottom:3px;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2 - 6px);border:7px solid transparent;border-top:13px solid var(--flow);border-bottom:0}
+.turn i{position:absolute;left:calc((100% - (var(--n) - 1)*var(--gap))/var(--n)/2);bottom:14px;height:8px;border-left:2.3px solid var(--flow)}
+
+/* 01 總覽 */
+.watch{display:grid;grid-template-columns:239fr 304fr 304fr 301fr;column-gap:60px;background:var(--watch);border:1px solid var(--watch-line);border-radius:var(--r);padding:20px 24px;margin-top:30px}
+.watch>div+div{position:relative}.watch>div+div::before{content:"";position:absolute;left:-28px;top:0;bottom:0;border-left:1.5px solid #bfcedf}
+.watch h4{font-size:19px;line-height:1.5}.watch>div:first-child h4{font-size:22px}.watch p{font-size:17px;color:var(--sub)}
+.tiny{font:700 12px/1.6 var(--en);letter-spacing:2px;color:var(--flow)}
+.research{border:1.5px dashed var(--dash);background:#fff;border-radius:7px;padding:22px 24px;margin-top:24px}
+.strip{display:grid;grid-template-columns:239fr 304fr 304fr 301fr;column-gap:60px;--gap:60px;align-items:center}
+.strip>div{position:relative}.strip h4{font-size:19px;line-height:1.5}.strip p{font-size:16px;color:var(--sub)}.strip>div:first-child h4{font-size:21px}
+.pill{display:inline-block;border-radius:4px;padding:3px 10px;font-size:15px;font-weight:700;line-height:1.55;background:var(--grey-bg);color:var(--sub);white-space:nowrap}
+.pill.teal{background:var(--teal-bg);color:var(--teal)}.pill.amber{background:var(--amber-bg);color:var(--amber)}.pill.red{background:var(--red-bg);color:var(--red)}.pill.blue{background:var(--watch);color:var(--flow)}
+
+/* 表格 */
+table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:15.5px;line-height:1.6}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child>*{border-bottom:0}
+thead th{background:var(--watch);font-size:14.5px;color:var(--navy);white-space:nowrap}
+tbody th{font-weight:700}td{color:#334a61}td b{color:var(--navy)}
+@media(min-width:1001px){tbody th{white-space:nowrap}}
+
+/* 圖 */
+.fig{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.plot{width:100%;position:relative}.plot svg{width:100%;overflow:visible}
+.plot text{font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;font-weight:700}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+/* 03 泳道 */
+.lanes{position:relative;border:1px solid var(--line);border-radius:var(--r);background:#fff;overflow:hidden}
+.lane{display:grid;grid-template-columns:128px repeat(var(--n,6),minmax(0,1fr));align-items:center;min-height:112px;border-bottom:1px solid var(--line)}
+.lane:last-of-type{border-bottom:0}
+.lane>h4{align-self:stretch;background:var(--watch);display:flex;flex-direction:column;justify-content:center;padding:0 16px;font-size:17px;line-height:1.4}
+.lane>h4 span{font:700 10.5px/1.7 var(--en);letter-spacing:1px;color:var(--flow)}
+.node{grid-column:calc(var(--c) + 1);margin:12px 18px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:9px 12px;position:relative;z-index:1}
+.node.w2{grid-column:calc(var(--c) + 1)/span 2}
+.node b{display:block;font-size:16px;line-height:1.45}.node small{display:block;font-size:14px;line-height:1.5;color:var(--sub)}
+.node.done{border-color:var(--teal-line);background:var(--teal-bg)}.node.done b{color:var(--teal)}
+.node.warn{border-color:var(--amber-line);background:var(--amber-bg)}.node.warn b,.node.warn small{color:var(--amber)}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wires path{fill:none;stroke:var(--flow);stroke-width:2.3}.wires path.no{stroke:var(--amber);stroke-dasharray:6 4}.wires polygon{fill:var(--flow)}.wires polygon.no{fill:var(--amber)}
+
+/* 公式與示例 */
+.formula{background:var(--navy);color:#fff;border-radius:var(--r);padding:20px 24px}
+.formula dt{font-size:14.5px;color:#97c8f9;font-weight:700}.formula dd{font-size:17px;line-height:1.6;margin-bottom:12px}.formula dd:last-child{margin:0}
+.sum td:last-child,.sum th:last-child{text-align:right;white-space:nowrap}.sum tr.total>*{background:var(--teal-bg);color:var(--teal);font-weight:700}
+
+/* 06 證據 */
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.facts>div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.facts b{display:block;font-size:28px;line-height:1.3}.facts strong{display:block;font-size:16px;line-height:1.5}.facts small{display:block;color:var(--sub);font-size:14.5px;line-height:1.55;margin-top:4px}
+.zone{border:1.5px dashed var(--dash);border-radius:var(--r);padding:26px 24px 28px;margin-top:30px;background:#fafcfd}
+.zone>.sec:first-of-type{margin-top:18px}.zone-name{display:flex;justify-content:space-between;align-items:center;gap:16px;font-weight:700;font-size:17px}
+.block-line{display:flex;align-items:center;gap:18px;margin-top:22px}.block-line hr{flex:1;border:0;border-top:2px dashed var(--dash)}
+
+/* 07 時間軸：桌機橫向、手機直向，同一份 HTML */
+.clock{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px 20px 12px}
+.track{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
+.track:last-child{border:0}.track>h4{font-size:16px;line-height:1.4}.track>h4 small{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.rail{position:relative;height:50px;align-self:stretch}
+.span{position:absolute;left:calc(var(--a)/24*100%);width:calc((var(--b) - var(--a))/24*100%);top:9px;bottom:9px;border-radius:4px;font-size:14px;font-weight:700;line-height:1.3;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;white-space:nowrap}
+.span.day{background:var(--flow);color:#fff}.span.night{background:var(--navy);color:#fff}.span.can{background:var(--teal-bg);color:var(--teal);border:1px solid var(--teal-line)}
+.span.no{background:repeating-linear-gradient(135deg,#edf1f5 0 6px,#fff 6px 12px);color:var(--sub);border:1px solid var(--line)}
+.span.hold{background:var(--watch);color:var(--flow);border:1px solid var(--watch-line)}
+.dot{position:absolute;left:calc(var(--a)/24*100%);top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:var(--flow)}
+.dot.go{background:var(--teal);width:12px;height:12px;margin:-6px}.dot.end{background:var(--red);border-radius:1px;width:4px;height:32px;margin:-16px -2px}
+.rail .hr{position:absolute;left:calc(var(--a)/24*100%);transform:translateX(-50%);bottom:8px;font:700 13px var(--en);color:var(--sub)}.rail .hr:last-child{transform:translateX(-100%)}
+.keys{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14.5px;color:var(--sub);margin-top:12px}
+.keys li{display:flex;align-items:center;gap:8px}.keys i{width:26px;height:14px;border-radius:3px;position:relative;flex:none}
+.keys i.dot,.keys i.dot.go,.keys i.dot.end{position:static;margin:0;border-radius:50%}.keys i.dot{width:9px;height:9px}.keys i.dot.go{width:12px;height:12px}.keys i.dot.end{width:4px;height:16px;border-radius:1px}
+.keys i.span{width:26px;top:0;left:0}
+
+/* 07 策略版面 */
+.strategy{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-top:26px;overflow:hidden}
+.strategy>header{background:var(--watch);border-bottom:1.5px solid var(--watch-line);padding:12px 22px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.strategy>header h4{font-size:22px;line-height:1.4}.strategy>header .tag{margin:0}.strategy>header .pill{background:#fff}
+.strategy>.in{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr)}
+.rules{padding:18px 22px;border-right:1.5px solid var(--line)}
+.rules h5{margin:0 0 5px;font-size:15px;color:var(--flow)}.rules ol+h5,.rules ul+h5,.rules p+h5{margin-top:14px}
+.rules li,.rules p{font-size:15.5px;line-height:1.65;color:#334a61;position:relative}
+.rules li{padding-left:24px}.rules ol{counter-reset:n}.rules ol li{counter-increment:n}.rules ol li::before{content:counter(n);position:absolute;left:0;top:.22em;font:700 12px/18px var(--en);width:17px;text-align:center;background:var(--watch);color:var(--flow);border-radius:3px}
+.rules ul li::before{content:"";position:absolute;left:6px;top:.72em;width:5px;height:5px;background:var(--dash)}
+.view{padding:16px 18px}
+.marks{display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;margin-top:12px;font-size:14.5px;line-height:1.6;color:#334a61}
+.marks li{position:relative;padding-left:26px}.marks i{position:absolute;left:0;top:.2em;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font:700 11px/18px var(--en);text-align:center}
+.strategy>.params{display:grid;grid-template-columns:repeat(4,1fr);border-top:1.5px solid var(--line);background:#fafcfd}
+.params>div{padding:12px 18px 14px;border-right:1px solid var(--line)}.params>div:last-child{border:0}
+.params h5{margin:0 0 2px;font-size:14px;color:var(--flow)}.params p{font-size:15px;line-height:1.6;color:#334a61}
+
+/* 頁尾 */
+.foot{border-top:1.5px solid var(--line);margin-top:34px;padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 32px;color:var(--sub);font-size:15px}
+.foot ul{display:flex;flex-wrap:wrap;gap:8px 28px}.foot li{display:flex;align-items:center;gap:10px}
+.foot i{flex:none;width:32px;height:16px;border-radius:3px;border:1px solid var(--line);background:#fff}
+.foot i.a{border:0;height:0;border-top:1.5px solid var(--flow);border-radius:0;position:relative;background:none}.foot i.a::after{content:"";position:absolute;right:-3px;top:-8.3px;border:5px solid transparent;border-left:12px solid var(--flow);border-right:0}
+.foot i.t{background:var(--teal-bg);border-color:var(--teal-line)}.foot i.w{background:var(--amber-bg);border-color:var(--amber-line)}.foot i.x{background:var(--red-bg);border-color:var(--red-line)}.foot i.d{border:1.5px dashed var(--dash);background:none}
+
+/* 中等寬度 */
+@media(max-width:1240px){
+  .site>div,.bar,.body{padding-left:28px;padding-right:28px}.jump a i{display:none}
+  .flow{--gap:32px}.flow.five{--gap:28px}.flow .card{padding:14px 14px 16px}
+  .strip,.watch{column-gap:40px;--gap:40px}.watch>div+div::before{left:-20px}
+  .strategy>.in{grid-template-columns:1fr}.rules{border-right:0;border-bottom:1.5px solid var(--line)}
+  .facts{grid-template-columns:repeat(3,1fr)}.lane{--n:6}.node{margin:10px 9px;padding:8px 9px}
+}
+
+/* 手機：橫向改縱向 */
+@media(max-width:1000px){
+  :root{--nav:92px}
+  body{font-size:16px}
+  .site>div{flex-direction:column;align-items:stretch;gap:0;padding:6px 14px;height:var(--nav);justify-content:center}
+  #tabs{gap:2px}#tabs a{flex:1;justify-content:center;padding:6px 4px;font-size:15px}
+  .jump{justify-content:space-between;gap:4px}.jump a{flex:1;text-align:center;padding:7px 0;background:var(--bg)}.jump a i{font-size:14px}
+  .sheet{margin-bottom:16px}.bar{height:58px;padding:0 16px}.brand{gap:10px;font-size:15px}.brand svg{width:22px;height:22px}.brand b{font-size:20px;letter-spacing:1px}
+  .pageno{font-size:15px;gap:0}.pageno span{display:none}
+  .body{padding:22px 16px 20px}
+  .head{flex-direction:column;gap:14px}.head h1,.head h2{font-size:29px;display:block}.head h2 span{display:block;font-size:12px;margin-top:6px}.head p{font-size:16px;margin-top:10px}.state{font-size:15px;padding:6px 14px}
+  .sec{margin-top:30px}.card{padding:14px 16px 16px}.card h4{font-size:20px}.card p,.card li{font-size:16px}
+  .flow,.flow.five{--n:1;row-gap:36px}.flow .turn{display:none}.arrow.start::before,.arrow.start::after{display:block}.flow .card{padding:14px 16px 16px}
+  .arrow::before{right:auto;left:28px;top:-35px;width:0;height:24px;margin:0;border-top:0;border-left:2.3px solid var(--flow);transform:none}
+  .arrow::after{right:auto;left:22px;top:-15px;margin:0;border:7px solid transparent;border-top:12px solid var(--flow);border-bottom:0;transform:none}
+  .watch,.strip{grid-template-columns:1fr;row-gap:14px;padding:18px 16px}.strip{padding:0;row-gap:34px}.watch>div+div{border-top:1.5px solid #bfcedf;padding-top:12px}.watch>div+div::before{display:none}
+  .strip>div:nth-child(2){margin-top:-18px}.strip .arrow{padding-left:0}
+  .research{padding:18px 16px}
+  .duo,.trio{grid-template-columns:1fr;gap:20px}.facts{grid-template-columns:1fr 1fr;gap:10px}.facts>div{padding:12px 13px}.facts>div:last-child{grid-column:1/-1}.facts b{font-size:23px}
+  /* 表格改成一列一張卡 */
+  table.stack,table.stack tbody,table.stack tr,table.stack td,table.stack th{display:block;width:100%}
+  table.stack{background:none;border:0;border-radius:0;overflow:visible}table.stack thead{display:none}
+  table.stack tr{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+  table.stack tbody th{background:var(--watch);font-size:17px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  table.stack td{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 14px;border-bottom:1px solid #e6edf3;font-size:15.5px}table.stack tr td:last-child{border:0}
+  table.stack td::before{content:attr(data-l);color:var(--sub);font-weight:700;font-size:14px;line-height:1.75}table.stack td>span.pill{justify-self:start}
+  table.spec td{grid-template-columns:112px minmax(0,1fr)}
+  .sum th,.sum td{padding:9px clamp(6px,calc(10vw - 26px),11px);font-size:15px}
+  .fig{padding:12px 10px}
+  .lanes{border:0;background:none;overflow:visible;display:flex;flex-direction:column;gap:34px}.lane{display:contents}.lane>h4{display:none}.wires{display:none}
+  .node,.node.w2{order:var(--o);margin:0;padding:12px 14px;background:#fff}.node.done{background:var(--teal-bg)}.node.warn{background:var(--amber-bg)}
+  .node::before{content:attr(data-lane);display:inline-block;font-size:13px;font-weight:700;color:var(--flow);background:var(--watch);border-radius:3px;padding:1px 8px;margin-bottom:4px}
+  .node b{font-size:18px}.node small{font-size:15.5px}
+  .node.next::after{content:"";position:absolute;left:26px;top:-33px;width:12px;height:30px;background:linear-gradient(var(--flow),var(--flow)) 5px 0/2.3px 20px no-repeat,conic-gradient(from -30deg at 50% 100%,var(--flow) 60deg,transparent 0) 0 18px/12px 11px no-repeat}
+  .node.also{margin-top:-22px}
+  .node.side{margin-top:-22px;margin-left:22px}
+  .zone{padding:18px 12px 20px}.zone-name{flex-direction:column;align-items:flex-start;gap:8px}
+  .formula{padding:16px}.formula dd{font-size:16px}
+  /* 時間軸轉直向：每個項目一欄，時間由上往下 */
+  .clock{padding:12px 8px;display:grid;grid-template-columns:44px 1.15fr repeat(4,1fr);gap:0 5px}
+  .track{display:block;border:0;min-height:0}.track>h4{font-size:14px;height:62px;text-align:center;line-height:1.35}.track>h4 small{font-size:12px}
+  .track.hours{order:-1}.rail{height:624px}
+  .span{left:0;right:0;width:auto;top:calc(var(--a)/24*100%);bottom:auto;height:calc((var(--b) - var(--a))/24*100%);font-size:13px;white-space:normal;padding:2px}
+  .span.no.slim{font-size:0}
+  .dot{left:50%;top:calc(var(--a)/24*100%)}.dot.end{width:80%;height:4px;margin:-2px -40%}
+  .rail .hr{left:0;bottom:auto;top:calc(var(--a)/24*100%);transform:translateY(-50%);font-size:12.5px}.rail .hr:last-child{transform:translateY(-100%)}
+  .keys{gap:8px 16px}
+  .strategy>header{padding:12px 14px}.strategy>header h4{font-size:20px}.rules{padding:14px}.view{padding:12px 8px}.marks{grid-template-columns:1fr;padding:0 6px;font-size:15px}
+  .strategy>.params{grid-template-columns:1fr}.params>div{border-right:0;border-bottom:1px solid var(--line);padding:10px 14px}
+  .foot{flex-direction:column;font-size:14px}.foot ul{gap:8px 18px}
+}
+
+/* Local navigation and hierarchy. Keep page numbers and print landmarks. */
+#tabs a{color:var(--navy);padding-inline:0}
+#tabs a::before{content:"";width:18px;height:18px;margin-right:6px;background:var(--flow);clip-path:polygon(0 50%,25% 50%,25% 100%,37% 100%,37% 25%,62% 25%,62% 100%,75% 100%,75% 0,100% 0,100% 100%,0 100%)}
+.jump a{font-weight:500;padding:10px 14px;border-radius:8px}
+.jump a i{font-size:11px;color:var(--sub);margin-right:7px}
+.jump a.on{font-weight:700;background:#eaf2ff;color:#104fae}
+.jump a.on i{color:inherit}
+.sheet{margin-bottom:12px}
+.head p{max-width:54em;font-size:17px;line-height:1.75;text-wrap:pretty}
+.head h1,.head h2{letter-spacing:-.035em;gap:18px;font-size:clamp(28px,3.3vw,46px)}
+.head h2 span{font-size:12px}
+.state{font-size:14px;border:0;border-radius:20px;padding:7px 15px}
+.card:not(.warn,.bad){background:#f6f8fb;border-color:#e6ebf1}
+.card.done:not(.warn,.bad){background:#eff9f6;border-color:#d9ede8}
+.tag,.tiny{font-size:11px;letter-spacing:.13em}
+.card h4{font-size:20px;letter-spacing:-.02em}
+.card p{font-size:16px;margin-top:3px}
+.watch{border:0;background:#eef4fc}
+@media(max-width:1000px){
+ :root{--nav:84px}
+ .site>div{padding:0 10px 4px}
+ #tabs a{justify-content:flex-start;font-size:14px}
+ .jump{gap:0}
+ .jump a{padding:10px 0;font-size:14px}
+ .bar{height:40px}.brand,.brand b,.pageno{font-size:12px}
+ .head p{font-size:16px}
+ .head h2 span{display:none}
+ .head{gap:10px}
+ .state{font-size:13px}
+}
+@media print{.site{display:none}.sheet{break-after:page;margin:0}}
+/* 01 · native SVG only connects the shared input and output. */
+.doc-switch { display:none }
+#p1 .bar {display:none}
+#p1 .body {padding-top:clamp(24px,3.5vh,48px)}
+#p1 :is(.map-head,.system-map,.flow-detail,.map-study,.map-references) {
+  --pine:#106558;--clay:#974719;--ink:#172927;--graphite:#51605f;--edge:#dce3e1;--wire:#7d928e;
+  color:var(--ink);font-family:"Helvetica Neue",Arial,"Microsoft JhengHei","PingFang TC",sans-serif;
+}
+.map-head {display:flex;justify-content:space-between;align-items:center;gap:20px}
+.map-kicker,.flow-labels i,.route-tag {font:600 11px/1.3 Consolas,"SF Mono",monospace;letter-spacing:.09em}
+.map-kicker {color:var(--pine);display:flex;gap:12px}
+.map-kicker span:last-child {color:var(--graphite);letter-spacing:.03em}
+.map-head h1 {font-size:clamp(32px,2.9vw,48px);line-height:1.2;letter-spacing:-.045em;margin:7px 0}
+.map-head p {font-size:16px;color:var(--graphite)}
+.map-controls {flex:none;background:#f0f3f2;display:flex;padding:4px;border-radius:10px}
+.map-controls button,.doc-switch {cursor:pointer;appearance:none;line-height:1.4;font-family:inherit;font-size:15px;font-weight:600;border:0;border-radius:7px;padding:10px 21px;background:transparent;color:#455453}
+.map-controls button[data-view=study] {display:none}
+.map-controls button:hover,.doc-switch:hover {background:#e0e8e6}
+.map-controls button[aria-pressed=true] {background:#193530;color:white}
+#p1 :is(a,button):focus-visible,.doc-switch:focus-visible {outline:3px solid var(--flow);outline-offset:3px}
+.system-map {margin:clamp(24px,3.5vh,44px) 0 0;--space:clamp(27px,3.15vw,50px);--steps:.94fr var(--space) 1.15fr var(--space) 1.2fr var(--space) 1.07fr var(--space) .92fr;--pad:clamp(14px,1.4vw,24px)}
+.flow-grid,.flow-labels {display:grid;grid-template-columns:var(--steps)}
+.flow-labels {margin-bottom:12px}
+.flow-labels span {display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:15px}
+.flow-labels i {color:#64726f}
+.flow-labels span:nth-child(2),.flow-engine {grid-column:3}
+.flow-labels span:nth-child(3),.flow-risk {grid-column:5}
+.flow-labels span:nth-child(4),.flow-book {grid-column:7}
+.flow-labels span:nth-child(5),.flow-output {grid-column:9}
+.flow-labels span:nth-child(3),.flow-labels span:nth-child(3) i {color:var(--clay)}
+.flow-grid {grid-template-rows:repeat(2,minmax(clamp(144px,17.8vh,190px),1fr));row-gap:clamp(14px,2.2vh,24px)}
+.flow-input,.flow-output,.flow-node {display:flex;flex-direction:column;justify-content:center;border:1px solid var(--edge);border-radius:12px;padding:var(--pad);min-width:0}
+.flow-input,.flow-output,.map-fork,.map-join {grid-row:1 / 3}
+.flow-input {grid-column:1;color:white;background:#173733;border-color:#173733}
+.flow-output {background:#edf5f1;border-color:#d7e6df}
+.flow-grid h3 {font-size:clamp(18px,1.48vw,24px);line-height:1.35;letter-spacing:-.025em;margin:9px 0 5px}
+.flow-grid p,.flow-detail p,.map-study small {color:var(--graphite);font-size:clamp(14px,1.12vw,17px);line-height:1.65}
+.flow-grid b {font-size:clamp(14px,1.16vw,17px)}
+.flow-input p {color:#c9dfd9}
+.flow-grid .feed-tmf,.flow-grid .feed-arb {padding-top:12px;margin-top:12px;border-top:1px solid #ccded5}
+.flow-input :is(.feed-tmf,.feed-arb) {border-color:#41605b}
+.map-mark {stroke:var(--pine);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.flow-input .map-mark {stroke:#90dfc3;stroke-width:2.5}
+.map-fork,.map-join {align-self:center;width:100%;height:50%;overflow:visible;grid-column:2;fill:none;stroke:var(--wire);stroke-width:1.5}
+.map-join {grid-column:8}
+.map-fork path,.map-join path {vector-effect:non-scaling-stroke}
+.map-tips {fill:var(--wire);stroke:none}
+.flow-node {position:relative;background:white;color:inherit;text-decoration:none;transition:border-color .15s,background .15s}
+.flow-node[data-route=tmf] {grid-row:1}
+.flow-node[data-route=arb] {grid-row:2}
+.flow-node:not(.flow-book)::after,.flow-node:not(.flow-book)::before {content:"";position:absolute;top:50%;left:100%;pointer-events:none}
+.flow-node:not(.flow-book)::before {width:calc(var(--space) - 4px);height:1.5px;background:var(--wire);transform:translateY(-50%)}
+.flow-node:not(.flow-book)::after {margin-left:calc(var(--space) - 8px);border:4px solid transparent;border-right:0;border-left:7px solid var(--wire);transform:translateY(-50%)}
+.flow-risk {background:#fff6e9;border-color:#ecd8bb}
+.flow-risk h3,.flow-risk .route-tag {color:var(--clay)}
+.route-tag {display:flex;align-items:center;color:var(--pine);font-size:13px;letter-spacing:.015em}
+.route-tag::after,.map-study::after,.flow-detail a::after {content:"↗";margin-left:auto;font:400 17px/1 Arial}
+.flow-engine .route-tag {font-size:15px;font-weight:700}
+.flow-book .route-tag {color:var(--graphite)}
+.flow-node:hover,.map-study:hover {border-color:var(--pine);background:#f0f8f4}
+.flow-risk:hover {border-color:var(--clay);background:#ffefd6}
+#p1[data-mode=tmf] [data-route=tmf],#p1[data-mode=arb] [data-route=arb] {border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine)}
+#p1[data-mode=risk] .flow-risk {border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+.flow-detail {margin:15px 0 18px}
+.flow-detail>div:not([hidden]) {display:flex;align-items:baseline;gap:18px;padding:13px 0;font-size:15px}
+.flow-detail b {flex:none;color:var(--clay)}
+.flow-detail p {flex:1}
+.flow-detail a,.map-references a {color:var(--pine);text-decoration:none;font-weight:700;white-space:nowrap}
+.flow-detail a::after {margin-left:6px}
+.flow-detail a:hover,.map-references a:hover {text-decoration:underline}
+.map-study {display:grid;grid-template-columns:1fr 1.25fr 1.35fr 1.1fr auto;align-items:center;gap:16px;text-decoration:none;padding:18px 22px;border-radius:12px;background:#f6f7f7;border:1px solid #e5eae9}
+.map-study small {display:block;margin-top:3px;font-size:14px}
+.map-study b {font-size:16px}
+.map-study::after {font-size:22px}
+.readiness {scroll-margin-top:calc(var(--nav) + 8px);margin-top:20px;padding:16px 0;border-block:1px solid var(--line)}
+.readiness summary {cursor:pointer;font-size:18px;font-weight:700}
+.readiness small {display:inline-block;margin-left:14px;color:#85421d;font-size:14px}
+.readiness p {color:var(--sub);margin:14px 0}
+.readiness td:nth-child(2) {min-width:170px}
+.map-references {display:flex;gap:14px;margin:20px 0 10px;font-size:15px}
+.map-references span {color:var(--graphite)}
+@media(min-width:1001px) and (max-width:1180px) {
+  .system-map {--space:22px;--pad:11px}
+  .flow-grid p,.map-study small {font-size:13px}
+  .flow-grid h3 {font-size:17px}
+  .flow-labels span {gap:6px}
+}
+@media(max-height:800px) and (min-width:1001px) {
+  .map-head h1 {font-size:36px}
+  .system-map {margin-top:20px}
+  .flow-grid {row-gap:14px}
+  .flow-detail {margin:6px 0}
+  .map-study {padding:12px 18px}
+}
+@media screen and (max-width:1000px) {
+  #p6 .pill {max-width:100%;white-space:normal;text-wrap:balance}
+  .doc-switch {display:block;position:absolute;right:10px;top:5px;font-size:14px;padding:7px 11px;background:#edf3f1}
+  .doc-switch::after {content:" ＋"}
+  .doc-switch[aria-expanded=true]::after {content:" −"}
+  html.compact-map {--nav:46px}
+  .compact-map .jump {display:none}
+  .compact-map .site>div {height:var(--nav)}
+  .map-head {display:block}
+  .map-head p {font-size:14px}
+  .map-controls {margin-top:18px}
+  .map-controls button {flex:1;padding:10px 4px}
+  .map-controls button[data-view=study] {display:block}
+  .map-controls button:is([data-view=all],[data-view=risk]),.flow-labels,.map-fork,.map-join,.map-mark {display:none}
+  .system-map {margin-top:14px}
+  .flow-grid {display:flex;flex-direction:column;gap:12px}
+  .flow-grid :is(.flow-input,.flow-output,.flow-node) {display:block;padding:14px 16px;box-shadow:none!important;border-width:1px}
+  .flow-grid h3 {margin:3px 0;font-size:18px}
+  .flow-grid p {font-size:15px}
+  .flow-grid :is(.feed-tmf,.feed-arb) {margin-top:8px;padding-top:8px}
+  .flow-node::after,.flow-node::before {display:none}
+  #p1[data-mode=tmf] :is([data-route=arb],.feed-arb),#p1[data-mode=arb] :is([data-route=tmf],.feed-tmf),
+  #p1[data-mode=study] .system-map,#p1:not([data-mode=study]) .map-study {display:none}
+  #p1 .flow-node {border-width:1px;border-color:var(--edge)}
+  #p1 .flow-risk {border-color:#ecd8bb}
+  .map-study,.flow-detail>div:not([hidden]),.map-references {display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .map-study {padding:16px}
+  .map-study span+span {padding-top:10px;border-top:1px solid var(--edge)}
+  .flow-detail {margin:6px 0}
+  .compact-map #p1 .readiness,.compact-map #p1 .readiness~*,.compact-map #p1 .foot,.compact-map .sheet:not(#p1) {display:none}
+}
+@media print {
+  .map-controls,.doc-switch {display:none}
+  .flow-input,.flow-output,.flow-risk {print-color-adjust:exact}
+  .system-map {--space:20px;--pad:10px}
+  .system-map .flow-grid :is(p,b,h3) {font-size:12px}
+  .map-study,.flow-detail>div:not([hidden]) {font-size:12px}
+}
+</style>
+</head>
+<body>
+<nav class="site" aria-label="導覽"><div><div id="tabs"><a href="index.html" aria-label="回模擬後台">TMF　/　模擬後台</a></div><button class="doc-switch" aria-expanded="false" aria-controls="chapters" type="button">技術文件</button><div id="chapters" class="jump"><a href="#p1" aria-label="總覽"><i>01</i><span>總覽</span></a><a href="#p2" aria-label="行情"><i>02</i><span>行情</span></a><a href="#p3" aria-label="成交"><i>03</i><span>成交</span></a><a href="#p4" aria-label="監控"><i>04</i><span>監控</span></a><a href="#p5" aria-label="套利"><i>05</i><span>套利</span></a><a href="#p6" aria-label="研究"><i>06</i><span>研究</span></a><a href="#p7" aria-label="策略"><i>07</i><span>策略</span></a></div></div></nav>
+<main>
+<section class="sheet" id="p1">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARCHITECTURE</span>01 / 07</div></div>
+<div class="body">
+<div class="map-head">
+  <div>
+    <div class="map-kicker">TMF <span>/</span> SYSTEM MAP <span>01 — 07</span></div>
+    <h1>系統總覽</h1>
+    <p>共用行情，分開風控與記帳。全程模擬，不送出實單。</p>
+  </div>
+  <div class="map-controls" role="group" aria-label="選擇檢視範圍">
+    <button type="button" data-view="all" aria-pressed="true">全圖</button>
+    <button type="button" data-view="tmf" aria-pressed="false">微台</button>
+    <button type="button" data-view="arb" aria-pressed="false">套利</button>
+    <button type="button" data-view="risk" aria-pressed="false">風控</button>
+    <button type="button" data-view="study" aria-pressed="false">盤感</button>
+  </div>
+</div>
+<figure class="system-map" aria-label="富邦行情分流至微台與套利。各自控管風險及記帳，後台分別呈現。">
+  <div class="flow-labels" aria-hidden="true">
+    <span>輸入 <i>INPUT</i></span><span>策略判斷 <i>LOGIC</i></span>
+    <span>風險管控 <i>RISK</i></span><span>模擬記帳 <i>BOOKS</i></span><span>輸出 <i>OUTPUT</i></span>
+  </div>
+  <div class="flow-grid">
+    <div class="flow-input">
+      <svg class="map-mark" width="42" height="32" viewBox="0 0 42 32" aria-hidden="true"><path d="M2 13v6m6-14v22m6-17v12m6-20v28m6-23v18m6-13v8m6-6v4"/></svg>
+      <h3>富邦行情</h3>
+      <p>同一條行情連線</p>
+      <div class="feed-tmf"><b>TXF 近月</b><p>台指期逐筆成交</p></div>
+      <div class="feed-arb"><b>00981A × VXF</b><p>期現貨最佳買賣價量</p></div>
+    </div>
+    <svg class="map-fork" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 50H14Q20 50 20 42V8Q20 0 26 0H38M14 50Q20 50 20 58V92Q20 100 26 100H38"/>
+      <path class="map-tips" d="M33 -2.2L40 0 33 2.2ZM33 97.8L40 100 33 102.2Z"/>
+    </svg>
+    <a class="flow-node flow-engine" data-route="tmf" href="#p7">
+      <span class="route-tag">A　微台</span>
+      <h3>六支策略</h3><p>5 分 K 封棒後判斷<br>大台價，微台每點 10 元</p>
+    </a>
+    <a class="flow-node flow-risk" data-route="tmf" href="#p3">
+      <span class="route-tag">進場與持倉</span>
+      <h3>回撤 15% 全停</h3><p>該帳平倉，本輪停用<br>開盤缺證或逾 5 秒禁新倉</p>
+    </a>
+    <a class="flow-node flow-book" data-route="tmf" href="#p4">
+      <span class="route-tag">六＋四</span>
+      <h3>主帳 100 萬元</h3><p>六本對照、四本影子<br>只比對，權益不相加</p>
+    </a>
+    <a class="flow-node flow-engine" data-route="arb" href="#p5">
+      <span class="route-tag">B　套利</span>
+      <h3>期現貨價差</h3><p>檢查價差與成本<br>兩邊報價需有效</p>
+    </a>
+    <a class="flow-node flow-risk" data-route="arb" href="#p5">
+      <span class="route-tag">報價與曝險</span>
+      <h3>最多持有 5 組</h3><p>任一側逾 60 秒停比對<br>現貨最多追 2 檔</p>
+    </a>
+    <a class="flow-node flow-book" data-route="arb" href="#p5">
+      <span class="route-tag">00981A</span>
+      <h3>套利獨立帳</h3><p>先賣期貨，再買現貨<br>損益與微台分列</p>
+    </a>
+    <svg class="map-join" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H14Q20 0 20 8V42Q20 50 26 50H38M0 100H14Q20 100 20 92V58Q20 50 26 50"/>
+      <path class="map-tips" d="M33 47.8L40 50 33 52.2Z"/>
+    </svg>
+    <div class="flow-output">
+      <svg class="map-mark" width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><rect x="2" y="2" width="32" height="23" rx="3"/><path d="M13 30h10m-5-5v5M9 18v-3m6 3V8m6 10v-6m6 6v-8"/></svg>
+      <h3>監控與通知</h3>
+      <p>後台分帳呈現</p>
+      <div class="feed-tmf"><b>微台</b><p>主帳通知與日結<br>七帳獨立對帳</p></div>
+      <div class="feed-arb"><b>套利</b><p>配對狀態與損益<br>獨立通知與日結</p></div>
+    </div>
+  </div>
+</figure>
+<div class="flow-detail" aria-live="polite">
+  <div data-detail="all">
+    <b>風控邊界</b><p>兩路各自控管。微台的 15% 回撤規則不套用到套利，兩帳沒有合併停損門檻。</p>
+    <a href="#p3">查看風控規則</a>
+  </div>
+  <div data-detail="tmf" hidden>
+    <b>微台進場</b><p>主帳每支進 2 口，來回成本每口 8 點。限進場的鎖不擋出場。組合影子 ONE4 只把④改成 1 口，與主帳分開記帳。</p>
+    <a href="#p7">查看策略</a>
+  </div>
+  <div data-detail="arb" hidden>
+    <b>單邊風險</b><p>現貨未買齊時，未配對的期貨有單邊風險。配對後再觀察價差與兩邊的損益。</p>
+    <a href="#p5">查看套利流程</a>
+  </div>
+  <div data-detail="risk" hidden>
+    <b>觸發後處置</b><p>微台以各帳權益高點計算回撤，沒有日損全平。套利報價失效停止比對。心跳逾 90 秒觸發告警，仍需人工核對。</p>
+    <a href="#p4">查看異常處理</a>
+  </div>
+  <div data-detail="study" hidden>
+    <b>盤感研究</b><p>Claude 與 Gemini 使用同份行情，盤前各自鎖稿，盤後再對照 Fanny 圖文。缺任何一份晨稿即標為待配對，不計分。</p>
+    <a href="#p6">查看研究方法</a>
+  </div>
+</div>
+<a class="map-study" href="#p6">
+  <span><b>盤感研究</b><small>獨立觀察，不參與交易</small></span>
+  <span><b>Claude × Gemini</b><small>同題獨立鎖稿，成對才計分</small></span>
+  <span><b>每日對照</b><small>比對圖文與六支策略的日盤進出</small></span>
+  <span><b>每週檢討</b><small>只比較證據齊全的日期</small></span>
+</a>
+<details id="live-gaps" class="readiness">
+  <summary><span>實單前還缺什麼</span><small>僅模擬　／　未開放實單</small></summary>
+  <p>這是六＋四版本的設計盤點。下列項目不會改動帳戶，也不會授予實單權限。</p>
+  <table class="stack">
+    <thead><tr><th>模組</th><th>目前範圍</th><th>實單前仍要驗證</th></tr></thead>
+    <tbody>
+      <tr><th>模式與授權</th><td data-l="目前範圍">僅 PAPER</td><td data-l="實單前仍要驗證">伺服器限定帳號、商品、口數與授權時段。重啟、授權失效或設定不符時拒絕新單。網頁無權單獨切換實單。</td></tr>
+      <tr><th>資金與組合風控</th><td data-l="目前範圍">分帳模擬</td><td data-l="實單前仍要驗證">下單前核對可用資金、保證金、在途委託、總曝險與單日損失。微台和套利若共用資金，需合併設限。影子資金不得計入。</td></tr>
+      <tr><th>商品與報價</th><td data-l="目前範圍">行情已接入</td><td data-l="實單前仍要驗證">微台目前以大台價格模擬。需核實實際合約、到期換月、乘數、價位、買賣深度、滑價與成本。資料失效時不得放行新單。</td></tr>
+      <tr><th>委託與回報</th><td data-l="目前範圍">有防重送邏輯，未接實單</td><td data-l="實單前仍要驗證">串接券商委託與成交查詢。核對拒單、撤改、部分成交、重複與亂序回報。送出逾時先查詢，不得直接重送。</td></tr>
+      <tr><th>套利單邊處置</th><td data-l="目前範圍">僅模擬配對</td><td data-l="實單前仍要驗證">任一腿只成交一部分，或補單失敗時，追蹤剩餘曝險、限制新增部位並通知人工接管。</td></tr>
+      <tr><th>券商對帳與復原</th><td data-l="目前範圍">七帳內部核對</td><td data-l="實單前仍要驗證">啟動、重連及收盤後核對券商未成交單、成交、庫存、資金。差異未解前禁新倉。20 日內部對帳不能取代這一步。</td></tr>
+      <tr><th>緊急停單與退出</th><td data-l="目前範圍">進場鎖與告警</td><td data-l="實單前仍要驗證">分開驗證禁新單、撤未成交單、處理既有部位。確認停機後的未完成委託與人工處理流程，告警不等於已撤單。</td></tr>
+      <tr><th>權限與稽核</th><td data-l="目前範圍">實單權限待核</td><td data-l="實單前仍要驗證">分離行情與交易權限，核對憑證保管、到期與撤銷。保留操作人、授權版本、時間、委託與回報紀錄。公開頁保持唯讀。</td></tr>
+      <tr><th>故障演練與放行</th><td data-l="目前範圍">尚未實單驗收</td><td data-l="實單前仍要驗證">在隔離環境演練拒單、斷線、重啟、行情與通知失效、備份還原及人工接管。逐項審核證據，另行授權。</td></tr>
+    </tbody>
+  </table>
+  <p>這份清單不能用來切換模式。歷史回測、影子比較與 20 日對帳均不會自動啟用實單。</p>
+</details>
+<div class="map-references"><a href="history.html">六＋四歷史回測</a><span>2017/06/01 至 2026/12/23。模擬從空倉起算，不承接回測部位。</span></div>
+<p class="note">七帳只接台指期近月（TXF）。六支策略依大台 5 分 K 模擬成交，以微台每點 10 元計算損益。未採計兩者成交價差。00981A 使用獨立報價，不計入七帳。</p>
+
+<div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p2">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>MARKET DATA</span>02 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>行情與 K 棒<span>MARKET DATA</span></h2><p>只用已完成的 K 棒判斷。行情時間和網頁更新時間分開看。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>行情輸入</h4><p>台指期近月的成交資料供微台模擬使用。現貨與 ETF 期貨另取報價。</p></div><div class="card"><span class="tag">02</span><h4>時間核對</h4><p>排除無效時間與重複成交，檢查是否有缺棒。</p></div><div class="card"><span class="tag">03</span><h4>完成封棒</h4><p>尚未結束的五分鐘區間不計入本次訊號。</p></div><div class="card"><span class="tag">04</span><h4>畫面更新</h4><p>資料過期或不完整時，先查行情狀態，空白不代表損益為零。</p></div></div></div><div class="map-references"><a href="index.html">查看微台</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p3">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>EXECUTION</span>03 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>模擬成交與風控<span>SIMULATION</span></h2><p>微台和套利分開記帳，兩者沒有共用的停損門檻。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>訊號</h4><p>六支策略共用一個主帳。各策略另有獨立對照帳。</p></div><div class="card"><span class="tag">02</span><h4>進場檢查</h4><p>檢查行情時效與帳戶狀態。限制新倉時，仍可處理已有的出場訊號。</p></div><div class="card"><span class="tag">03</span><h4>分帳控管</h4><p>微台各帳分別監控回撤。達 15% 時該帳全平，本輪停止進場。</p></div><div class="card"><span class="tag">04</span><h4>損益</h4><p>依大台訊號與微台每點 10 元換算。回測和模擬不等同實際成交。</p></div></div></div><div class="map-references"><a href="history.html">比較模擬組合</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p4">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>OPERATIONS</span>04 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>七帳對帳與異常處理<span>MONITORING</span></h2><p>主帳加六本獨立帳，從空倉開始累計 20 個合格交易日。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>一致性</h4><p>檢查同一根已封棒及同一輪摘要，再核對持倉和損益。</p></div><div class="card"><span class="tag">02</span><h4>缺件</h4><p>缺棒、資料不齊或時間不一致時，保留待核狀態。</p></div><div class="card"><span class="tag">03</span><h4>核對範圍</h4><p>四本影子帳和套利帳不計入微台七帳對帳。</p></div><div class="card"><span class="tag">04</span><h4>放行條件</h4><p>通過對帳不會自動開放實單。實單前還有獨立的風控與驗收項目。</p></div></div></div><div class="map-references"><a href="#live-gaps">查看實單前缺口</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p5">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>ARBITRAGE</span>05 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>00981A 期現套利<span>ARBITRAGE</span></h2><p>兩邊的報價、配對狀態和損益要一起看。套利不併入微台績效。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>報價</h4><p>核對現貨與期貨的報價時效，任一側失效就停止比對。</p></div><div class="card"><span class="tag">02</span><h4>試算</h4><p>觀察可交易的價差與扣除成本後的機會。</p></div><div class="card"><span class="tag">03</span><h4>模擬配對</h4><p>先模擬賣期貨，再買現貨。現貨不足時，追蹤未配對的單邊曝險。</p></div><div class="card"><span class="tag">04</span><h4>結算</h4><p>分開看已配對部位及未配對部位。理論機會不能當作成交損益。</p></div></div></div><div class="map-references"><a href="00981A.html">查看套利</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p6">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>RESEARCH</span>06 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>盤感同題對照<span>RESEARCH</span></h2><p>Claude 和 Gemini 依同一題分別鎖稿。研究結果不參與交易。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>同題</h4><p>任一方缺稿、日期重複或題目不同都不計分。</p></div><div class="card"><span class="tag">02</span><h4>圖文</h4><p>盤後核對 Fanny 公開圖文與當天行情，區分盤前判斷和事後資訊。</p></div><div class="card"><span class="tag">03</span><h4>六支</h4><p>每天檢視六支策略日盤進出與雙方判斷的差異。</p></div><div class="card"><span class="tag">04</span><h4>週報</h4><p>週五複核證據完整的配對日。沒有配對資料時不推算勝率。</p></div></div></div><div class="map-references"><a href="fanny.html">查看盤感</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+<section class="sheet" id="p7">
+<div class="bar"><div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path fill="#51cfc0" d="M1 15h6v12H1zM11 8h6v19h-6zM21 1h6v26h-6z"/></svg><b>TMF</b>交易系統技術文件</div><div class="pageno"><span>STRATEGY</span>07 / 07</div></div>
+<div class="body">
+<div class="head"><div><h2>六支策略與四本影子帳<span>PORTFOLIOS</span></h2><p>先比兩個六策略組合。獨立帳和單策略影子帳分組閱讀，不能直接加總。</p></div><div class="state">模擬交易</div></div><div class="sec"><div class="flow"><div class="card"><span class="tag">01</span><h4>共用主帳</h4><p>③、⑧、①、④、②、⑪ 共用 100 萬元。每支進兩口。</p></div><div class="card"><span class="tag">02</span><h4>組合影子 ONE4</h4><p>用獨立的 100 萬元重播同一段行情。只有④改成一口，其他五支進兩口。</p></div><div class="card"><span class="tag">03</span><h4>六本獨立帳</h4><p>逐一觀察每支策略獨立運行的結果。各帳有自己的資金與停手機制。</p></div><div class="card"><span class="tag">04</span><h4>三本單策略影子</h4><p>分開觀察⑤、日盤放空及③移保本。影子結果不回寫主帳。</p></div></div></div><div class="map-references"><a href="history.html">查看六＋四回測</a></div><div class="foot"><a href="#p1">↑ 回總覽</a><div>六＋四 · 模擬交易</div></div></div></section>
+</main>
+<script>
+if (location.protocol !== 'file:') {
+  const nav = document.createElement('script');
+  nav.src = 'live.js';
+  nav.onload = () => { document.getElementById('tabs').innerHTML = liveNav(2); };
+  document.head.append(nav);
+}
+</script>
+<script>
+const overview = document.getElementById('p1');
+const compact = matchMedia('screen and (max-width: 1000px)');
+const views = [...overview.querySelectorAll('.map-controls button')];
+const documents = document.querySelector('.doc-switch');
+function showMode(mode) {
+  overview.dataset.mode = mode;
+  for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === mode));
+  for (const item of overview.querySelectorAll('[data-detail]')) item.hidden = item.dataset.detail !== mode;
+}
+function showChapters(open) {
+  document.documentElement.classList.toggle('compact-map', !open);
+  documents.setAttribute('aria-expanded', String(open));
+}
+function setFormat() {
+  showMode(compact.matches ? 'tmf' : 'all');
+  // The backend's explicit technical-document link should also open the
+  // reference sheets on a phone. A standalone compact overview starts closed.
+  const fromSite = document.referrer && location.origin !== 'null' &&
+    new URL(document.referrer).origin === location.origin;
+  showChapters(!compact.matches || !!location.hash || !!fromSite);
+  if (location.hash === '#live-gaps') overview.querySelector('.readiness').open = true;
+}
+for (const button of views) button.addEventListener('click', () => showMode(button.dataset.view));
+documents.addEventListener('click', () => {
+  const opening = documents.getAttribute('aria-expanded') !== 'true';
+  if (!opening) history.replaceState(null, '', location.pathname + location.search);
+  showChapters(opening);
+  scrollTo(0, 0);
+});
+overview.addEventListener('click', event => {
+  if (event.target.closest('a[href^="#"]')) showChapters(true);
+});
+addEventListener('hashchange', () => {
+  if (location.hash === '#live-gaps') overview.querySelector('.readiness').open = true;
+  if (compact.matches && location.hash) {
+    showChapters(true);
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+});
+compact.addEventListener('change', setFormat);
+setFormat();
+
+// Section jumps stay native, including history, keyboard and deep links.
+const jumps = [...document.querySelectorAll('.jump a')];
+const sheets = [...document.querySelectorAll('.sheet')];
+function highlight(id) {
+  for (const link of jumps) {
+    const active = link.hash === '#' + id;
+    link.classList.toggle('on', active);
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+highlight(location.hash.slice(1) || 'p1');
+// A fixed strip below the sticky nav also works on short landscape screens.
+let pending = false;
+function followScroll() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    const y = document.querySelector('.site').offsetHeight + 28;
+    const active = sheets.find(sheet => sheet.getBoundingClientRect().bottom > y);
+    if (active && !document.querySelector('.jump a.on[href="#' + active.id + '"]')) highlight(active.id);
+  });
+}
+addEventListener('scroll', followScroll, {passive:true});
+addEventListener('resize', followScroll);
+</script>
+</body>
+</html>

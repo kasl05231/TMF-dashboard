@@ -5,90 +5,186 @@
 <title>六＋四連續回測｜2017–2026</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f8;color:#183449;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1270px;padding:24px 32px 48px;margin:auto}
-.flex,header,.tools,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+:root{--ink:#152f39;--sub:#516c73;--jade:#08665c;--sky:#135986;--line:#d8e4e3;--wash:#ecf6f4;--main:#147969;--one:#3266a8}
+body{margin:0;background:#f5f8f8;color:var(--ink);font:15px/1.5 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1480px;padding:0 clamp(16px,3vw,44px) 56px;margin:auto}
+a{color:var(--jade);font-weight:600;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:30px;line-height:1.35;letter-spacing:.01em}h2{font-size:20px}
+p,small{font-size:14px;color:var(--sub)}
+.flex,header,.tools,nav,.switches{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .flex,header{justify-content:space-between}
-header{margin:16px 0 20px}
-a{color:#155475;text-decoration:none}a:hover{text-decoration:underline}
-h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:.04em}h2{font-size:19px}
-small,p,summary{font-size:14px;color:#4d6579}
-nav{font-weight:600;color:#506478;font-size:14px}
-nav span:last-child{margin-left:auto;color:#157069;letter-spacing:.05em}
-button,select{background:#fff;border:1px solid #b1c2cf;color:#164869;font:inherit;padding:7px 12px;border-radius:6px;cursor:pointer;max-width:100%}
-select{padding-right:8px}
-button:hover,select:hover{border-color:#12858b;background:#ecf8f8}
-:focus-visible{outline:3px solid #2385c5;outline-offset:1px}
-header button,button[aria-pressed=true]{background:#155475;color:white;border-color:#155475}
-header button:hover,button[aria-pressed=true]:hover{background:#0e4059}
+nav{font-size:14px;color:var(--sub);padding:15px 0;border-bottom:1px solid var(--line);gap:20px}
+nav b{margin-right:auto;color:var(--jade);letter-spacing:.045em}
+nav svg{height:18px;vertical-align:middle;margin-right:7px}
+header{margin:22px 0 20px}header p{margin-top:5px}header span{white-space:nowrap}
+button,select{background:#fff;border:1px solid #b7cecb;color:var(--ink);font:inherit;font-size:14px;font-weight:550;padding:8px 12px;border-radius:8px;cursor:pointer;max-width:100%;min-height:39px}
+button:hover,select:hover{background:#eef8f7;border-color:var(--jade)}
+:focus-visible{outline:3px solid #228edb;outline-offset:1px}
+#download,button[aria-pressed=true]{background:var(--jade);color:white;border-color:var(--jade)}
+#download:hover,button[aria-pressed=true]:hover{background:#034d45}
 section{margin-top:26px}
-#overview{margin-top:0;display:grid;grid-template-columns:minmax(310px,35%) minmax(0,1fr);border-radius:10px;overflow:hidden;background:#173851;color:white}
-#stats{padding:20px 22px}
-#stats small,#stats p{color:#c5d9e6}
-#gain{display:block;font-size:32px;line-height:1.3;margin-top:4px}
-#stats strong{font-size:19px;display:block;white-space:nowrap}
-#stats .up{color:#ffb7aa}#stats .down{color:#89ead4}
-#stats .metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:12px;margin-top:14px;border-top:1px solid #46667e}
-#plot{background:#102f47;padding:14px 18px;display:flex;flex-direction:column;justify-content:center;position:relative}
-#plot small{color:#bdd2e0}#plot b{color:#83e4d7}
-svg{display:block;width:100%;height:169px;overflow:visible;touch-action:pan-y;cursor:crosshair}
-#reading{font-size:13px}
-.panel{background:#fff;overflow:auto;border:1px solid #dbe1eb;border-radius:8px;margin:10px 0 7px}
+#pickers{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;scroll-margin-top:12px}
+#pickers label{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--sub)}
+#pickers label:last-child{margin-left:auto}
+#overview,.duel,.panel,details{border:1px solid var(--line);background:white;border-radius:14px;overflow:hidden}
+#overview{margin-top:14px;display:grid;grid-template-columns:minmax(330px,32%) minmax(0,1fr)}
+#stats{padding:21px 24px}
+#stats .label{font-weight:600;color:var(--sub);overflow-wrap:anywhere}
+#gain{display:block;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.02em;margin:2px 0 12px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.metrics strong{display:block;font-size:19px}
+#plot{background:#102f39;padding:16px 22px 13px;min-width:0;color:white}
+#plot small{color:#bfd3d7;font-size:13px}
+#plot .flex{gap:6px}
+#chart{display:block;width:100%;height:172px;touch-action:pan-y;cursor:crosshair;margin:5px 0}
+#reading{font-size:13px;display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap}
+#reading span{display:inline-flex;align-items:center;gap:6px}
+#reading span:before{content:"";width:16px;border-top:3px solid #69e3c8}
+#reading .secondary:before{border-color:#9dc3ff;border-top-style:dashed}
+#reading time{color:#c2d8da}
+.duel{margin-top:14px;display:grid;grid-template-columns:minmax(255px,25%) 1fr;align-items:center}
+.duel-intro{padding:17px 22px}
+.duel-intro p{margin-top:6px;font-size:13px}
+.duel-intro h2{font-size:18px;color:var(--jade)}
+.compare{padding:10px 14px;border-left:1px solid var(--line)}
+.compare-row{display:grid;grid-template-columns:minmax(113px,1fr) repeat(5,minmax(0,1fr));text-align:right;align-items:center;font-size:14px;padding:6px 10px;gap:4px}
+.compare-row>:first-child{text-align:left}
+.compare-row.labels{color:var(--sub);font-size:13px;padding-block:1px 4px}
+.compare-row button{text-align:left;justify-self:start;padding-block:2px}
+.compare-row button:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--main);margin-right:6px}
+.compare-row button[data-value=ONE4]:before{background:var(--one)}
+.compare-row.delta{background:var(--wash);font-weight:600;border-radius:6px}
+.compare-row .rate{color:var(--jade);font-weight:700}
+.compare-row.delta .rate{font-size:16px}
+.panel{margin-top:10px;overflow:auto}
+.panel:focus-visible{outline-offset:2px}
 table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-size:14px}
-td,th{padding:10px 13px;border-bottom:1px solid #e7edf3}
+td,th{padding:9px clamp(5px,.65vw,10px);border-bottom:1px solid #e5eeec}
+tr{background:white}tr:hover{background:#f2f8f8}
 tr:last-child td{border-bottom:0}
-tr{background:#fff}tr:hover{background:#eff7f8}
-tr.active{background:#e2f1f4}tr.active td:first-child{box-shadow:inset 3px 0 #127f85}
-thead tr,thead tr:hover{background:#e5edf3}
-th{font-weight:500;color:#36536b}
-td:first-child,th:first-child{position:sticky;left:0;background:inherit;text-align:left;z-index:1}
-thead th{position:sticky;top:0;z-index:2;background:inherit}
-thead th:first-child{z-index:3}
-td button{padding:0;background:none;border:0;text-underline-offset:4px;font-weight:600}
-td button:hover{text-decoration:underline}
+tr.active{background:var(--wash)}tr.active td:first-child{box-shadow:inset 3px 0 var(--jade)}
+th{font-size:13px;font-weight:550;color:#435f67;position:sticky;top:0;z-index:2;background:#eaf1f1}
+td:first-child,th:first-child{padding-left:16px;position:sticky;left:0;text-align:left}
+td:first-child{background:inherit;z-index:1}thead th:first-child{z-index:3}
+td:last-child,th:last-child{padding-right:16px}
+td button,.compare-row button{background:none;border:none;color:var(--jade);padding:0;min-height:24px;font-size:inherit;font-weight:600;line-height:1.3}
+td button:hover,.compare-row button:hover{text-decoration:underline;text-underline-offset:3px}
 td span{font-size:12px;color:#93461c;margin-left:4px}
-.up{color:#b22e28}.down{color:#087058}td:nth-child(2){font-weight:600}
-#periods{max-height:580px}
-.group{display:inline-flex}.group button{border-radius:0}.group button+button{margin-left:-1px}
-.group button:first-child{border-radius:6px 0 0 6px}.group button:last-child{border-radius:0 6px 6px 0}
-details{background:#fff;padding:13px 16px;margin-top:20px;border-block:1px solid #dbe1eb}
-summary{font-weight:600;cursor:pointer;color:#155475}
-details p{margin:8px 0}#caption{margin-top:4px}
-@media(max-width:940px){main{padding:18px 16px}#overview{grid-template-columns:1fr}#stats .metrics{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:590px){main{padding:16px 12px 30px}header{margin:10px 0 16px}h1{font-size:24px}h2{font-size:17px}
-small,p,nav,button,select{font-size:13px}#stats,#plot{padding:14px}
-#gain{font-size:27px}#stats strong{font-size:17px}#stats .metrics{gap:10px;grid-template-columns:1fr 1fr}
-td,th{padding:9px;font-size:13px}
-#reading{min-height:20px}svg{height:145px}
-#span{flex:1}.tools{gap:7px}#pickers{margin-bottom:12px}
-td:first-child,th:first-child{box-shadow:2px 0 4px #213f5c0b}
-button,select{padding:7px 9px}
+.up{color:#b4342f}.down{color:#006a51}td:nth-child(2){font-weight:600}
+#books tr.break td{border-top:4px solid #e3edeb}
+.group-label{display:block;color:var(--sub);font-size:12px;margin-bottom:2px;font-weight:550}
+#books tr.shadow button,.compare-row button[data-value=ONE4]{color:var(--sky)}
+#periods{max-height:570px}
+.group{display:inline-flex}
+.group button{border-radius:0}.group button+button{margin-left:-1px}
+.group button:first-child{border-radius:8px 0 0 8px}.group button:last-child{border-radius:0 8px 8px 0}
+details{padding:15px 20px;margin-top:22px}summary{font-weight:600;color:var(--jade);cursor:pointer}details p{margin-top:8px}
+#caption,.hint{margin-top:6px}
+@media(max-width:1160px){
+ .duel{display:block}.duel-intro{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;padding:12px 18px 4px}
+ .duel-intro p{margin:0}.compare{border-left:none}.duel-intro h2{font-size:17px}
+ table{font-size:13px}td,th{padding-inline:6px}
+ #plot{padding-inline:16px}
+}
+@media(max-width:920px){
+ #overview{display:block}#stats{padding:16px 20px}
+ .metrics{grid-template-columns:repeat(4,1fr);gap:8px}
+ #pickers{gap:9px}#pickers label span{display:none}
+ #gain{font-size:28px}
+}
+@media(max-width:780px){
+ .compare{padding:10px 13px 14px;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr))}
+ .compare-row{display:grid;grid-row:1/span 6;grid-template-columns:1fr;grid-template-rows:subgrid;padding:0 5px 3px;border-radius:0;font-size:13px}
+ .compare-row.labels{padding:0 4px 3px 0;text-align:left}
+ .compare-row>:first-child{text-align:right}
+ .compare-row.labels>:first-child{text-align:left}
+ .compare-row button{justify-self:end}
+ .compare-row button:before{display:none}
+ .compare-row.delta .rate{font-size:14px}
+ .compare-row>*{padding-block:4px}
+ .compare-row.delta>:first-child{font-size:0}
+ .compare-row.delta>:first-child:before{content:"差額";font-size:13px}
+}
+@media(max-width:625px){
+ main{padding:0 12px 32px}
+ nav{padding:13px 0;gap:10px}nav,small,p,.tools button,.tools select{font-size:13px}
+ header{margin:16px 0 12px;display:grid;grid-template-columns:1fr auto;gap:6px}
+ header>div{display:contents}
+ header p{grid-column:1/-1;grid-row:2;line-height:1.7;margin-top:0}
+ h1{font-size:clamp(19px,5.9vw,25px)}h2{font-size:17px}
+ #download{padding:7px 9px;font-size:13px}#download span{display:none}
+ #pickers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ #pickers label:first-child{grid-column:span 2}
+ #pickers select{width:100%;padding:6px 4px;font-size:14px}
+ #pickers label:last-child{margin:0}
+ #overview{margin-top:10px}#stats{padding:14px 16px}
+ #stats .label{font-size:14px}
+ #gain{margin-block:2px 8px}
+ .metrics{grid-template-columns:repeat(2,1fr);gap:7px 10px;padding-top:8px}
+ .metrics strong{font-size:17px}
+ #plot{padding:13px}#chart{height:157px}
+ #reading{font-size:12px;gap:4px 10px}#reading time{width:100%}
+ #reading span:before{width:12px}
+ #plot small{font-size:12px}
+ .duel-intro{padding-inline:12px}
+ .compare{padding:8px}
+ .compare-row,.compare-row.labels{font-size:12px;padding:0 3px}
+ .compare-row.delta .rate{font-size:13px}
+ .compare-row button{font-size:12px}
+ .compare-row .money{font-size:clamp(11px,3.02vw,13px)}
+ .compare-row.labels{max-width:78px}
+ table{font-size:13px}td,th{padding:8px}
+ td:first-child,th:first-child{padding-left:10px;box-shadow:1px 0 #dce7e6}
+ td button{min-height:32px;text-align:left}
+ #books td:first-child,#periods td:first-child{min-width:112px}
+ #books td button{white-space:normal;max-width:124px;text-wrap:balance;overflow-wrap:break-word}
+ #periods td button{white-space:nowrap}
+ .tools{gap:7px}.tools button{padding:6px 9px}
+ details{padding:12px}
+}
+@media(max-width:490px){
+ .compare{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(5,auto auto)}
+ .compare-row{display:contents}
+ .compare-row.labels>:first-child{display:none}
+ .compare-row.labels>*{grid-column:1/-1;padding:5px 0 0;border-top:1px solid var(--line);font-size:12px}
+ .compare-row>:first-child{grid-row:1}
+ .compare-row:nth-child(2)>*{grid-column:1}.compare-row:nth-child(3)>*{grid-column:2}.compare-row:nth-child(4)>*{grid-column:3}
+ .compare-row.labels>*{grid-row:calc(var(--i)*2)}
+ .compare-row:not(.labels)>*{grid-row:calc(var(--i)*2 + 1)}
+ .compare-row>*{padding:0 0 5px}
+ .compare-row>.money{font-size:clamp(12px,3.3vw,14px)}
+ .compare-row.delta>*{color:var(--jade)}
 }
 </style>
 <main>
-<nav><a href="index.html">← 模擬後台</a> / <a href="architecture.html">工程規格</a><span>歷史模擬</span></nav>
-<header><div><h1>六＋四連續回測</h1><p>2017/06/01 – 2026/12/23　·　2,335 個交易日　·　530,973 根大台 5 分 K</p></div>
-<button id="download">下載完整 CSV ↓</button></header>
-<div class="flex" id="pickers" style="margin-bottom:12px"><div class="tools">
-<select id="account" aria-label="檢視帳戶"></select>
-<select id="span" aria-label="比較期間"></select>
-</div>
-<select id="basis" aria-label="回撤計算方式"><option value="">回撤依歷史高點</option><option value="local_">回撤依期內高點</option></select></div>
+<nav aria-label="頁面導覽"><b><svg viewBox="0 0 24 18" aria-hidden="true"><path fill="currentColor" d="M0 9h5v9H0zM9 1h5v17H9zM18 5h5v13h-5z"/></svg>TMF</b><a href="index.html">← 模擬後台</a><a href="architecture.html">工程規格</a></nav>
+<header><div><h1>六＋四連續回測</h1><p><span>2017/06/01 – 2026/12/23</span>　<span>2,335 個交易日</span>　<span>530,973 根大台 5 分 K</span></p></div>
+<button id="download">下載<span>完整</span> CSV ↓</button></header>
+<div id="pickers">
+<label><span>帳戶</span><select id="account" aria-label="檢視帳戶"></select></label>
+<label><span>期間</span><select id="span" aria-label="比較期間"></select></label>
+<label><span>回撤基準</span><select id="basis" aria-label="回撤計算方式"><option value="">歷史高點</option><option value="local_">期內高點</option></select></label></div>
 <section id="overview"><div id="stats" aria-live="polite"></div>
-<div id="plot"><div class="flex"><small>月末權益（萬元） · 全期</small><b id="reading"></b></div>
-<svg id="chart" role="img" aria-label="全期月末權益曲線，底色標記所選期間"></svg>
-<small>底色為所選期間，移至曲線可查看各月末權益。</small></div></section>
-<section><div class="flex"><h2 id="headline">帳戶比較</h2><small id="range"></small></div>
-<div class="panel" id="books"></div>
-<p>點帳名切換曲線。主帳的六支策略共用 100 萬元，六本分帳和四本影子帳各用 100 萬元，績效不相加。</p></section>
+<div id="plot"><div class="flex"><small>全期月末權益（萬元）</small><div id="reading"></div></div>
+<svg id="chart" role="slider" aria-label="逐月查看期末權益" tabindex="0" aria-valuemin="0" aria-valuemax="114" aria-valuenow="114"></svg>
+<small>底色標示期間。滑動或用左右鍵查詢。</small></div></section>
+<section class="duel">
+<div class="duel-intro"><h2>④ 時間窗的口數比較</h2>
+<p>主帳進兩口，組合影子 ONE4 進一口。其餘五支策略相同。</p>
+<p id="comparisonNote"></p></div>
+<div class="compare" id="duel"></div>
+</section>
+<section><div class="flex"><h2 id="headline"></h2><small id="range"></small></div>
+<div class="panel" id="books" tabindex="0" aria-label="依組合與單策略分組的帳戶績效"></div>
+<p class="hint">選取帳名切換曲線。各帳期初本金為 100 萬元，獨立計算，績效不相加。</p></section>
 <section><div class="flex"><h2 id="detail"></h2><div class="tools">
 <div class="group" id="tabs"><button data-kind="span">各期間</button><button data-kind="year">逐年</button><button data-kind="month">逐月</button></div>
 <select id="year" aria-label="逐月篩選年份" hidden></select>
 <button id="export">下載此表 ↓</button></div></div>
 <p id="caption"></p>
-<div class="panel" id="periods"></div>
-<p>點期間可切換上方比較。2017 年從 6 月起算，2026 年截至 12 月 23 日。金額以新台幣元顯示，明細可左右滑動。</p></section>
-<details open><summary>怎麼讀這份回測</summary>
+<div class="panel" id="periods" tabindex="0" aria-label="逐期統計"></div>
+<p class="hint">選取期間可切換上方比較。2017 年從 6 月起算，2026 年截至 12 月 23 日。金額以新台幣元顯示，明細可左右滑動。</p></section>
+<details><summary>怎麼讀這份回測</summary>
 <p>主帳每次進場兩口。ONE4 只把④改為一口。期末口數按各策略未平倉口數加總，多空不互抵。分批減碼各計一筆出場。回測期末持倉不帶入新模擬。</p>
 <p>依交易日分組，首棒在 2017/05/31 夜盤。一路持倉到最後一棒，不因月、年或報表區間切換而重置。各區間有重疊，不能加總。單帳從高點回撤 15% 即平倉停用，長假前禁新倉，舊倉可續抱。</p>
 <p>損益為期末權益減期初權益，包含浮動損益的變化。報酬率以期初權益為分母。筆數只算出場，勝率為扣成本後賺錢的筆數占比。沒有出場以「—」顯示。帳上仍有部位時，損益可以和已實現金額不同。</p>
@@ -101,7 +197,7 @@ const rows=[{"period":"全期","kind":"span","account":"main","start":"2017-06-0
 
 const $=id=>document.getElementById(id);
 const names={main:'共用主帳',1:'① 趨勢回檔',2:'② 帶量突破',3:'③ 多空分界',4:'④ 時間窗 55 根',8:'⑧ 早盤缺口 V2',11:'⑪ TOM_M3',GMMA5:'影子 · ⑤ GMMA5',TSMOM60_SHORT:'影子 · TSMOM60_SHORT',S3_BE:'影子 · ③ 移保本',ONE4:'影子 · ONE4'};
-const accounts=['main','3','8','1','4','2','11','GMMA5','TSMOM60_SHORT','S3_BE','ONE4'];
+const accounts=['main','ONE4','3','8','1','4','2','11','GMMA5','TSMOM60_SHORT','S3_BE'];
 const series=(a,k)=>rows.filter(r=>r.account===a&&r.kind===k);
 const years=series('main','year').map(r=>r.period).sort().reverse();
 const fmt=new Intl.NumberFormat('zh-TW',{maximumFractionDigits:2});
@@ -113,7 +209,16 @@ const dateText=d=>d.replaceAll('-','/');
 const cell=(v,txt)=>'<td class="'+tint(v)+'">'+txt+'</td>';
 const account=$('account'),period=$('span'),basis=$('basis'),year=$('year');
 let mode='span',display=[];
-for(const a of accounts)account.add(new Option(names[a],a));
+const groups={main:'六策略組合',3:'單策略分帳',GMMA5:'單策略影子'};
+let currentGroup;
+for(const a of accounts){
+ if(groups[a]){
+  currentGroup=document.createElement('optgroup');
+  currentGroup.label=groups[a];
+  account.append(currentGroup);
+ }
+ currentGroup.append(new Option(names[a],a));
+}
 year.add(new Option('全部年份',''));
 for(const y of years)year.add(new Option(y+' 年',y));
 for(const [k,label] of [['span','各期間'],['year','逐年'],['month','逐月']]){
@@ -129,53 +234,108 @@ function table(data,compare){
  const prefix=basis.value;
  const html=data.map(r=>{
   const selected=compare?r.account===account.value:r.period===period.value;
-  const button='<button data-value="'+(compare?r.account:r.period)+'">'+(compare?names[r.account]:r.period)+'</button>';
-  return '<tr class="'+(selected?'active':'')+'"><td>'+button+(r.halted?'<span>停用</span>':'')+'</td>'+
+  const heading=compare&&groups[r.account];
+  const button='<button data-value="'+(compare?r.account:r.period)+'"'+(selected?' aria-current="true"':'')+'>'+(compare?names[r.account]:r.period)+'</button>';
+  const tag=heading?'<small class="group-label">'+heading+'</small>':'';
+  const classes=[selected?'active':'',heading&&r.account!=='main'?'break':'',compare&&names[r.account].startsWith('影子')?'shadow':''].join(' ');
+  return '<tr class="'+classes+'"><td>'+tag+button+(r.halted?'<span>停用</span>':'')+'</td>'+
     cell(r.pnl,signed(r.pnl))+cell(r.ret,signed(r.ret,pct))+
     [pct(r.win),r.trades,pct(r[prefix+'dd_pct']),money(r[prefix+'dd']),money(r.equity),money(r.opening),signed(r.realized),signed(r.floating),r.lots].map(v=>'<td>'+v+'</td>').join('')+'</tr>';
  }).join('');
  return '<table><thead><tr><th>'+(compare?'帳戶':'期間')+'</th>'+
- ['損益','報酬率','勝率','平倉筆數','最大回撤率','最大回撤額','期末權益','期初權益','已實現','期末浮損益','期末口數'].map(t=>'<th>'+t+'</th>').join('')+
+ ['損益','報酬率','勝率','出場筆數','最大回撤率','最大回撤額','期末權益','期初權益','已實現','期末浮損益','期末口數'].map(t=>'<th>'+t+'</th>').join('')+
  '</tr></thead><tbody>'+html+'</tbody></table>';
 }
+
+function drawComparison(main,one,key){
+ const label=key?'期內':'歷史';
+ $('comparisonNote').textContent=main.period+' · 回撤依'+label+'高點。'+
+   (main.opening!==one.opening?'期初權益不同，請比較報酬率。':'期初權益相同。')+'差額以 ONE4 減主帳，按原值計算，比率差用百分點。';
+ function diff(n,rate=false){
+  const rounded=Number(n.toFixed(2));
+  const number=rate?Math.abs(rounded).toFixed(2):money(Math.abs(rounded));
+  return (rounded>0?'+':rounded<0?'−':'')+number;
+ }
+ const fields=['ret','pnl',key+'dd_pct',key+'dd','opening'];
+ const labels=['報酬率','損益','最大回撤率','最大回撤額','期初權益'];
+ const ids=['deltaRet','deltaPnl','deltaRate','deltaAmount','deltaOpen'];
+ const row=(kind,title,items)=>'<div class="compare-row '+kind+'"><span style="--i:0">'+title+'</span>'+
+  items.map((s,i)=>'<span style="--i:'+(i+1)+'" class="'+(i===0?'rate':i===2?'':'money')+'"'+
+    (kind==='delta'?' id="'+ids[i]+'"':'')+'>'+s+'</span>').join('')+'</div>';
+ const book=(r,title)=>row('book','<button data-value="'+r.account+'">'+title+'</button>',
+    [signed(r.ret,pct),signed(r.pnl),pct(r[key+'dd_pct']),money(r[key+'dd']),money(r.opening)]);
+ $('duel').innerHTML=row('labels','組合',labels)+book(main,'主帳')+book(one,'ONE4')+
+  row('delta','差額',fields.map((key,i)=>diff(one[key]-main[key],i===0||i===2)));
+}
+
+const monthly=Object.fromEntries(accounts.map(a=>[a,series(a,'month').sort((a,b)=>a.end.localeCompare(b.end))]));
 function draw(){
  const r=rows.find(x=>x.account===account.value&&x.period===period.value);
- const data=series(account.value,'month').sort((a,b)=>a.end.localeCompare(b.end));
+ const active=monthly[r.account];
+ const paired=r.account==='main'||r.account==='ONE4';
+ const curves=paired?[monthly.main,monthly.ONE4]:[active];
  const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight;
- const values=data.map(m=>m.equity);
- const lo=Math.floor(Math.min(...values)/50000)*5,hi=Math.max(lo+5,Math.ceil(Math.max(...values)/50000)*5);
- const x=i=>38+(w-46)*i/(data.length-1),y=v=>12+(hi-v/10000)/(hi-lo)*(h-38);
- const periodStart=data.findIndex(m=>m.end>=r.start),periodEnd=data.findLastIndex(m=>m.start<=r.end);
- const left=Math.max(x(0),x(periodStart-.5)),right=Math.min(x(data.length-1),x(periodEnd+.5));
- const line=data.map((m,i)=>x(i)+','+y(m.equity)).join(' ');
- let plot='<rect fill="#387287" opacity=".29" x="'+left+'" y="12" width="'+(right-left)+'" height="'+(h-38)+'"/>';
- for(let i=0;i<=(w<500?2:4);i++){
-  const v=lo+(hi-lo)*i/(w<500?2:4),pos=y(v*10000);
-  plot+='<line stroke="#5c8597" opacity=".42" x1="38" x2="'+(w-8)+'" y1="'+pos+'" y2="'+pos+'"/><text fill="#c3d5df" font-size="11" x="32" y="'+(pos+4)+'" text-anchor="end">'+(+v.toFixed(1))+'</text>';
+ if(w<80)return;
+ const values=curves.flatMap(data=>[data[0].opening,...data.map(m=>m.equity)]);
+ const lower=Math.min(...values)/10000,upper=Math.max(...values)/10000;
+ const bands=w<480?3:5;
+ const step=[1,2,5,10,20,25,50,100].find(s=>s*bands>=upper-lower)||200;
+ const lo=Math.floor(lower/step)*step,hi=Math.max(lo+step,Math.ceil(upper/step)*step);
+ const x=i=>38+(w-48)*(i+1)/active.length,y=v=>10+(hi-v/10000)/(hi-lo)*(h-36);
+ const periodStart=active.findIndex(m=>m.end>=r.start),periodEnd=active.findLastIndex(m=>m.start<=r.end);
+ const left=x(periodStart-1),right=x(periodEnd);
+ let plot='<rect fill="#588b94" opacity=".19" x="'+left+'" y="10" width="'+(right-left)+'" height="'+(h-36)+'"/>';
+ for(let v=lo;v<=hi;v+=step){
+  const pos=y(v*10000);
+  plot+='<line stroke="#83a7af" opacity=".35" x1="38" x2="'+(w-10)+'" y1="'+pos+'" y2="'+pos+'"/><text fill="#c1d7d8" font-size="11" x="30" y="'+(pos+4)+'" text-anchor="end">'+(+v.toFixed(1))+'</text>';
  }
- for(const i of (w<500?[0,Math.round(data.length/2),data.length-1]:[0,30,54,78,102,data.length-1])){
-  plot+='<text fill="#c3d5df" font-size="11" x="'+x(i)+'" y="'+(h-3)+'" text-anchor="'+(!i?'start':i===data.length-1?'end':'middle')+'">'+data[i].period.slice(0,4)+'</text>';
+ for(const i of (w<500?[0,54,active.length-1]:[0,30,54,78,102,active.length-1])){
+  plot+='<text fill="#c1d7d8" font-size="11" x="'+x(i)+'" y="'+(h-4)+'" text-anchor="'+(!i?'start':i===active.length-1?'end':'middle')+'">'+active[i].period.slice(0,4)+'</text>';
  }
- svg.innerHTML=plot+'<polyline points="'+line+'" stroke="#79e6d3" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle id="dot" r="4.4" stroke="#102f47" stroke-width="2" fill="white"/>';
- function show(i){
-  const point=data[i];
-  $('dot').setAttribute('cx',x(i));$('dot').setAttribute('cy',y(point.equity));
-  $('reading').textContent=point.period+'　'+money(point.equity)+' 元';
+ const colors=['#69e3c8','#9dc3ff'];
+ for(const [j,data] of curves.entries()){
+  const points=data.map((m,i)=>x(i)+','+y(m.equity)).join(' ');
+  const style=' stroke="'+colors[j]+'" fill="none" stroke-width="2.2" stroke-linejoin="round"';
+  plot+='<line x1="'+x(-1)+'" y1="'+y(data[0].opening)+'" x2="'+x(0)+'" y2="'+y(data[0].equity)+'"'+style+'/>';
+  plot+=j?'<path class="comparison-line" d="M'+points+'" stroke-dasharray="6 3"'+style+'/>':'<polyline points="'+points+'"'+style+'/>';
  }
+ svg.innerHTML=plot+'<line id="cursor" stroke="#fff" stroke-opacity=".5" y1="10" y2="'+(h-26)+'"/>'+
+     curves.map((d,i)=>'<circle id="dot'+i+'" r="4" stroke="#102f39" stroke-width="1.6" fill="'+colors[i]+'"/>').join('');
+ let index;
+ function show(n){
+  const i=Math.max(0,Math.min(active.length-1,n));
+  if(i===index)return;
+  index=i;
+  const month=active[i].period;
+  $('cursor').setAttribute('x1',x(i));$('cursor').setAttribute('x2',x(i));
+  const amounts=curves.map((d,j)=>{
+   $('dot'+j).setAttribute('cx',x(i));$('dot'+j).setAttribute('cy',y(d[i].equity));
+   return (paired?(j?'ONE4 ':'主帳 '):'')+money(d[i].equity)+' 元';
+  });
+  $('reading').innerHTML='<time>'+month+'</time>'+amounts.map((s,j)=>'<span class="'+(j?'secondary':'')+'">'+s+'</span>').join('');
+  svg.setAttribute('aria-valuenow',i);
+  svg.setAttribute('aria-valuetext',[month,...amounts].join('，'));
+ }
+ function move(e){show(Math.round((e.clientX-svg.getBoundingClientRect().left-38)/(w-48)*active.length)-1)}
+ svg.onpointerdown=svg.onpointermove=move;
+ svg.onpointerleave=e=>{if(e.pointerType==='mouse')show(periodEnd)};
+ svg.onkeydown=e=>{
+  const next={Home:0,End:active.length-1,ArrowRight:index+1,ArrowLeft:index-1,ArrowUp:index+1,ArrowDown:index-1,PageUp:index+12,PageDown:index-12}[e.key];
+  if(next!==undefined){e.preventDefault();show(next)}
+ };
  show(periodEnd);
- svg.onpointermove=e=>show(Math.max(0,Math.min(data.length-1,Math.round((e.clientX-svg.getBoundingClientRect().left-38)/(w-46)*(data.length-1)))));
- svg.onpointerleave=()=>show(periodEnd);
 }
 function render(){
  const compare=accounts.map(a=>rows.find(r=>r.period===period.value&&r.account===a));
  const r=compare.find(r=>r.account===account.value);
  const key=basis.value;
- $('stats').innerHTML='<small>'+names[r.account]+'　·　'+r.period+' 損益（元）</small><b id="gain" class="'+tint(r.pnl)+'">'+signed(r.pnl)+'</b>'+
+ $('stats').innerHTML='<small class="label">'+names[r.account]+'　·　'+r.period+' 損益（元）</small><b id="gain" class="'+tint(r.pnl)+'">'+signed(r.pnl)+'</b>'+
  '<div class="metrics"><div><small>報酬率</small><strong class="'+tint(r.ret)+'">'+signed(r.ret,pct)+'</strong></div>'+
  '<div><small>勝率 · '+r.trades+' 筆</small><strong>'+pct(r.win)+'</strong></div>'+
  '<div><small>最大回撤率</small><strong>'+pct(r[key+'dd_pct'])+'</strong></div>'+
  '<div><small>最大回撤額</small><strong>'+money(r[key+'dd'])+'</strong></div></div>';
- $('headline').textContent='主帳、分帳與影子帳 · '+r.period;
+ drawComparison(compare[0],compare[1],key);
+ $('headline').textContent='帳戶比較 · '+r.period;
  $('range').textContent=dateText(r.start)+' – '+dateText(r.end)+'　／　'+(key?'期內':'歷史')+'高點';
  $('books').innerHTML=table(compare,true);
  $('detail').textContent=names[r.account]+' · 績效明細';
@@ -199,7 +359,12 @@ function download(data,title){
 $('download').onclick=()=>download(rows,'完整回測');
 $('export').onclick=()=>download(display,names[account.value]+'-'+mode+(mode==='month'?year.value:''));
 $('tabs').onclick=e=>{if(e.target.dataset.kind){mode=e.target.dataset.kind;render();$('periods').scrollTop=0}};
-$('books').onclick=e=>{if(e.target.dataset.value){account.value=e.target.dataset.value;render()}};
+$('duel').onclick=$('books').onclick=e=>{
+ if(!e.target.dataset.value)return;
+ account.value=e.target.dataset.value;render();
+ $('pickers').scrollIntoView({block:'start'});
+ account.focus({preventScroll:true});
+};
 $('periods').onclick=e=>{if(e.target.dataset.value){period.value=e.target.dataset.value;render();$('pickers').scrollIntoView({block:'start'})}};
 account.onchange=basis.onchange=render;
 year.onchange=()=>{render();$('periods').scrollTop=0};
