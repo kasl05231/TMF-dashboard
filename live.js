@@ -1,8 +1,4 @@
-// 微台只讀六＋四公開摘要，套利使用原有的公開模擬資料。
-// 打開只看結論，除錯資料用 fold() 收起來。
-const LIVE_URL = location.hostname.endsWith('github.io')
-  ? 'https://raw.githubusercontent.com/kasl05231/TMF-dashboard/data/status.json' : './status.json';
-let snap = null, liveError = '';
+// 微台和套利共用發布摘要，各自核對狀態。
 const openFolds = new Set();       // 每分鐘重畫時，點開的維持點開
 
 const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -78,30 +74,3 @@ function publicRefresh(url, read, fail) {
     }
   }
 }
-
-// alerts 由各頁傳自己的
-function liveStamp(alerts) {
-  if (!snap) return '<b class="' + (liveError ? 'down' : 'mut') + '">● ' + (liveError || '載入中…') + '</b>';
-  const red = alerts.some(a => a.level === 'red');
-  return '<b class="' + (red ? 'down' : alerts.length ? 'warn' : 'mut') + '">● ' + (red ? '有異常' : alerts.length ? '有提醒' : snap.arb.date ? '模擬摘要' : '等待資料') +
-    '</b><br><span class="mut">' + short(snap.at) + ' 更新</span>';
-}
-
-function liveAlerts(alerts) {
-  const list = alerts;
-  if (!list.length) return '';
-  return '<section class="' + (list.some(a => a.level === 'red') ? 'redbox' : 'yellowbox') + '"><h2>要看的事</h2><ul class="alerts">' +
-    list.map(a => '<li class="' + esc(a.level) + '">' + esc(a.text) + '</li>').join('') + '</ul></section>';
-}
-
-function liveEvents(list) {
-  const color = {ERROR: 'down', CRITICAL: 'down', WARNING: 'warn', INFO: 'mut'};
-  return fold('最近的紀錄（昨天到現在）', tbl(['時間', '內容'],
-    list.map(e => [short(e.ts) + esc(e.ts.slice(16)), '<span class="wraptext ' + (color[e.level] || '') + '">' + esc(e.text) + '</span>']), '沒有紀錄。'),
-    '紅色是錯誤，黃色要注意，灰色只是紀錄。');
-}
-
-const liveJobs = list => fold('排程有沒有跑', tbl(['名稱', '狀態', '上次執行'], list.map(j => [esc(j.name),
-  j.ok ? '<span class="up">' + (j.running ? '執行中' : '正常') + '</span>' : '<b class="down">失敗</b>', j.last ? short(j.last) : '重開機後還沒跑']), '讀不到。'));
-
-const liveWaiting = () => box(liveError ? '讀不到資料' : '載入中…', '<p class="mut">' + (liveError ? '每分鐘會自動再試一次。' : '') + '</p>');
