@@ -222,13 +222,17 @@ function liveRender(){if(view===2)render();}
 function paperStamp(){return summary?short(summary.at)+' 更新':esc(notice)}
 function paperView(){
  const names=['① 趨勢回檔','② 帶量突破','③ 多空分界','④ 時間窗 55 根','⑧ 早盤缺口 V2','⑪ 月初做多 TOM_M3'], ids=['1','2','3','4','8','11'];
- const a=summary?.accounts,m=a?.main;
+ const a=summary?.accounts,m=a?.main,b4=summary?.one4;
  const held=q=>q==null?'—':q===0?'空手':(q>0?'多單 ':'空單 ')+num2(Math.abs(q))+' 口';
  const row=(name,b,q)=>item(name,b?twd(b.net+b.floating)+' 元':'—',b?.halted?'已全停':held(q));
  return box('賺賠（模擬）',m?facts([['主帳總權益',twd(m.equity)],['累計損益',twd(m.net+m.floating)],['已平倉',twd(m.net)],['未平倉',twd(m.floating)]])+'<p>最近一根 5 分 K 開始時間　'+esc(summary.through)+'</p>':'<p>'+esc(notice)+'</p>','六支策略共用 100 萬元。以大台行情模擬，每口每點 10 元。')+
  box('主帳持倉',!m?'—':m.halted?'已全停':list(ids.flatMap((id,i)=>m.pos[id]?[item(names[i],held(m.pos[id]),'')]:[]),'目前空手。'))+
  box('六支策略分開看',ids.map((id,i)=>row(names[i],a?.[id],a?a[id].pos[id]??0:null)).join(''),'各自模擬，損益含未平倉。')+
- box('影子帳',m&&!summary.shadow?'影子帳還沒更新。':['⑤ 顧比均線','日盤放空 TSMOM60_SHORT','③ 第二口移保本'].map((name,i)=>row(name,summary?.shadow?.[i],summary?.shadow?.[i]?.qty)).join(''),'另外觀察，不計入主帳。日盤放空一口，另外兩支各兩口。')
+ box('影子帳',m&&!summary.shadow?'影子帳還沒更新。':['⑤ 顧比均線','日盤放空 TSMOM60_SHORT','③ 第二口移保本'].map((name,i)=>row(name,summary?.shadow?.[i],summary?.shadow?.[i]?.qty)).join(''),'另外觀察，不計入主帳。日盤放空一口，另外兩支各兩口。')+
+ box('組合影子帳｜④ 只做一口',!m?'—':!b4?'等待同一根 K 棒的資料。':
+ facts([['累計損益',twd(b4.net+b4.floating)],['比主帳多／少',twd(b4.diff)],['已平倉',twd(b4.net)],['未平倉',twd(b4.floating)]])+
+ (b4.halted?'<p>已全停</p>':list(ids.flatMap((id,i)=>b4.pos[id]?[item(names[i],held(b4.pos[id]),'')]:[]),'目前空手。')),
+ '獨立 100 萬元。六支一起跑，只有④改一口，③照常減碼。差額含未平倉損益，不計入主帳。')
 }
 async function refreshPaper(){
  try{
