@@ -391,6 +391,20 @@ tbody th{font-weight:700}td{color:#334a61}td b{color:var(--navy)}
   .system-map .flow-grid :is(p,b,h3) {font-size:12px}
   .map-study,.flow-detail>div:not([hidden]) {font-size:12px}
 }
+/* The public site supplies its own icons and a three-link phone menu. */
+#tabs a::before{display:none}
+#tabs a{padding:6px;gap:5px}
+@media screen and (max-width:1000px){
+  .doc-switch{top:1px}
+  #tabs{margin-right:110px}
+  #tabs a{flex:1 0 auto;justify-content:center;padding:6px 2px;font-size:14px}
+}
+@media screen and (max-width:650px){
+  #tabs a[data-desktop]{display:none}
+}
+@media screen and (max-width:480px){
+  #tabs svg{display:none}
+}
 </style>
 </head>
 <body>

@@ -46,17 +46,22 @@ function view(a) {
 
 function liveRender() {
   const a=snap?.arb;
-  const content=!a ? liveWaiting() : a.date ? view(a) :
+  const content=!a ? (lastPublication
+    ? box('套利摘要已逾時','<p class="mut">最後發布時間為 '+esc(lastPublication)+'（台北時間）。</p>',
+      '已隱藏過期部位和損益，每分鐘自動重試。')
+    : liveWaiting()) : a.date ? view(a) :
     liveAlerts(a.alerts)+box('還沒有資料','<p class="mut">等待第一筆有效報價。</p>');
   $('stamp').innerHTML=liveStamp(a?.alerts||[]);
   $('app').innerHTML=content+'<footer>紙上交易，沒有真實下單。</footer>';
 }
-function showUnavailable(message){
+let lastPublication='';
+function showUnavailable(message,stamp){
+  lastPublication=Number.isFinite(stamp)?taipeiISO(stamp).slice(0,16).replace('T',' '):'';
   snap=null;liveError=message;liveRender();
 }
 const refreshLive=publicRefresh(LIVE_URL,(data,stamp)=>{
   if(Date.now()>=stamp+900000){
-    showUnavailable('資料逾時，已隱藏舊數字');return 0;
+    showUnavailable('資料逾時，已隱藏舊數字',stamp);return 0;
   }
   const a=data.arb;
   if(data.v!==1||!a||!Array.isArray(a.alerts)||!a.alerts.every(x=>x&&typeof x.text==='string')||
@@ -70,7 +75,7 @@ const refreshLive=publicRefresh(LIVE_URL,(data,stamp)=>{
   if(a.unreadable?.length){
     showUnavailable('日檔有缺漏，暫停顯示');return 0;
   }
-  snap=data;liveError='';liveRender();
+  snap=data;liveError='';lastPublication='';liveRender();
   return stamp+900000;
 },showUnavailable);
 $('tabs').innerHTML=liveNav(1);
