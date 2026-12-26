@@ -15,6 +15,9 @@
 #app .postRef{display:flex;gap:14px;align-items:center;min-height:48px;border-top:1px solid var(--line);text-decoration:none;color:#cee2ff;font-size:15px;font-variant-numeric:tabular-nums}
 #app .postRef span:last-child{margin-left:auto;color:#85c1ff}
 @media(max-width:520px){#journalNav{display:grid;grid-template-columns:1fr 1fr}#journalNav button{font-size:14px}}
+@media(max-width:520px){#journalNav{grid-template-columns:repeat(3,1fr)}}
+#app .trade{padding:14px 0;border-top:1px solid var(--line)}
+#app .trade p{margin:5px 0}
 </style><header><div><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="#70aeff" d="M21 12A9 9 0 1 1 12 3"/><path stroke="#55d9b0" d="M8 11L12 15L21 5"/></svg>盤感日誌</div><div id="stamp" aria-live="polite"></div></div></header>
 <nav><div id="tabs"></div></nav><main><div id="journalNav"></div><div id="app"></div></main>
 <script src="live.js"></script>
@@ -59,7 +62,7 @@ function view() {
 
 
 let journal=null,active=0,selected='',busy=false;
-const sections=['每日對照','Claude 原版','每週檢討','Fanny 圖文'];
+const sections=['每日對照','Claude 原版','每週檢討','Fanny 圖文','六支對照'];
 function line(label,text){return '<div class="entry"><b>'+label+'</b><p>'+esc(text)+'</p></div>'}
 const clock=t=>t?esc(t.slice(11,16))+' 鎖稿':'沒有鎖稿時間';
 const rate=(m,k)=>m.n?m[k]+' / '+m.n:'—';
@@ -168,14 +171,57 @@ function daily(){
  '規則核對日盤開到收，漲跌在 ±0.1% 內算中性。原版劇本可跨夜，分數另計。'):box('盤後檢討',esc(d?.summary||'尚未更新。'),'Claude 原有紀錄。'+(journal?'':'暫時讀不到新日誌。'));
  return title+'<div class="paired">'+a+b+'</div>'+review+box('六項對照 · 新制起算後顯示','<p>'+dimensions.join('、')+'</p>','新制兩版共用同一份行情和最近十則已核心得。舊紀錄保留，不回填。');
 }
+let tradeDay='';
+const strat={1:'① 趨勢回檔',2:'② 帶量突破',3:'③ 多空分界',4:'④ 時間窗',8:'⑧ 早盤缺口',11:'⑪ 月初 TOM'};
+function timingPage(){
+ if(!journal)return box('讀不到盤感日誌','請稍後再試。');
+ const help=fold('怎麼比較？',
+ '<p>只看主帳日盤。時間是五分 K 的起始時間，單位是每口點數。正數表示假設價較有利，負數表示原本較好。</p>'+
+ '<p>早進五分鐘：當時至少一版同向且未觸發重評，已收的五分 K 做多收過前高、做空收破前低，才比前一根開盤價。⑧ 和月初策略不提前。</p>'+
+ '<p>停損或保本後，觀察接下來三根完整五分 K。回到有利方向才標可能被洗掉，不代表已回本。其他一般出場也看三根後的收盤。另列期間最不利點數，不含出場當根。遇到減碼、固定出場、風控、再進場或時間不足就不推算。</p>',
+ '只比較事後價差。沒重跑停損和資金限制，不代表能成交或多賺這些點數。');
+ const days=journal.days.filter(r=>r.date>='2026-12-28').sort((a,b)=>b.date.localeCompare(a.date));
+ const d=days.find(x=>x.date===tradeDay)||days[0];
+ const select=d?'<select id="tradeDay" aria-label="對照日期">'+days.map(x=>'<option '+(x===d?'selected':'')+'>'+esc(x.date)+'</option>').join('')+'</select>':'';
+ const top='<div class="past"><b>盤感和六支策略</b>'+select+'</div>';
+ const rows=d&&journal.timing?.[d.date];
+ if(!rows)return top+box(d?(d.pair?.complete?'成交資料待核對':'兩版盤感未齊'):'等第一個完整交易日',
+ '<p>收盤後逐筆看，能不能早點進、停損後有沒有回來、晚點出會不會更好。</p>',
+ '只看模擬主帳，不含影子帳。缺資料不算零筆。')+help;
+ const group=x=>x.action==='進場'?'早進':x.action==='出場'?'晚出':'停損後';
+ const summary=['早進','停損後','晚出'].map((k,i)=>{
+   const a=rows.filter(x=>group(x)===k&&Number.isFinite(x.delta));
+   return [['早進較好','可能被洗掉','晚出較好'][i],a.length?a.filter(x=>x.delta>0).length+' / '+a.length:'—'];
+ });
+ const history=Object.values(journal.timing||{}).flat().filter(x=>Number.isFinite(x.delta));
+ const totals=fold('各策略累計 · 盤感同向時',Object.entries(strat).map(([id,label])=>{
+   const matches=history.filter(x=>x.sid===Number(id)&&(x.claude==='同向'||x.gemini==='同向'));
+   return line(label,['早進','停損後','晚出'].map(k=>{
+     const a=matches.filter(x=>group(x)===k);
+     return k+' '+(a.length?a.filter(x=>x.delta>0).length+' / '+a.length:'—');
+   }).join('　'));
+ }).join(''),'截至最新資料，至少一版同向才列入。分子是價差為正的筆數，停損後回升不一定回本。');
+ const head=box('日盤共 '+rows.length+' 筆進出與減碼',facts(summary),'分母是能比較的筆數。以下為假設價差，沒有更動原單。');
+ const detail=x=>{
+   const title=esc(x.time+'　'+x.side+'單・'+x.action);
+   const ai='<p class="mut">Claude '+esc(x.claude)+'　Gemini '+esc(x.gemini)+'</p>';
+   const detail=x.skip?esc(x.skip):esc((x.action==='進場'?'若提早到 ':'三根後 ')+x.when)+'　'+pts(x.delta)+
+    (group(x)==='停損後'&&x.delta>0?' · 可能被洗掉':'')+'<p>期間最不利 '+pts(x.adverse)+'</p>';
+   return '<div class="trade"><b>'+title+'</b>'+ai+detail+'</div>';
+ };
+ return top+head+totals+help+Object.entries(strat).map(([id,label])=>{
+   const list=rows.filter(x=>x.sid===Number(id));
+   return box(label,list.length?list.map(detail).join(''):'<span class="mut">日盤沒有進出</span>');
+ }).join('');
+}
 function render(){
  $('tabs').innerHTML=liveNav(3);
  $('journalNav').innerHTML=sections.map((title,i)=>'<button aria-pressed="'+(active===i)+'" data-page="'+i+'">'+title+'</button>').join('');
  $('stamp').innerHTML=data?'<b class="'+(failed?'down':'mut')+'">'+(failed?'暫無法更新':'收盤後更新')+'</b><br>原版 '+short(data.at):'';
- $('app').innerHTML=(data?[daily,view,weeks,sourcePanel][active]():box(failed?'讀不到原始資料':'載入中…',''))+'<footer>盤前封存，收盤後公開。研究用，不連動交易。</footer>';
+ $('app').innerHTML=(data?[daily,view,weeks,sourcePanel,timingPage][active]():box(failed?'讀不到原始資料':'載入中…',''))+'<footer>盤前封存，收盤後公開。研究用，不連動交易。</footer>';
 }
 $('journalNav').onclick=e=>{if(e.target.dataset.page!=null){active=+e.target.dataset.page;render()}};
-$('app').onchange=e=>{if(e.target.id==='sourceDay'){sourceDay=e.target.value;render()}if(e.target.id==='when'){selected=e.target.value;render()}};
+$('app').onchange=e=>{if(e.target.id==='tradeDay'){tradeDay=e.target.value;render()}if(e.target.id==='sourceDay'){sourceDay=e.target.value;render()}if(e.target.id==='when'){selected=e.target.value;render()}};
 async function get(file){
  if(file==='journal.json'&&location.hostname==='kasl05231.github.io')file='https://raw.githubusercontent.com/kasl05231/TMF-dashboard/fanny-journal/journal.json';
  const r=await fetch(file+'?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:AbortSignal.timeout(8000)});
